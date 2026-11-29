@@ -726,7 +726,7 @@ export default function DietScreen() {
                 Ate outside at a hotel or had extra snacks? Add the food name,
                 grams/quantity, meal photo, and nutrition details below.
               </p>
-              <fieldset disabled={busy || locked || future}>
+              <fieldset disabled={busy || locked || future || past}>
                 {extras.map((e, i) => (
                   <div className="item" key={i}>
                     <div className="diet-extra-row">
@@ -942,7 +942,7 @@ export default function DietScreen() {
 
           {!!items.length && (
             <div className="diet-card sticky">
-              {!locked && !future && (
+              {!locked && !future && !past && (
                 <>
                   <label className="check">
                     <input
