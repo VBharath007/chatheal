@@ -314,7 +314,12 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
       ? (plan.items || []).filter((i: any) => Number(i.day) === dayIdx)
       : [];
     const rep = db.reports.find((r: any) => r.date === qDate) || null;
-    return { date: qDate, plan, items: dayItems, report: rep };
+    return {
+      date: qDate,
+      plan: plan ? { ...plan, items: dayItems } : null,
+      items: dayItems,
+      report: rep,
+    };
   }
 
   if (p === "/report" && method === "PUT") {

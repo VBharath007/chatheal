@@ -49,6 +49,7 @@ type Extra = {
 };
 
 type Daily = {
+  items?: Item[];
   plan: null | {
     id: string;
     title: string;
@@ -161,7 +162,21 @@ export default function DietScreen() {
 
   const locked = !!data?.report?.submitted_at;
   const future = date > today();
-  const items = data?.plan?.items || [];
+  const past = date < today();
+  const dayIdx = (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7;
+  const rawItems: Item[] = Array.isArray(data?.items)
+    ? data.items
+    : (data?.plan?.items || []).filter(
+        (i: any) => i.day === undefined || Number(i.day) === dayIdx,
+      );
+  const items = rawItems.filter(
+    (item, idx, arr) =>
+      arr.findIndex(
+        (x) =>
+          x.id === item.id ||
+          (x.meal === item.meal && x.food === item.food && x.planned === item.planned),
+      ) === idx,
+  );
 
   function edit(id: string, patch: Partial<Entry>) {
     setChanged(true);
@@ -275,6 +290,66 @@ export default function DietScreen() {
             <span className="pill pill-category">{data.plan.category_name}</span>
           )}
         </div>
+
+        {/* 7-Day Week Switcher */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px",
+            marginTop: "14px",
+            paddingTop: "14px",
+            borderTop: "1px solid rgba(13, 114, 97, 0.12)",
+          }}
+        >
+          {Array.from({ length: 7 }, (_, i) => {
+            const t = today();
+            const base = new Date(t + "T00:00:00Z");
+            const monOffset = (base.getUTCDay() + 6) % 7;
+            base.setUTCDate(base.getUTCDate() - monOffset + i);
+            const dStr = base.toISOString().slice(0, 10);
+            const shortDay = base.toLocaleDateString("en-IN", {
+              weekday: "short",
+              timeZone: "UTC",
+            });
+            const isSelected = dStr === date;
+            const isToday = dStr === t;
+            const isFuture = dStr > t;
+            return (
+              <button
+                key={dStr}
+                type="button"
+                onClick={() => {
+                  if (!changed || window.confirm("Leave unsaved entries?"))
+                    setDate(dStr);
+                }}
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: "999px",
+                  border: isSelected
+                    ? "1px solid #0d7261"
+                    : "1px solid #d5e2d8",
+                  background: isSelected
+                    ? "#0d7261"
+                    : isToday
+                      ? "#ecfdf5"
+                      : "#ffffff",
+                  color: isSelected
+                    ? "#ffffff"
+                    : isFuture
+                      ? "#94a3b8"
+                      : "#16302b",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {shortDay} {base.getUTCDate()}
+                {isToday ? " (Today)" : ""}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <CareWorkspace />
@@ -337,16 +412,21 @@ export default function DietScreen() {
                 consistent.
               </p>
             )}
+            {past && (
+              <p className="hint spaced" style={{ color: "#b45309", fontWeight: 600 }}>
+                Past day — view only. You can only log or edit today&apos;s meals.
+              </p>
+            )}
             {future && (
-              <p className="hint spaced">
-                You can preview future meals. Recording opens on that date.
+              <p className="hint spaced" style={{ color: "#64748b", fontWeight: 600 }}>
+                Future day — preview only. Recording unlocks on {date}.
               </p>
             )}
             {!items.length && (
               <p className="hint spaced">No meals planned for this day.</p>
             )}
 
-            <fieldset disabled={busy || locked || future}>
+            <fieldset disabled={busy || locked || future || past}>
               {Array.from(new Set(items.map((i) => i.meal))).map((meal) => (
                 <div key={meal} className="diet-meal-section">
                   <h4 className="diet-meal-heading">
