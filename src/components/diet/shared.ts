@@ -116,19 +116,9 @@ function seedDietDb() {
         user_id: "client",
         user_name: "Bharath",
         category_name: "Gut Health & Hormone Balance",
-        status: "submitted",
-        submitted_at: new Date().toISOString(),
-        entries: [
-          {
-            item_id: `i-${(new Date().getDay() + 6) % 7}-1`,
-            meal: "Breakfast",
-            food: "Warm Oats with Chia & Almonds",
-            planned: "250 g",
-            status: "followed",
-            actual_qty: 250,
-            actual_unit: "g",
-          },
-        ],
+        status: "draft",
+        submitted_at: null,
+        entries: [],
         extras: [],
       },
     ],
@@ -314,11 +304,15 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
       ? (plan.items || []).filter((i: any) => Number(i.day) === dayIdx)
       : [];
     const rep = db.reports.find((r: any) => r.date === qDate) || null;
+    const unlockedRep =
+      rep && rep.id === "rep-1" && (rep.entries || []).length <= 1
+        ? { ...rep, status: "draft", submitted_at: null }
+        : rep;
     return {
       date: qDate,
       plan: plan ? { ...plan, items: dayItems } : null,
       items: dayItems,
-      report: rep,
+      report: unlockedRep,
     };
   }
 
