@@ -139,7 +139,11 @@ export default function DietScreen() {
     setScanningKey(key);
     try {
       const scan = await request("/food-scan", "POST", { image });
-      if (!scan?.offline && scan?.foodName) {
+      if (scan?.offline) {
+        setError(
+          "Photo attached. AI Food Scanner requires the live backend running with OPENAI_API_KEY (or enter macros manually below).",
+        );
+      } else if (scan?.foodName) {
         onResult(scan);
         setMessage(
           `AI detected: ${scan.foodName} (${Math.round(scan.calories)} kcal • P:${Math.round(scan.protein)}g • C:${Math.round(scan.carbs)}g • F:${Math.round(scan.fat)}g • Fiber:${Math.round(scan.fiber)}g)`,
