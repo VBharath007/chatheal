@@ -470,7 +470,7 @@ export default function OverviewScreen() {
                     const targetMax = [100, 220, 65][i];
                     const percent = Math.min(100, Math.round((n.value / targetMax) * 100));
                     const themes = ["indigo", "amber", "emerald"];
-                    const labels = ["Pure Protein", "Complex Carbs", "Beneficial Fats"];
+                    const labels = ["Protein", "Carbs", "Beneficial Fats"];
                     const icons = [Zap, Flame, Leaf];
                     const IconComponent = icons[i];
 
