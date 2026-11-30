@@ -36,7 +36,7 @@ export function monday() {
   return d.toISOString().slice(0, 10);
 }
 
-const DIET_KEY = "chatheal-diet-demo-v2";
+const DIET_KEY = "chatheal-diet-demo-v3";
 
 function estimateMacros(food: string) {
   const s = (food || "").toLowerCase();
@@ -214,30 +214,15 @@ function seedDietDb() {
     },
     careChart: {
       version: 1,
-      rows: [
-        {
-          id: "r1",
-          food: "Sprouted Moong Chilla",
-          portion: "2 pieces",
+      rows: items
+        .filter((i) => i.day === (new Date(today() + "T00:00:00Z").getUTCDay() + 6) % 7)
+        .map((i) => ({
+          id: i.id,
+          food: i.food,
+          portion: i.planned || i.meal,
           servings: 1,
-          calories: 320,
-          protein: 18,
-          fat: 8,
-          carbs: 42,
-          fiber: 7,
-        },
-        {
-          id: "r2",
-          food: "Brown Rice & Dal Tadka",
-          portion: "1 bowl",
-          servings: 1,
-          calories: 480,
-          protein: 16,
-          fat: 12,
-          carbs: 74,
-          fiber: 9,
-        },
-      ],
+          ...estimateMacros(i.food),
+        })),
       targets: {
         calories: 2000,
         calories_min: 1700,
