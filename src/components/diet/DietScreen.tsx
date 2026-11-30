@@ -228,6 +228,56 @@ export default function DietScreen() {
     return payload.data;
   }
 
+  async function lookupFoodByName(query: string) {
+    const baseUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    const response = await fetch(baseUrl + "/diet/food-lookup", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Portal": "client",
+      },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      throw new Error(
+        "Session not authenticated on backend. Please sign out and sign in again with your live account.",
+      );
+    }
+    if (!response.ok || !payload?.success || !payload?.data) {
+      throw new Error(payload?.error || "Could not find nutrition for that dish.");
+    }
+    return payload.data;
+  }
+
+  async function lookupEntryFood(itemId: string, query: string) {
+    if (!query.trim()) return;
+    setScanningEntryId(itemId);
+    setError("");
+    setMessage("");
+    try {
+      const n = await lookupFoodByName(query);
+      edit(itemId, {
+        ...(n.portionGrams != null ? { quantity: n.portionGrams, unit: "g" } : {}),
+        calories: n.calories,
+        protein: n.protein,
+        carbs: n.carbs,
+        fat: n.fat,
+        fiber: n.fiber,
+      });
+      setMessage(
+        `Matched ${n.foodName} (${Math.round(n.calories ?? 0)} kcal • P:${n.protein}g • C:${n.carbs}g • F:${n.fat}g • Fiber:${n.fiber}g).`,
+      );
+    } catch (err) {
+      setError((err as Error)?.message || "Food lookup failed.");
+    } finally {
+      setScanningEntryId(null);
+    }
+  }
+
   async function scanEntryFood(itemId: string, image: string) {
     setScanningEntryId(itemId);
     setError("");
@@ -668,16 +718,36 @@ export default function DietScreen() {
                               {e.status === "changed" && (
                                 <label>
                                   What food did you eat? (Hotel / Replacement food)
-                                  <input
-                                    maxLength={300}
-                                    placeholder="e.g. Hotel Masala Dosa, Paneer Tikka, Outside Meal"
-                                    value={e.replacement_food || ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        replacement_food: ev.target.value,
-                                      })
-                                    }
-                                  />
+                                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                                    <input
+                                      maxLength={300}
+                                      placeholder="e.g. idli, sambar, masala dosa, butter chicken"
+                                      value={e.replacement_food || ""}
+                                      onChange={(ev) =>
+                                        edit(i.id, {
+                                          replacement_food: ev.target.value,
+                                        })
+                                      }
+                                    />
+                                    {!!e.replacement_food?.trim() && (
+                                      <button
+                                        type="button"
+                                        className="diet-photo-toggle-btn"
+                                        disabled={scanningEntryId === i.id}
+                                        onClick={() =>
+                                          void lookupEntryFood(
+                                            i.id,
+                                            e.replacement_food || "",
+                                          )
+                                        }
+                                        style={{ whiteSpace: "nowrap" }}
+                                      >
+                                        {scanningEntryId === i.id
+                                          ? "Looking up..."
+                                          : "Auto-fill macros"}
+                                      </button>
+                                    )}
+                                  </div>
                                 </label>
                               )}
 
