@@ -204,11 +204,6 @@ export default function DietScreen() {
   }
 
   async function analyzeFoodImage(image: string) {
-    if (demo) {
-      throw new Error(
-        "AI Food Scanner requires the connected ChatHeal backend. Please sign in to your live account.",
-      );
-    }
     const baseUrl =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
     const response = await fetch(baseUrl + "/diet/food-scan", {
@@ -222,6 +217,11 @@ export default function DietScreen() {
       signal: AbortSignal.timeout(60000),
     });
     const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      throw new Error(
+        "Session not authenticated on backend. Please sign out and sign in again with your live account.",
+      );
+    }
     if (!response.ok || !payload?.success || !payload?.data) {
       throw new Error(payload?.error || "Could not analyze this food image.");
     }
