@@ -42,3 +42,7 @@ Open My diet plan → today is selected using India time → mark each item as p
 - Backend `npm test`: original authenticated workflow plus new real-workbook import/category isolation, publication, draft, submission, pending-status, XLSX round-trip, invalid workbook/date/formula tests.
 - Both frontend TypeScript checks and production builds passed.
 - Browser visual/E2E verification was attempted but Chromium could not launch because this environment blocks its required socket operation. Responsive styles cover narrow mobile layouts, but physical-device and browser visual checks remain to be done.
+
+
+## AI Food Scanner
+The User Diet page now includes an AI photo analysis action in the existing Extra / Hotel Food section. Backend setup is documented in `backend/README-AI-FOOD-SCANNER.md` in the backend package. Configure `OPENAI_API_KEY` server-side before using the scanner.

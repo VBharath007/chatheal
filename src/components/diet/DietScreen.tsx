@@ -121,40 +121,8 @@ export default function DietScreen() {
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [scanningKey, setScanningKey] = useState("");
-
-  async function scanMealPhoto(
-    key: string,
-    image: string,
-    onResult: (scan: {
-      foodName: string;
-      portionGrams: number;
-      calories: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      fiber: number;
-    }) => void,
-  ) {
-    setScanningKey(key);
-    try {
-      const scan = await request("/food-scan", "POST", { image });
-      if (scan?.offline) {
-        setError(
-          "Photo attached. AI Food Scanner requires the live backend running with OPENAI_API_KEY (or enter macros manually below).",
-        );
-      } else if (scan?.foodName) {
-        onResult(scan);
-        setMessage(
-          `AI detected: ${scan.foodName} (${Math.round(scan.calories)} kcal • P:${Math.round(scan.protein)}g • C:${Math.round(scan.carbs)}g • F:${Math.round(scan.fat)}g • Fiber:${Math.round(scan.fiber)}g)`,
-        );
-      }
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setScanningKey("");
-    }
-  }
+  const [scanningExtra, setScanningExtra] = useState<number | null>(null);
+  const [scanningEntryId, setScanningEntryId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -233,6 +201,108 @@ export default function DietScreen() {
     setExtras((old) =>
       old.map((x, j) => (j === index ? { ...x, ...patch } : x)),
     );
+  }
+
+  async function analyzeFoodImage(image: string) {
+    if (demo) {
+      throw new Error(
+        "AI Food Scanner requires the connected ChatHeal backend. Please sign in to your live account.",
+      );
+    }
+    const baseUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    const response = await fetch(baseUrl + "/diet/food-scan", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Portal": "client",
+      },
+      body: JSON.stringify({ image }),
+      signal: AbortSignal.timeout(60000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload?.success || !payload?.data) {
+      throw new Error(payload?.error || "Could not analyze this food image.");
+    }
+    return payload.data;
+  }
+
+  async function scanEntryFood(itemId: string, image: string) {
+    setScanningEntryId(itemId);
+    setError("");
+    setMessage("");
+    try {
+      const n = await analyzeFoodImage(image);
+      setChanged(true);
+      setConfirmed(false);
+      setEntries((old) =>
+        old.map((entry) => {
+          if (entry.id !== itemId) return entry;
+          return {
+            ...entry,
+            ...(entry.status === "changed" && n.foodName
+              ? { replacement_food: n.foodName }
+              : {}),
+            ...(n.portionGrams != null
+              ? { quantity: n.portionGrams, unit: "g" }
+              : {}),
+            calories: n.calories,
+            protein: n.protein,
+            carbs: n.carbs,
+            fat: n.fat,
+            fiber: n.fiber,
+          };
+        }),
+      );
+      const assumptions = Array.isArray(n.assumptions)
+        ? n.assumptions.join(" ")
+        : "";
+      setMessage(
+        `AI detected ${n.foodName || "meal"} (${Math.round(n.calories ?? 0)} kcal). Please review the nutrition values before saving your report.` +
+          (assumptions ? " AI assumptions: " + assumptions : ""),
+      );
+    } catch (err) {
+      setError(
+        (err as Error)?.message ||
+          "Food image analysis failed. Please try again.",
+      );
+    } finally {
+      setScanningEntryId(null);
+    }
+  }
+
+  async function scanExtraFood(index: number, image: string) {
+    setScanningExtra(index);
+    setError("");
+    setMessage("");
+    try {
+      const n = await analyzeFoodImage(image);
+      updateExtra(index, {
+        food: n.foodName,
+        quantity: n.portionGrams,
+        unit: "g",
+        calories: n.calories,
+        protein: n.protein,
+        carbs: n.carbs,
+        fat: n.fat,
+        fiber: n.fiber,
+      });
+      const assumptions = Array.isArray(n.assumptions)
+        ? n.assumptions.join(" ")
+        : "";
+      setMessage(
+        `AI detected ${n.foodName || "food"} (${Math.round(n.calories ?? 0)} kcal). Please review the food name, portion and values before saving your report.` +
+          (assumptions ? " AI assumptions: " + assumptions : ""),
+      );
+    } catch (err) {
+      setError(
+        (err as Error)?.message ||
+          "Food image analysis failed. Please try again.",
+      );
+    } finally {
+      setScanningExtra(null);
+    }
   }
 
   async function run(fn: () => Promise<void>) {
@@ -706,19 +776,7 @@ export default function DietScreen() {
                                           const compressed =
                                             await compressMealImage(file);
                                           edit(i.id, { image: compressed });
-                                          void scanMealPhoto("entry-" + i.id, compressed, (scan) => {
-                                            edit(i.id, {
-                                              status: "changed",
-                                              replacement_food: scan.foodName,
-                                              quantity: scan.portionGrams || e.quantity || 100,
-                                              unit: "g",
-                                              calories: Math.round(scan.calories),
-                                              protein: Math.round(scan.protein),
-                                              carbs: Math.round(scan.carbs),
-                                              fat: Math.round(scan.fat),
-                                              fiber: Math.round(scan.fiber),
-                                            });
-                                          });
+                                          void scanEntryFood(i.id, compressed);
                                         } catch (err) {
                                           setError((err as Error).message);
                                         }
@@ -732,11 +790,6 @@ export default function DietScreen() {
                                       alt="Uploaded meal"
                                       className="diet-photo-thumb"
                                     />
-                                    {scanningKey === "entry-" + i.id && (
-                                      <span className="hint" style={{ fontWeight: 600, color: "#0d7261" }}>
-                                        Analyzing food &amp; macros with AI...
-                                      </span>
-                                    )}
                                     <button
                                       type="button"
                                       className="diet-photo-remove"
@@ -750,6 +803,27 @@ export default function DietScreen() {
                                   </div>
                                 )}
                               </div>
+
+                              {!!e.image && (
+                                <button
+                                  type="button"
+                                  className="diet-ai-scan-btn"
+                                  disabled={
+                                    scanningEntryId === i.id ||
+                                    scanningEntryId !== null
+                                  }
+                                  onClick={() =>
+                                    void scanEntryFood(i.id, e.image!)
+                                  }
+                                >
+                                  <Sparkles size={15} />
+                                  <span>
+                                    {scanningEntryId === i.id
+                                      ? "AI is analyzing your food..."
+                                      : "Analyze photo with AI"}
+                                  </span>
+                                </button>
+                              )}
                             </div>
                           )}
 
@@ -940,18 +1014,7 @@ export default function DietScreen() {
                                   const compressed =
                                     await compressMealImage(file);
                                   updateExtra(i, { image: compressed });
-                                  void scanMealPhoto("extra-" + i, compressed, (scan) => {
-                                    updateExtra(i, {
-                                      food: scan.foodName,
-                                      quantity: scan.portionGrams || e.quantity || 100,
-                                      unit: "g",
-                                      calories: Math.round(scan.calories),
-                                      protein: Math.round(scan.protein),
-                                      carbs: Math.round(scan.carbs),
-                                      fat: Math.round(scan.fat),
-                                      fiber: Math.round(scan.fiber),
-                                    });
-                                  });
+                                  void scanExtraFood(i, compressed);
                                 } catch (err) {
                                   setError((err as Error).message);
                                 }
@@ -965,11 +1028,6 @@ export default function DietScreen() {
                               alt="Uploaded extra meal"
                               className="diet-photo-thumb"
                             />
-                            {scanningKey === "extra-" + i && (
-                              <span className="hint" style={{ fontWeight: 600, color: "#0d7261" }}>
-                                Analyzing food &amp; macros with AI...
-                              </span>
-                            )}
                             <button
                               type="button"
                               className="diet-photo-remove"
@@ -981,6 +1039,22 @@ export default function DietScreen() {
                           </div>
                         )}
                       </div>
+
+                      {!!e.image && (
+                        <button
+                          type="button"
+                          className="diet-ai-scan-btn"
+                          disabled={scanningExtra === i || scanningExtra !== null}
+                          onClick={() => void scanExtraFood(i, e.image!)}
+                        >
+                          <Sparkles size={15} />
+                          <span>
+                            {scanningExtra === i
+                              ? "AI is analyzing your food..."
+                              : "Analyze photo with AI"}
+                          </span>
+                        </button>
+                      )}
 
                       <label>
                         Note (optional)
