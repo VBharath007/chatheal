@@ -121,6 +121,36 @@ export default function DietScreen() {
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [scanningKey, setScanningKey] = useState("");
+
+  async function scanMealPhoto(
+    key: string,
+    image: string,
+    onResult: (scan: {
+      foodName: string;
+      portionGrams: number;
+      calories: number;
+      protein: number;
+      carbs: number;
+      fat: number;
+      fiber: number;
+    }) => void,
+  ) {
+    setScanningKey(key);
+    try {
+      const scan = await request("/food-scan", "POST", { image });
+      if (!scan?.offline && scan?.foodName) {
+        onResult(scan);
+        setMessage(
+          `AI detected: ${scan.foodName} (${Math.round(scan.calories)} kcal • P:${Math.round(scan.protein)}g • C:${Math.round(scan.carbs)}g • F:${Math.round(scan.fat)}g • Fiber:${Math.round(scan.fiber)}g)`,
+        );
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setScanningKey("");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -672,6 +702,19 @@ export default function DietScreen() {
                                           const compressed =
                                             await compressMealImage(file);
                                           edit(i.id, { image: compressed });
+                                          void scanMealPhoto("entry-" + i.id, compressed, (scan) => {
+                                            edit(i.id, {
+                                              status: "changed",
+                                              replacement_food: scan.foodName,
+                                              quantity: scan.portionGrams || e.quantity || 100,
+                                              unit: "g",
+                                              calories: Math.round(scan.calories),
+                                              protein: Math.round(scan.protein),
+                                              carbs: Math.round(scan.carbs),
+                                              fat: Math.round(scan.fat),
+                                              fiber: Math.round(scan.fiber),
+                                            });
+                                          });
                                         } catch (err) {
                                           setError((err as Error).message);
                                         }
@@ -685,6 +728,11 @@ export default function DietScreen() {
                                       alt="Uploaded meal"
                                       className="diet-photo-thumb"
                                     />
+                                    {scanningKey === "entry-" + i.id && (
+                                      <span className="hint" style={{ fontWeight: 600, color: "#0d7261" }}>
+                                        Analyzing food &amp; macros with AI...
+                                      </span>
+                                    )}
                                     <button
                                       type="button"
                                       className="diet-photo-remove"
@@ -888,6 +936,18 @@ export default function DietScreen() {
                                   const compressed =
                                     await compressMealImage(file);
                                   updateExtra(i, { image: compressed });
+                                  void scanMealPhoto("extra-" + i, compressed, (scan) => {
+                                    updateExtra(i, {
+                                      food: scan.foodName,
+                                      quantity: scan.portionGrams || e.quantity || 100,
+                                      unit: "g",
+                                      calories: Math.round(scan.calories),
+                                      protein: Math.round(scan.protein),
+                                      carbs: Math.round(scan.carbs),
+                                      fat: Math.round(scan.fat),
+                                      fiber: Math.round(scan.fiber),
+                                    });
+                                  });
                                 } catch (err) {
                                   setError((err as Error).message);
                                 }
@@ -901,6 +961,11 @@ export default function DietScreen() {
                               alt="Uploaded extra meal"
                               className="diet-photo-thumb"
                             />
+                            {scanningKey === "extra-" + i && (
+                              <span className="hint" style={{ fontWeight: 600, color: "#0d7261" }}>
+                                Analyzing food &amp; macros with AI...
+                              </span>
+                            )}
                             <button
                               type="button"
                               className="diet-photo-remove"

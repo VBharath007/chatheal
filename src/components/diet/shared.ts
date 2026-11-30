@@ -385,6 +385,10 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
     return { ok: true, report: rep };
   }
 
+  if (p === "/food-scan" && method === "POST") {
+    return { offline: true };
+  }
+
   if (p === "/analytics") {
     const plan = db.plans.find((pl: any) => pl.published) || db.plans[0] || null;
     const calcDay = (dStr: string) => {
@@ -659,7 +663,7 @@ export async function request(
         path,
       {
         method,
-        signal: AbortSignal.timeout(3500),
+        signal: AbortSignal.timeout(path === "/food-scan" ? 45000 : 3500),
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-Portal": "client" },
         body: body ? JSON.stringify(body) : undefined,
