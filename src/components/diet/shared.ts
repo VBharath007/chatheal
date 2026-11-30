@@ -401,7 +401,7 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
       profile: db.careProfile,
       chart: {
         ...db.careChart,
-        rows: dynamicRows.length ? dynamicRows : db.careChart.rows,
+        rows: dynamicRows.length ? dynamicRows : db.careChart?.rows || [],
       },
       wellness: db.careWellness,
       files: db.careFiles,
@@ -413,6 +413,51 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
       })),
       week_number: 1,
     };
+  }
+
+  if (p === "/care/report-rows") {
+    const plan = db.plans.find((pl: any) => pl.published) || db.plans[0] || null;
+    const dayIdx = (new Date(qDate + "T00:00:00Z").getUTCDay() + 6) % 7;
+    const dayItems: any[] = plan
+      ? (plan.items || []).filter((i: any) => Number(i.day) === dayIdx)
+      : [];
+    const rep = db.reports.find((r: any) => r.date === qDate) || null;
+    const rows: any[] = [];
+    if (rep) {
+      for (const e of rep.entries || []) {
+        if (e.status === "skipped") continue;
+        const planned = dayItems.find((i: any) => i.id === e.id || i.id === e.item_id);
+        rows.push({
+          id: e.id || e.item_id || "e-" + rows.length,
+          food: e.replacement_food || planned?.food || e.food || "Meal",
+          portion: e.quantity
+            ? `${e.quantity} ${e.unit || "g"}`
+            : planned?.planned || planned?.meal || "1 serving",
+          servings: 1,
+          calories: e.calories ?? null,
+          protein: e.protein ?? null,
+          fat: e.fat ?? null,
+          carbs: e.carbs ?? null,
+          fiber: e.fiber ?? null,
+        });
+      }
+      for (let idx = 0; idx < (rep.extras || []).length; idx++) {
+        const ex = rep.extras[idx];
+        if (!ex.food) continue;
+        rows.push({
+          id: "ex-" + idx,
+          food: ex.food,
+          portion: ex.quantity ? `${ex.quantity} ${ex.unit || "g"}` : "Extra",
+          servings: 1,
+          calories: ex.calories ?? null,
+          protein: ex.protein ?? null,
+          fat: ex.fat ?? null,
+          carbs: ex.carbs ?? null,
+          fiber: ex.fiber ?? null,
+        });
+      }
+    }
+    return { rows };
   }
 
   if (p === "/care/wellness" && method === "PUT") {
