@@ -227,8 +227,17 @@ export default function CareWorkspace({
       .finally(() => {
         if (active) setBusy(false);
       });
+    const onDietUpdated = () => {
+      void request("/care/workspace" + query)
+        .then((d) => {
+          if (active) hydrate(d);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener("chatheal-diet-updated", onDietUpdated);
     return () => {
       active = false;
+      window.removeEventListener("chatheal-diet-updated", onDietUpdated);
     };
   }, [query, admin, client]);
   async function run(action: () => Promise<void>, text: string) {

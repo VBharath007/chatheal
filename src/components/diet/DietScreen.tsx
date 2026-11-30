@@ -226,6 +226,9 @@ export default function DietScreen() {
     setChanged(false);
     const d = await request("/today?date=" + date);
     setData(d);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("chatheal-diet-updated"));
+    }
     setMessage(
       submit
         ? "Submitted. Your coach can now view and download your report."
