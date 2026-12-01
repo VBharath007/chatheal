@@ -176,18 +176,38 @@ export default function ClientAuthScreen({
     e.preventDefault();
     setError("");
 
-    if (selectedPlan === "plus") {
-      // Open dynamic payment checkout immediately for Plus
-      setShowSubscription(true);
+    const trimmedName = fullName.trim();
+    const trimmedEmail = (form.email || "").trim().toLowerCase();
+    const rawPassword = form.password || "";
+    if (trimmedName.length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (rawPassword.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
-    // Otherwise launch free client workspace demo
     setBusy(true);
-    setTimeout(() => {
+    try {
+      const user = await api("/auth/register", "POST", {
+        name: trimmedName,
+        email: trimmedEmail,
+        password: rawPassword,
+      });
+      if (user) {
+        sessionStorage.removeItem(sessionKey);
+        setDemo(false);
+        setUser(user);
+        if (selectedPlan === "plus") {
+          setShowSubscription(true);
+        }
+      }
+    } catch (err) {
+      setError((err as Error)?.message || "Could not create account.");
+    } finally {
       setBusy(false);
-      handleLaunchDemo();
-    }, 400);
+    }
   };
 
   return (
