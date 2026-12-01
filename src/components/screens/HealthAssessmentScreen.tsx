@@ -138,54 +138,47 @@ export default function HealthAssessmentScreen() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("chatheal_client_assessment");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          setData(parsed);
-          api("/assessment", "PUT", parsed).catch(() => {});
-          return;
-        } catch {}
-      }
-      api("/assessment", "GET")
-        .then((remote) => {
-          if (remote && typeof remote === "object") {
-            setData(remote);
-            try {
-              localStorage.setItem("chatheal_client_assessment", JSON.stringify(remote));
-            } catch {}
-            return;
-          }
-          if (user && (user.weight || user.name)) {
-            setData({
-              fullName: user.name,
-              weightKg: String(user.weight || "68"),
-              heightCm: String(user.height || "165"),
-              bloodGroup: "O+ (Baseline)",
-              dietType: "Vegetarian",
-              totalSleepHours: "7.5",
-              mainGoal: "Personalized Whole-Food Nutrition & Energy Reset",
-              submittedAt: new Date().toISOString(),
-            });
-          }
-        })
-        .catch(() => {
-          if (user && (user.weight || user.name)) {
-            setData({
-              fullName: user.name,
-              weightKg: String(user.weight || "68"),
-              heightCm: String(user.height || "165"),
-              bloodGroup: "O+ (Baseline)",
-              dietType: "Vegetarian",
-              totalSleepHours: "7.5",
-              mainGoal: "Personalized Whole-Food Nutrition & Energy Reset",
-              submittedAt: new Date().toISOString(),
-            });
-          }
-        });
+    if (typeof window === "undefined") return;
+    if (!user?.id) {
+      setData(null);
+      return;
     }
-  }, [user]);
+    const storageKey = `chatheal_client_assessment_${user.id}`;
+    let active = true;
+    api("/assessment", "GET")
+      .then((remote) => {
+        if (!active) return;
+        if (remote && typeof remote === "object") {
+          setData(remote);
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(remote));
+          } catch {}
+          return;
+        }
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          try {
+            setData(JSON.parse(saved));
+            return;
+          } catch {}
+        }
+        setData(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          try {
+            setData(JSON.parse(saved));
+            return;
+          } catch {}
+        }
+        setData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   // Derived Calculations
   const weight = data?.weightKg ? parseFloat(data.weightKg) : 0;

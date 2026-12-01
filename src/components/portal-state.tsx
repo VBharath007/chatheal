@@ -94,14 +94,6 @@ export function usePortalState(admin: boolean) {
           sessionStorage.removeItem(key);
           setDemo(false);
           setUser(u);
-          if (!admin) {
-            try {
-              const savedAssess = localStorage.getItem("chatheal_client_assessment");
-              if (savedAssess) {
-                api("/assessment", "PUT", JSON.parse(savedAssess)).catch(() => {});
-              }
-            } catch {}
-          }
         } else if (mode === "demo") {
           setDemo(true);
           setUser(demoUser(admin));
