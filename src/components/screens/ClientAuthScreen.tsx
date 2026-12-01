@@ -82,6 +82,7 @@ export default function ClientAuthScreen({
   const [activeSlide, setActiveSlide] = useState(0);
   const [showSubscription, setShowSubscription] = useState(false);
   const [demoFilledToast, setDemoFilledToast] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
 
   const defaultEmail = admin ? "coach@chatheal.local" : "client@chatheal.local";
   const defaultPassword = "ChatHeal@2026";
@@ -175,6 +176,7 @@ export default function ClientAuthScreen({
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSuccessMsg("");
 
     const trimmedName = fullName.trim();
     const trimmedEmail = (form.email || "").trim().toLowerCase();
@@ -196,12 +198,11 @@ export default function ClientAuthScreen({
         password: rawPassword,
       });
       if (user) {
-        sessionStorage.removeItem(sessionKey);
-        setDemo(false);
-        setUser(user);
-        if (selectedPlan === "plus") {
-          setShowSubscription(true);
-        }
+        update("email", trimmedEmail);
+        update("password", "");
+        setAuthMode("signin");
+        setActiveTab("email");
+        setSuccessMsg("Account created! Please sign in with your email and password.");
       }
     } catch (err) {
       setError((err as Error)?.message || "Could not create account.");
@@ -443,7 +444,19 @@ export default function ClientAuthScreen({
                       </button>
                     </div>
 
-                    {/* Error Alert */}
+                    {/* Success / Error Alert */}
+                    {successMsg && (
+                      <p
+                        className={styles.errorMsg}
+                        style={{
+                          background: "#ecfdf5",
+                          borderColor: "#a7f3d0",
+                          color: "#065f46",
+                        }}
+                      >
+                        {successMsg}
+                      </p>
+                    )}
                     {error && <p className={styles.errorMsg}>{error}</p>}
 
                     {/* Continue Button */}
@@ -624,6 +637,9 @@ export default function ClientAuthScreen({
                       </button>
                     </div>
 
+                    {/* Error Alert */}
+                    {error && <p className={styles.errorMsg}>{error}</p>}
+
                     {/* Dynamic Action Button */}
                     <button
                       type="submit"
@@ -632,7 +648,9 @@ export default function ClientAuthScreen({
                         selectedPlan === "plus" ? styles.plusContinueBtn : ""
                       }`}
                     >
-                      {selectedPlan === "plus" ? (
+                      {busy
+                        ? "Creating account…"
+                        : selectedPlan === "plus" ? (
                         <>
                           <Sparkles size={15} />
                           <span>Continue to Membership</span>
