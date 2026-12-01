@@ -165,6 +165,27 @@ export default function DietScreen() {
   const locked = !!data?.report?.submitted_at;
   const future = date > today();
   const past = date < today();
+
+  useEffect(() => {
+    if (!changed || locked || future || !data?.plan?.id) return;
+    const planId = data.plan.id;
+    const timer = window.setTimeout(() => {
+      request("/report", "PUT", {
+        date,
+        plan_id: planId,
+        entries,
+        extras,
+        submit: false,
+      })
+        .then(() => {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("chatheal-diet-updated"));
+          }
+        })
+        .catch(() => {});
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [changed, locked, future, data?.plan?.id, date, entries, extras]);
   const dayIdx = (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7;
   const rawItems: Item[] = Array.isArray(data?.items)
     ? data.items
