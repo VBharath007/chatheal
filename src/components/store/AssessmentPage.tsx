@@ -15,6 +15,9 @@ import {
   HeartPulse,
   User,
   Phone,
+  Mail,
+  CreditCard,
+  RefreshCw,
   CheckCircle2,
   AlertCircle,
   ExternalLink,
@@ -83,6 +86,7 @@ export default function AssessmentPage() {
   const otherConditionId = useId();
   // Form State
   const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<"Female" | "Male" | "Other" | "Prefer not to say">("Female");
   const [whatsApp, setWhatsApp] = useState("");
@@ -105,6 +109,52 @@ export default function AssessmentPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [assessmentRecord, setAssessmentRecord] = useState<any | null>(null);
+  const [lookupEmail, setLookupEmail] = useState("");
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [selectedPayPkg, setSelectedPayPkg] = useState("3-Month Metabolic Reset");
+  const [payBusy, setPayBusy] = useState(false);
+
+  const PACKAGE_OPTIONS = [
+    { name: "1-Month Kickstart", amount: 2999, desc: "Personalized meal plan & weekly check-in" },
+    { name: "3-Month Metabolic Reset", amount: 7999, desc: "Full 12-week coaching, daily tracking & calls" },
+    { name: "6-Month Transformation", amount: 14999, desc: "Complete clinical reversal & priority support" },
+  ];
+
+  async function checkStatusByEmail(targetEmail: string) {
+    const clean = targetEmail.trim().toLowerCase();
+    if (!clean) return;
+    setLookupBusy(true);
+    setErrorMsg("");
+    try {
+      const rec = await api(`/public/assessments/status?email=${encodeURIComponent(clean)}`);
+      setAssessmentRecord(rec);
+      if (rec?.recommended_package) setSelectedPayPkg(rec.recommended_package);
+      setIsCompleted(true);
+    } catch (err) {
+      setErrorMsg((err as Error)?.message || "No assessment found for this email.");
+    } finally {
+      setLookupBusy(false);
+    }
+  }
+
+  async function handlePackagePayment() {
+    if (!assessmentRecord?.id) return;
+    const pkg = PACKAGE_OPTIONS.find((p) => p.name === selectedPayPkg) || PACKAGE_OPTIONS[1];
+    setPayBusy(true);
+    setErrorMsg("");
+    try {
+      const updated = await api(`/public/assessments/${assessmentRecord.id}/pay`, "POST", {
+        selected_package: pkg.name,
+        amount: pkg.amount,
+      });
+      setAssessmentRecord(updated);
+    } catch (err) {
+      setErrorMsg((err as Error)?.message || "Payment failed. Please try again.");
+    } finally {
+      setPayBusy(false);
+    }
+  }
 
   // Sync Height when switching units
   const handleUnitToggle = (unit: "cm" | "ft") => {
@@ -171,7 +221,7 @@ export default function AssessmentPage() {
   };
 
   // Form Submission
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
 
@@ -183,6 +233,12 @@ export default function AssessmentPage() {
 
     if (!age.trim() || parseInt(age, 10) < 10) {
       setErrorMsg("Please enter a valid age.");
+      window.scrollTo({ top: 300, behavior: "smooth" });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg("Please enter a valid email address.");
       window.scrollTo({ top: 300, behavior: "smooth" });
       return;
     }
@@ -202,6 +258,7 @@ export default function AssessmentPage() {
 
     const submissionData = {
       fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
       age: age.trim(),
       gender,
       contactNumber: whatsApp.trim(),
@@ -217,17 +274,20 @@ export default function AssessmentPage() {
     };
 
     try {
-      // Store locally for portal hydration & instant client review
-      localStorage.setItem("chatheal_client_assessment", JSON.stringify(submissionData));
-      localStorage.setItem("chatheal_quick_assessment", JSON.stringify(submissionData));
-    } catch {}
-    api("/assessment", "PUT", submissionData).catch(() => {});
-
-    setTimeout(() => {
-      setIsSubmitting(false);
+      const created = await api("/public/assessments", "POST", {
+        name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: whatsApp.trim(),
+        data: submissionData,
+      });
+      setAssessmentRecord(created);
       setIsCompleted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 600);
+    } catch (err) {
+      setErrorMsg((err as Error)?.message || "Could not submit assessment. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Build WhatsApp Message for Thank You screen CTA
@@ -324,6 +384,42 @@ export default function AssessmentPage() {
               </motion.div>
             </div>
 
+            {/* Check Existing Assessment Status / Reply & Payment */}
+            <div
+              style={{
+                maxWidth: "680px",
+                margin: "0 auto 24px",
+                padding: "14px 18px",
+                borderRadius: "14px",
+                background: "#ffffff",
+                border: "1px solid #d1e7dd",
+                display: "flex",
+                gap: "10px",
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <span style={{ fontSize: "13px", fontWeight: 600, color: "#14532d" }}>
+                Already submitted? Check Coach Reply &amp; Payment:
+              </span>
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                value={lookupEmail}
+                onChange={(e) => setLookupEmail(e.target.value)}
+                className={styles.input}
+                style={{ flex: 1, minWidth: "200px" }}
+              />
+              <button
+                type="button"
+                className={styles.secondaryReturnBtn}
+                disabled={lookupBusy || !lookupEmail.trim()}
+                onClick={() => void checkStatusByEmail(lookupEmail)}
+              >
+                {lookupBusy ? "Checking..." : "Check Status"}
+              </button>
+            </div>
+
             {/* Form Container Card */}
             <div className={styles.formCard}>
               <form onSubmit={handleSubmit} noValidate>
@@ -391,11 +487,29 @@ export default function AssessmentPage() {
                     </div>
                   </div>
 
-                  <div style={{ marginTop: "18px" }}>
+                  <div className={styles.inputGrid2} style={{ marginTop: "18px" }}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.label}>
+                        Email Address <span className={styles.requiredStar}>*</span>
+                        <span className={styles.labelHint}>For coach reply &amp; package link</span>
+                      </label>
+                      <div className={styles.inputWrap}>
+                        <Mail size={17} className={styles.inputIcon} />
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="e.g. priya@gmail.com"
+                          className={`${styles.input} ${styles.inputWithIcon}`}
+                        />
+                      </div>
+                    </div>
+
                     <div className={styles.formGroup}>
                       <label className={styles.label}>
                         WhatsApp / Contact Number <span className={styles.requiredStar}>*</span>
-                        <span className={styles.labelHint}>For plan delivery & call scheduling</span>
+                        <span className={styles.labelHint}>For plan delivery &amp; call scheduling</span>
                       </label>
                       <div className={styles.phoneWrap}>
                         <span className={styles.phonePrefix}>
@@ -713,12 +827,161 @@ export default function AssessmentPage() {
               <CheckCircle2 size={42} strokeWidth={2.4} />
             </div>
 
-            <h2 className={styles.successTitle}>Assessment Received!</h2>
+            <h2 className={styles.successTitle}>
+              {assessmentRecord?.status === "paid"
+                ? "Payment Confirmed — Client View Active"
+                : assessmentRecord?.status === "reviewed"
+                  ? "Coach Sujitha Replied!"
+                  : "Assessment Received!"}
+            </h2>
             <p className={styles.successSubtitle}>
-              Thank you, <strong>{fullName}</strong>! Sujitha and the ChatHeal clinical wellness team have received your baseline assessment. We will curate your tailored nutrition plan.
+              Thank you, <strong>{assessmentRecord?.name || fullName}</strong> ({assessmentRecord?.email || email})!{" "}
+              {assessmentRecord?.status === "paid"
+                ? "Your membership package is active. Your full assessment view is unlocked below."
+                : assessmentRecord?.status === "reviewed"
+                  ? "Review Coach Sujitha's message below and select your package to complete payment."
+                  : "Sujitha and the ChatHeal clinical wellness team have received your assessment. Check back for her reply and package payment option."}
             </p>
 
-            {/* Submission Summary Box */}
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "18px" }}>
+              <button
+                type="button"
+                className={styles.secondaryReturnBtn}
+                disabled={lookupBusy}
+                onClick={() => void checkStatusByEmail(assessmentRecord?.email || email)}
+              >
+                <RefreshCw size={15} /> {lookupBusy ? "Refreshing..." : "Refresh Coach Reply & Status"}
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div className={styles.errorBanner} role="alert" style={{ marginBottom: "16px" }}>
+                <AlertCircle size={18} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {assessmentRecord?.owner_message && (
+              <div
+                style={{
+                  textAlign: "left",
+                  padding: "16px 20px",
+                  borderRadius: "14px",
+                  background: "#ecfdf5",
+                  border: "1px solid #a7f3d0",
+                  marginBottom: "20px",
+                }}
+              >
+                <strong style={{ color: "#065f46", display: "block", marginBottom: "6px" }}>
+                  Message from Coach Sujitha:
+                </strong>
+                <p style={{ margin: 0, color: "#0f172a", whiteSpace: "pre-wrap" }}>
+                  {assessmentRecord.owner_message}
+                </p>
+              </div>
+            )}
+
+            {assessmentRecord?.status === "reviewed" && (
+              <div
+                style={{
+                  textAlign: "left",
+                  padding: "20px",
+                  borderRadius: "16px",
+                  background: "#f8fafc",
+                  border: "1px solid #cbd5e1",
+                  marginBottom: "22px",
+                }}
+              >
+                <h4 style={{ margin: "0 0 12px", color: "#0f172a" }}>
+                  Select Your Package &amp; Complete Payment
+                </h4>
+                <div style={{ display: "grid", gap: "10px", marginBottom: "16px" }}>
+                  {PACKAGE_OPTIONS.map((pkg) => {
+                    const active = selectedPayPkg === pkg.name;
+                    const recommended = assessmentRecord.recommended_package === pkg.name;
+                    return (
+                      <label
+                        key={pkg.name}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "12px 14px",
+                          borderRadius: "12px",
+                          cursor: "pointer",
+                          border: active ? "2px solid #0d7261" : "1px solid #cbd5e1",
+                          background: active ? "#f0fdf4" : "#ffffff",
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                          <input
+                            type="radio"
+                            name="payPkg"
+                            checked={active}
+                            onChange={() => setSelectedPayPkg(pkg.name)}
+                          />
+                          <div>
+                            <strong>{pkg.name}</strong>{" "}
+                            {recommended && (
+                              <span
+                                style={{
+                                  fontSize: "11px",
+                                  background: "#dcfce7",
+                                  color: "#166534",
+                                  padding: "2px 8px",
+                                  borderRadius: "999px",
+                                  marginLeft: "6px",
+                                }}
+                              >
+                                Recommended
+                              </span>
+                            )}
+                            <div style={{ fontSize: "12px", color: "#475569" }}>{pkg.desc}</div>
+                          </div>
+                        </div>
+                        <strong style={{ color: "#0d7261" }}>
+                          ₹{pkg.amount.toLocaleString("en-IN")}
+                        </strong>
+                      </label>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className={styles.submitBtn}
+                  disabled={payBusy}
+                  onClick={() => void handlePackagePayment()}
+                >
+                  <CreditCard size={18} />{" "}
+                  {payBusy
+                    ? "Processing Payment..."
+                    : `Pay ₹${(PACKAGE_OPTIONS.find((p) => p.name === selectedPayPkg)?.amount || 7999).toLocaleString("en-IN")} Now`}
+                </button>
+              </div>
+            )}
+
+            {assessmentRecord?.status === "paid" && (
+              <div
+                style={{
+                  textAlign: "left",
+                  padding: "14px 18px",
+                  borderRadius: "12px",
+                  background: "#dcfce7",
+                  border: "1px solid #86efac",
+                  color: "#14532d",
+                  marginBottom: "20px",
+                  fontSize: "14px",
+                }}
+              >
+                <strong>PAID ✅</strong> · {assessmentRecord.selected_package} (₹
+                {Number(assessmentRecord.amount || 0).toLocaleString("en-IN")}) · Ref:{" "}
+                {assessmentRecord.payment_ref}
+              </div>
+            )}
+
+            {/* Submission Summary Box — shown in Client View once paid */}
+            {assessmentRecord?.status === "paid" && (
             <div className={styles.summaryBox}>
               <div className={styles.summaryHeader}>
                 <h4>Intake Summary</h4>
@@ -796,6 +1059,7 @@ export default function AssessmentPage() {
                 </div>
               </div>
             </div>
+            )}
 
             {/* Actions */}
             <div className={styles.successActions}>
