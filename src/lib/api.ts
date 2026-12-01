@@ -136,7 +136,7 @@ export async function api(
       (process.env.NEXT_PUBLIC_API_URL || "https://chatheal-backend-production.up.railway.app/api") + path,
       {
         method,
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(25000),
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-Portal": "client" },
         body: body ? JSON.stringify(body) : undefined,
