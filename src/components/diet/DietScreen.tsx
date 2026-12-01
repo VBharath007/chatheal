@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { usePortal } from "../portal-context";
+import { apiBase } from "@/lib/api";
 import { request, download, today, Item, units } from "./shared";
 import "./diet.css";
 import CareWorkspace from "../care/CareWorkspace";
@@ -225,8 +226,7 @@ export default function DietScreen() {
   }
 
   async function analyzeFoodImage(image: string) {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://chatheal-backend-production.up.railway.app/api";
+    const baseUrl = apiBase();
     const response = await fetch(baseUrl + "/diet/food-scan", {
       method: "POST",
       credentials: "include",
@@ -250,8 +250,7 @@ export default function DietScreen() {
   }
 
   async function lookupFoodByName(query: string) {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://chatheal-backend-production.up.railway.app/api";
+    const baseUrl = apiBase();
     const response = await fetch(baseUrl + "/diet/food-lookup", {
       method: "POST",
       credentials: "include",

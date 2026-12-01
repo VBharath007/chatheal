@@ -1,4 +1,5 @@
 "use client";
+import { apiBase } from "@/lib/api";
 export type Item = {
   id: string;
   day: number;
@@ -668,7 +669,7 @@ export async function request(
 ) {
   try {
     const r = await fetch(
-      (process.env.NEXT_PUBLIC_API_URL || "https://chatheal-backend-production.up.railway.app/api") +
+      apiBase() +
         "/diet" +
         path,
       {
@@ -910,7 +911,7 @@ function buildStandaloneXlsx(path: string): Blob {
 export async function download(path: string, name: string) {
   try {
     const r = await fetch(
-      (process.env.NEXT_PUBLIC_API_URL || "https://chatheal-backend-production.up.railway.app/api") +
+      apiBase() +
         "/diet" +
         path,
       {
