@@ -282,7 +282,7 @@ export default function AssessmentPage() {
       });
       setAssessmentRecord(created);
       setIsCompleted(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.location.assign(waUrl);
     } catch (err) {
       setErrorMsg((err as Error)?.message || "Could not submit assessment. Please try again.");
     } finally {
@@ -304,6 +304,7 @@ export default function AssessmentPage() {
   const waMessage = encodeURIComponent(
     `Hello Sujitha, I completed my ChatHeal Wellness Assessment!\n\n` +
       `👤 Name: ${fullName}\n` +
+      `📧 Email: ${email.trim().toLowerCase()}\n` +
       `🎂 Age: ${age} | Gender: ${gender}\n` +
       `📏 Height: ${heightCm} cm (${heightFt}'${heightIn}") | Weight: ${weightKg} kg\n` +
       `🥗 Food Preference: ${foodPrefTitle}\n` +
