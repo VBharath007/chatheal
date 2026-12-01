@@ -32,7 +32,6 @@ const number = (n: number) => Math.round(n || 0).toLocaleString("en-IN");
 const userNav = [
   ["Overview", "/wellness", LayoutDashboard],
   ["Health Assessment", "/health-assessment", ClipboardCheck],
-  ["Food diary", "/diary", Utensils],
   ["My diet plan", "/diet", Utensils],
   ["Discover", "/discover", BookOpen],
   ["Appointments", "/appointments", CalendarDays],

@@ -227,20 +227,7 @@ export default function Portal({
             {nav.map(([label, url, Icon]) => {
               const isActive = path === url;
               let badge: React.ReactNode = null;
-              if (label === "Food diary" && logs.length > 0) {
-                badge = (
-                  <span
-                    className="pill"
-                    style={{
-                      marginLeft: "auto",
-                      fontSize: "10px",
-                      padding: "2px 7px",
-                    }}
-                  >
-                    {logs.length} logged
-                  </span>
-                );
-              } else if (label === "Live sessions") {
+              if (label === "Live sessions") {
                 badge = <span className="nav-dot" title="Telehealth Live" />;
               }
               return (
