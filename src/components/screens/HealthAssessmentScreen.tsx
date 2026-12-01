@@ -137,6 +137,9 @@ export default function HealthAssessmentScreen() {
   const [copied, setCopied] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [editing, setEditing] = useState(false);
+  const [linkEmail, setLinkEmail] = useState("");
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkError, setLinkError] = useState("");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -260,6 +263,36 @@ export default function HealthAssessmentScreen() {
     } catch {}
   };
 
+  async function handleLinkEmail(e: React.FormEvent) {
+    e.preventDefault();
+    const clean = linkEmail.trim().toLowerCase();
+    if (!clean) return;
+    setLinkBusy(true);
+    setLinkError("");
+    try {
+      const res = await api("/assessments/link-email", "POST", { email: clean });
+      if (res?.assessment) {
+        setData(res.assessment);
+        if (user?.id) {
+          try {
+            localStorage.setItem(
+              `chatheal_client_assessment_${user.id}`,
+              JSON.stringify(res.assessment),
+            );
+          } catch {}
+        }
+        window.dispatchEvent(new CustomEvent("chatheal-assessment-linked"));
+      }
+    } catch (err) {
+      setLinkError(
+        (err as Error)?.message ||
+          "Could not find an assessment for that email address.",
+      );
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
   if (!data || (!data.fullName && !data.weightKg)) {
     return (
       <PageTransition>
@@ -270,11 +303,63 @@ export default function HealthAssessmentScreen() {
           </div>
           <h2 className={styles.emptyHeading}>Your Health Assessment is Pending</h2>
           <p className={styles.emptyText}>
-            You haven't completed your 13-point clinical health intake yet. Complete it once to calibrate your personalized BMR calories, nutrient distribution, and sync directly with Dietitian Sujitha C.
+            You haven&apos;t completed your 13-point clinical health intake yet. Complete it once to calibrate your personalized BMR calories, nutrient distribution, and sync directly with Dietitian Sujitha C.
           </p>
-          <Link href="/assessment" className={styles.btnActionPrimary}>
+
+          <form
+            onSubmit={handleLinkEmail}
+            style={{
+              width: "100%",
+              maxWidth: "520px",
+              margin: "6px auto 22px",
+              padding: "16px 18px",
+              borderRadius: "14px",
+              background: "#f8fafc",
+              border: "1px solid #cbd5e1",
+              textAlign: "left",
+            }}
+          >
+            <strong style={{ display: "block", fontSize: "14px", color: "#0f172a", marginBottom: "4px" }}>
+              Already filled the Health Assessment with another email?
+            </strong>
+            <p style={{ fontSize: "12.5px", color: "#475569", margin: "0 0 10px" }}>
+              Enter the email ID you used in the assessment form — we&apos;ll load your full details, coach reply, and package options right here.
+            </p>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <input
+                type="email"
+                required
+                placeholder="Enter assessment email ID (e.g. name@gmail.com)"
+                value={linkEmail}
+                onChange={(e) => setLinkEmail(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: "200px",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid #cbd5e1",
+                  fontSize: "14px",
+                }}
+              />
+              <button
+                type="submit"
+                disabled={linkBusy || !linkEmail.trim()}
+                className={styles.btnActionPrimary}
+                style={{ margin: 0, whiteSpace: "nowrap" }}
+              >
+                {linkBusy ? "Loading..." : "Fetch My Assessment"}
+              </button>
+            </div>
+            {linkError && (
+              <p style={{ color: "#b91c1c", fontSize: "12.5px", margin: "8px 0 0" }}>
+                {linkError}
+              </p>
+            )}
+          </form>
+
+          <Link href="/assessment" className={styles.btnActionSecondary}>
             <Sparkles size={16} />
-            <span>Complete Intake Assessment Now</span>
+            <span>Or Fill New Health Assessment</span>
             <ChevronRight size={16} />
           </Link>
         </div>

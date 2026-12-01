@@ -48,6 +48,11 @@ export default function CoachAssessmentCard() {
 
   useEffect(() => {
     void loadStatus();
+    const onLinked = () => void loadStatus();
+    window.addEventListener("chatheal-assessment-linked", onLinked);
+    return () => {
+      window.removeEventListener("chatheal-assessment-linked", onLinked);
+    };
   }, [admin, demo, user?.email]);
 
   async function payNow() {
