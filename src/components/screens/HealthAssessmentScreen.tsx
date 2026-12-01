@@ -45,6 +45,7 @@ import {
   motion,
 } from "../motion";
 import { usePortal } from "../portal-context";
+import CoachAssessmentCard from "./CoachAssessmentCard";
 import styles from "./HealthAssessmentScreen.module.css";
 
 interface AssessmentRecord {
@@ -262,6 +263,7 @@ export default function HealthAssessmentScreen() {
   if (!data || (!data.fullName && !data.weightKg)) {
     return (
       <PageTransition>
+        <CoachAssessmentCard />
         <div className={styles.emptyCard}>
           <div className={styles.emptyIconCircle}>
             <ClipboardCheck size={36} />
@@ -302,6 +304,7 @@ export default function HealthAssessmentScreen() {
   return (
     <PageTransition>
       <div className={styles.container}>
+        <CoachAssessmentCard />
         {/* Executive Sanctuary Header */}
         <section className={styles.heroCard}>
           <div className={styles.heroTop}>

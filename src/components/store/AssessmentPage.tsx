@@ -384,42 +384,6 @@ export default function AssessmentPage() {
               </motion.div>
             </div>
 
-            {/* Check Existing Assessment Status / Reply & Payment */}
-            <div
-              style={{
-                maxWidth: "680px",
-                margin: "0 auto 24px",
-                padding: "14px 18px",
-                borderRadius: "14px",
-                background: "#ffffff",
-                border: "1px solid #d1e7dd",
-                display: "flex",
-                gap: "10px",
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <span style={{ fontSize: "13px", fontWeight: 600, color: "#14532d" }}>
-                Already submitted? Check Coach Reply &amp; Payment:
-              </span>
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                value={lookupEmail}
-                onChange={(e) => setLookupEmail(e.target.value)}
-                className={styles.input}
-                style={{ flex: 1, minWidth: "200px" }}
-              />
-              <button
-                type="button"
-                className={styles.secondaryReturnBtn}
-                disabled={lookupBusy || !lookupEmail.trim()}
-                onClick={() => void checkStatusByEmail(lookupEmail)}
-              >
-                {lookupBusy ? "Checking..." : "Check Status"}
-              </button>
-            </div>
-
             {/* Form Container Card */}
             <div className={styles.formCard}>
               <form onSubmit={handleSubmit} noValidate>
@@ -843,14 +807,18 @@ export default function AssessmentPage() {
                   : "Sujitha and the ChatHeal clinical wellness team have received your assessment. Check back for her reply and package payment option."}
             </p>
 
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: "18px" }}>
+            <div style={{ display: "flex", justifyContent: "center", gap: "10px", flexWrap: "wrap", marginBottom: "18px" }}>
+              <Link href="/wellness" className={styles.whatsappCta} style={{ background: "#0d7261" }}>
+                <span>Sign Up / Login to Portal</span>
+                <ArrowRight size={16} />
+              </Link>
               <button
                 type="button"
                 className={styles.secondaryReturnBtn}
                 disabled={lookupBusy}
                 onClick={() => void checkStatusByEmail(assessmentRecord?.email || email)}
               >
-                <RefreshCw size={15} /> {lookupBusy ? "Refreshing..." : "Refresh Coach Reply & Status"}
+                <RefreshCw size={15} /> {lookupBusy ? "Refreshing..." : "Refresh Status"}
               </button>
             </div>
 

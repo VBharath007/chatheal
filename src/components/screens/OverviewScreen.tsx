@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { usePortal } from "../portal-context";
+import CoachAssessmentCard from "./CoachAssessmentCard";
 import { Chart } from "../ui";
 import {
   FadeUp,
@@ -311,6 +312,7 @@ export default function OverviewScreen() {
                 SANCTUARY INTAKE CONSULTATION CARD (RESPONSIVE & DYNAMIC)
                 ========================================================= */}
             <FadeUp delay={0.08}>
+              <CoachAssessmentCard />
               <div className="sanctuary-intake-card">
                 <div className="sanctuary-intake-main">
                   <div className={`sanctuary-intake-icon ${hasAssessment ? "active" : ""}`}>
