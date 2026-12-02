@@ -5,11 +5,13 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Printer,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { computeLocalPlanRecommendation } from "@/lib/planRecommendation";
+import { printClientAssessmentPdf } from "@/lib/assessmentPdf";
 
 const STEPS = [
   { num: "STEP 01", title: "1-2. Personal & Body" },
@@ -245,8 +247,6 @@ export default function HealthAssessmentEditor({
       ? initialData.planRequired
       : resolvedRecommendedPlan;
   const [form, setForm] = useState<Record<string, any>>({
-    declarationConfirmed: true,
-    declarationDate: todayIso,
     ...initialData,
     planRequired: resolvedPlanRequired,
     recommendedPlan: resolvedRecommendedPlan,
@@ -309,7 +309,7 @@ export default function HealthAssessmentEditor({
         form.planRequired && form.planRequired !== "Diet Chart Only"
           ? form.planRequired
           : activeRecommendedPlan,
-      declarationDate: form.declarationDate || todayIso,
+      declarationDate: form.declarationDate || (form.signature ? todayIso : ""),
       submittedAt: new Date().toISOString(),
     };
     persistDraft(updated);
@@ -369,23 +369,50 @@ export default function HealthAssessmentEditor({
             Return to Profile
           </button>
 
-          <span
-            style={{
-              background: "#e4f3e8",
-              border: "1px solid #c5e4cd",
-              color: "#0d7261",
-              borderRadius: "999px",
-              padding: "7px 14px",
-              fontSize: "12px",
-              fontWeight: 700,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
-          >
-            <Sparkles size={13} />
-            13-Section Intake Form
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() =>
+                printClientAssessmentPdf(form, {
+                  name: userName,
+                })
+              }
+              style={{
+                background: "#ffffff",
+                border: "1px solid #d5e2d8",
+                color: "#16302b",
+                borderRadius: "999px",
+                padding: "7px 14px",
+                fontSize: "12px",
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                cursor: "pointer",
+              }}
+              title="Download / Save filled assessment fields as PDF"
+            >
+              <Printer size={13} />
+              Save PDF
+            </button>
+            <span
+              style={{
+                background: "#e4f3e8",
+                border: "1px solid #c5e4cd",
+                color: "#0d7261",
+                borderRadius: "999px",
+                padding: "7px 14px",
+                fontSize: "12px",
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <Sparkles size={13} />
+              13-Section Intake Form
+            </span>
+          </div>
         </div>
 
         {/* Centered Editorial Header */}

@@ -46,6 +46,7 @@ import {
 } from "../motion";
 import { usePortal } from "../portal-context";
 import CoachAssessmentCard from "./CoachAssessmentCard";
+import { printClientAssessmentPdf } from "@/lib/assessmentPdf";
 import styles from "./HealthAssessmentScreen.module.css";
 
 interface AssessmentRecord {
@@ -564,9 +565,15 @@ I confirm that the information provided above is accurate to the best of my know
 
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() =>
+                  printClientAssessmentPdf(data, {
+                    name: user?.name,
+                    email: user?.email,
+                    goalCalories: user?.goal,
+                  })
+                }
                 className={styles.btnActionSecondary}
-                title="Print or export as PDF"
+                title="Download / Save filled assessment responses as PDF"
               >
                 <Printer size={15} />
                 <span>Save PDF</span>
@@ -772,8 +779,8 @@ I confirm that the information provided above is accurate to the best of my know
                 <div className={styles.dataItem}>
                   <span className={styles.dataLabel}>Work Posture / Type</span>
                   <span className={styles.dataValue}>
-                    <span className={styles.valueTagNeutral}>{data.workType || "Mixed"}</span>
-                    {data.workingHours ? ` · ${data.workingHours} hrs/day` : ""}
+                    <span className={styles.valueTagNeutral}>{data.workType || "Not entered"}</span>
+                    {data.workingHours ? ` · ${data.workingHours}` : ""}
                   </span>
                 </div>
 
@@ -783,7 +790,9 @@ I confirm that the information provided above is accurate to the best of my know
                     Sleep Schedule
                   </span>
                   <span className={styles.dataValue}>
-                    {data.sleepTime || "10:30 PM"} — {data.wakeTime || "06:30 AM"}
+                    {data.sleepTime || data.wakeTime
+                      ? `${data.sleepTime || "—"} — ${data.wakeTime || "—"}`
+                      : "Not entered"}
                   </span>
                 </div>
 
@@ -791,7 +800,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.dataLabel}>Total Sleep Duration</span>
                   <span className={styles.dataValue}>
                     <span className={styles.valueTagGreen}>
-                      {data.totalSleepHours ? `${data.totalSleepHours} Hours / Night` : "7.5 Hours"}
+                      {data.totalSleepHours ? `${data.totalSleepHours} Hours / Night` : "Not entered"}
                     </span>
                   </span>
                 </div>
@@ -801,8 +810,12 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.dataValue}>
                     {data.fallAsleepImmediately === "Yes" ? (
                       <span className={styles.valueTagGreen}>Yes, within minutes</span>
+                    ) : data.fallAsleepImmediately === "No" ? (
+                      <span className={styles.valueTagWarning}>
+                        {data.fallAsleepDuration ? `Takes ${data.fallAsleepDuration}` : "No"}
+                      </span>
                     ) : (
-                      <span className={styles.valueTagWarning}>Takes {data.fallAsleepDuration || "20+ mins"}</span>
+                      <span className={styles.valueTagNeutral}>Not entered</span>
                     )}
                   </span>
                 </div>
@@ -812,8 +825,10 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.dataValue}>
                     {data.wakeDuringNight === "Yes" ? (
                       <span className={styles.valueTagWarning}>Wakes up during night</span>
+                    ) : data.wakeDuringNight === "No" ? (
+                      <span className={styles.valueTagGreen}>No night awakenings</span>
                     ) : (
-                      <span className={styles.valueTagGreen}>Uninterrupted Sound Sleep</span>
+                      <span className={styles.valueTagNeutral}>Not entered</span>
                     )}
                   </span>
                 </div>
@@ -822,11 +837,13 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.dataLabel}>Rested Upon Waking</span>
                   <span className={styles.dataValue}>
                     {data.refreshedAfterWaking === "Yes" ? (
-                      <span className={styles.valueTagGreen}>Refreshed &amp; Energized</span>
+                      <span className={styles.valueTagGreen}>Yes</span>
                     ) : data.refreshedAfterWaking === "Sometimes" ? (
-                      <span className={styles.valueTagWarning}>Sometimes Tired</span>
+                      <span className={styles.valueTagWarning}>Sometimes</span>
+                    ) : data.refreshedAfterWaking === "No" ? (
+                      <span className={styles.valueTagAlert}>No</span>
                     ) : (
-                      <span className={styles.valueTagAlert}>Frequently Sluggish</span>
+                      <span className={styles.valueTagNeutral}>Not entered</span>
                     )}
                   </span>
                 </div>
@@ -1153,9 +1170,9 @@ I confirm that the information provided above is accurate to the best of my know
                       <Sun size={14} />
                       Breakfast
                     </span>
-                    <span className={styles.mealTimingTime}>{data.usualBreakfastTime || "08:30 AM"}</span>
+                    <span className={styles.mealTimingTime}>{data.usualBreakfastTime || "—"}</span>
                     <span className={styles.mealTimingConvenient}>
-                      Target: {data.convenientBreakfastTime || data.usualBreakfastTime || "08:30 AM"}
+                      {data.convenientBreakfastTime ? `Convenient: ${data.convenientBreakfastTime}` : "Not specified"}
                     </span>
                   </div>
 
@@ -1164,9 +1181,9 @@ I confirm that the information provided above is accurate to the best of my know
                       <Sun size={14} />
                       Lunch
                     </span>
-                    <span className={styles.mealTimingTime}>{data.usualLunchTime || "01:30 PM"}</span>
+                    <span className={styles.mealTimingTime}>{data.usualLunchTime || "—"}</span>
                     <span className={styles.mealTimingConvenient}>
-                      Target: {data.convenientLunchTime || data.usualLunchTime || "01:30 PM"}
+                      {data.convenientLunchTime ? `Convenient: ${data.convenientLunchTime}` : "Not specified"}
                     </span>
                   </div>
 
@@ -1175,9 +1192,9 @@ I confirm that the information provided above is accurate to the best of my know
                       <Moon size={14} />
                       Dinner
                     </span>
-                    <span className={styles.mealTimingTime}>{data.usualDinnerTime || "08:00 PM"}</span>
+                    <span className={styles.mealTimingTime}>{data.usualDinnerTime || "—"}</span>
                     <span className={styles.mealTimingConvenient}>
-                      Target: {data.convenientDinnerTime || data.usualDinnerTime || "08:00 PM"}
+                      {data.convenientDinnerTime ? `Convenient: ${data.convenientDinnerTime}` : "Not specified"}
                     </span>
                   </div>
 
@@ -1187,10 +1204,16 @@ I confirm that the information provided above is accurate to the best of my know
                       Snacks
                     </span>
                     <span className={styles.mealTimingTime}>
-                      {data.snacksBetweenMeals === "Yes" ? data.snackTime || "04:30 PM" : "None"}
+                      {data.snacksBetweenMeals === "Yes"
+                        ? data.snackTime || "Yes"
+                        : data.snacksBetweenMeals || "—"}
                     </span>
                     <span className={styles.mealTimingConvenient}>
-                      {data.difficultyFixedTiming === "Yes" ? "Variable Schedule" : "Fixed Timings"}
+                      {data.difficultyFixedTiming === "Yes"
+                        ? "Flexible Schedule"
+                        : data.difficultyFixedTiming === "No"
+                          ? "Fixed Timings"
+                          : "Not specified"}
                     </span>
                   </div>
                 </div>
