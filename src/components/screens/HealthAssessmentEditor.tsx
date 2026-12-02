@@ -66,6 +66,46 @@ const labelStyle: React.CSSProperties = {
   marginBottom: "6px",
 };
 
+function parseTimeToMinutes(raw?: string): { mins: number; hasMeridiem: boolean; hour: number } | null {
+  const clean = String(raw || "").trim().toLowerCase();
+  if (!clean) return null;
+  const m = /^(\d{1,2})(?:[:.](\d{1,2}))?\s*(am|pm)?$/i.exec(clean);
+  if (!m) return null;
+  let hour = parseInt(m[1], 10);
+  const minsPart = m[2] ? parseInt(m[2], 10) : 0;
+  const meridiem = m[3]?.toLowerCase() || "";
+  if (minsPart < 0 || minsPart > 59) return null;
+  if (meridiem) {
+    if (hour < 1 || hour > 12) return null;
+    if (meridiem === "am") hour = hour === 12 ? 0 : hour;
+    if (meridiem === "pm") hour = hour === 12 ? 12 : hour + 12;
+  } else {
+    if (hour < 0 || hour > 23) return null;
+  }
+  return { mins: hour * 60 + minsPart, hasMeridiem: Boolean(meridiem), hour };
+}
+
+function calculateSleepHours(sleepRaw?: string, wakeRaw?: string): string | null {
+  const s = parseTimeToMinutes(sleepRaw);
+  const w = parseTimeToMinutes(wakeRaw);
+  if (!s || !w) return null;
+
+  let sleepMins = s.mins;
+  const wakeMins = w.mins;
+  let diff = wakeMins - sleepMins;
+  if (diff <= 0) diff += 24 * 60;
+
+  // If user typed 10:30 -> 6:30 without AM/PM, treat bedtime as PM rather than 20h
+  if (!s.hasMeridiem && !w.hasMeridiem && diff > 16 * 60 && s.hour >= 6 && s.hour <= 11) {
+    sleepMins += 12 * 60;
+    diff = wakeMins - sleepMins;
+    if (diff <= 0) diff += 24 * 60;
+  }
+
+  const hrs = Math.round((diff / 60) * 100) / 100;
+  return `${hrs} ${hrs === 1 ? "hour" : "hours"}`;
+}
+
 function SectionHeading({
   number,
   title,
@@ -661,9 +701,46 @@ export default function HealthAssessmentEditor({
                 <FieldBox label="Working Hours Per Day" value={form.workingHours} onChange={(v) => set("workingHours", v)} placeholder="e.g. 8-9 hours" />
 
                 <SectionHeading number="4" title="SLEEP" />
-                <FieldBox label="Sleeping Time" value={form.sleepTime} onChange={(v) => set("sleepTime", v)} placeholder="e.g. 10:30 PM" />
-                <FieldBox label="Wake-up Time" value={form.wakeTime} onChange={(v) => set("wakeTime", v)} placeholder="e.g. 6:30 AM" />
-                <FieldBox label="Total Sleep Hours" value={form.totalSleepHours} onChange={(v) => set("totalSleepHours", v)} placeholder="e.g. 7.5 hours" />
+                <FieldBox
+                  label="Sleeping Time"
+                  value={form.sleepTime}
+                  onChange={(v) => {
+                    setForm((prev) => {
+                      const auto = calculateSleepHours(v, prev.wakeTime);
+                      const next = {
+                        ...prev,
+                        sleepTime: v,
+                        ...(auto ? { totalSleepHours: auto } : {}),
+                      };
+                      persistDraft(next);
+                      return next;
+                    });
+                  }}
+                  placeholder="e.g. 10:30 PM"
+                />
+                <FieldBox
+                  label="Wake-up Time"
+                  value={form.wakeTime}
+                  onChange={(v) => {
+                    setForm((prev) => {
+                      const auto = calculateSleepHours(prev.sleepTime, v);
+                      const next = {
+                        ...prev,
+                        wakeTime: v,
+                        ...(auto ? { totalSleepHours: auto } : {}),
+                      };
+                      persistDraft(next);
+                      return next;
+                    });
+                  }}
+                  placeholder="e.g. 6:30 AM"
+                />
+                <FieldBox
+                  label="Total Sleep Hours"
+                  value={form.totalSleepHours}
+                  onChange={(v) => set("totalSleepHours", v)}
+                  placeholder="Auto-calculated (e.g. 8 hours)"
+                />
                 <SelectBox
                   label="Do you fall asleep immediately?"
                   value={form.fallAsleepImmediately}
