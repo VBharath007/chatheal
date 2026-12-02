@@ -12,8 +12,10 @@ import {
   Mic,
   ShieldCheck,
   Video,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import {
   PageTransition,
   FadeUp,
@@ -35,11 +37,42 @@ const fmt = (s: string) =>
     minute: "2-digit",
   });
 
+const formatCountdown = (ms: number) => {
+  if (ms <= 0) return "Opening now";
+  const totalSec = Math.floor(ms / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hrs = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+  if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+  return `${mins}m ${secs}s`;
+};
+
 export default function SessionsScreen() {
   const { admin, section, setError, sessions, setModal, setJoinUrl, call, open } =
     usePortal();
   const [copiedId, setCopiedId] = useState("");
   const [highlightedId, setHighlightedId] = useState("");
+  const [joinNotice, setJoinNotice] = useState<{
+    session: any;
+    message: string;
+  } | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!joinNotice) return;
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setJoinNotice(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [joinNotice]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -57,7 +90,10 @@ export default function SessionsScreen() {
           open("join", matched);
         }
       })
-      .catch((e) => setError((e as Error).message));
+      .catch((e) => {
+        setError("");
+        setJoinNotice({ session: matched, message: (e as Error).message });
+      });
   }, [sessions.length]);
 
   return (
@@ -262,7 +298,11 @@ export default function SessionsScreen() {
                               open("join", s);
                             }
                           } catch (e) {
-                            setError((e as Error).message);
+                            setError("");
+                            setJoinNotice({
+                              session: s,
+                              message: (e as Error).message,
+                            });
                           }
                         }}
                       >
@@ -351,6 +391,261 @@ export default function SessionsScreen() {
               </FadeUp>
             )}
           </div>
+
+          <AnimatePresence>
+            {joinNotice && (() => {
+              const s = joinNotice.session;
+              const startsMs = s?.starts_at ? Date.parse(s.starts_at) : 0;
+              const opensAtMs = startsMs ? startsMs - 10 * 60000 : 0;
+              const remainingMs = opensAtMs ? opensAtMs - nowMs : 0;
+              const shareLink =
+                s?.meeting_url ||
+                (typeof window !== "undefined" && s?.id
+                  ? `${window.location.origin}/sessions?session=${s.id}`
+                  : "");
+
+              return (
+                <motion.div
+                  key="live-join-popup"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setJoinNotice(null)}
+                  style={{
+                    position: "fixed",
+                    inset: 0,
+                    zIndex: 1200,
+                    background: "rgba(11, 29, 23, 0.58)",
+                    backdropFilter: "blur(8px)",
+                    display: "grid",
+                    placeItems: "center",
+                    padding: "16px",
+                  }}
+                >
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="session-popup-title"
+                    initial={{ opacity: 0, scale: 0.94, y: 14 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                    onClick={(ev) => ev.stopPropagation()}
+                    style={{
+                      width: "100%",
+                      maxWidth: "440px",
+                      borderRadius: "24px",
+                      background: "#ffffff",
+                      border: "1px solid #d5e6dc",
+                      boxShadow: "0 28px 60px -12px rgba(6, 46, 34, 0.35)",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #0b3b2c 0%, #0d7261 100%)",
+                        padding: "18px 20px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "12px",
+                        color: "#ffffff",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "36px",
+                            height: "36px",
+                            borderRadius: "12px",
+                            background: "rgba(255,255,255,0.16)",
+                            display: "grid",
+                            placeItems: "center",
+                          }}
+                        >
+                          <Clock size={18} />
+                        </div>
+                        <div>
+                          <div
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: 800,
+                              letterSpacing: "0.09em",
+                              textTransform: "uppercase",
+                              color: "#a7f3d0",
+                            }}
+                          >
+                            TELEHEALTH ROOM ACCESS
+                          </div>
+                          <h3
+                            id="session-popup-title"
+                            style={{
+                              margin: "2px 0 0",
+                              fontSize: "16px",
+                              fontWeight: 800,
+                              color: "#ffffff",
+                            }}
+                          >
+                            {s?.title || "Live Coaching Session"}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label="Close popup"
+                        onClick={() => setJoinNotice(null)}
+                        style={{
+                          width: "34px",
+                          height: "34px",
+                          borderRadius: "999px",
+                          border: "1px solid rgba(255,255,255,0.28)",
+                          background: "rgba(255,255,255,0.12)",
+                          color: "#ffffff",
+                          display: "grid",
+                          placeItems: "center",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+
+                    <div style={{ padding: "20px 22px 22px" }}>
+                      <div
+                        style={{
+                          background: "#fffbeb",
+                          border: "1px solid #fde68a",
+                          color: "#92400e",
+                          borderRadius: "14px",
+                          padding: "12px 14px",
+                          fontSize: "13.5px",
+                          fontWeight: 700,
+                          lineHeight: 1.45,
+                          marginBottom: "14px",
+                        }}
+                      >
+                        {joinNotice.message}
+                      </div>
+
+                      {s && (
+                        <div
+                          style={{
+                            background: "#f4faf6",
+                            border: "1px solid #dcece2",
+                            borderRadius: "14px",
+                            padding: "12px 14px",
+                            display: "grid",
+                            gap: "8px",
+                            fontSize: "12.5px",
+                            color: "#2b4740",
+                            marginBottom: "18px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              gap: "8px",
+                            }}
+                          >
+                            <span style={{ color: "#5c746e", fontWeight: 600 }}>
+                              Scheduled Time
+                            </span>
+                            <strong style={{ color: "#133c2e" }}>
+                              {fmt(s.starts_at)}
+                            </strong>
+                          </div>
+                          {opensAtMs > 0 && (
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                gap: "8px",
+                              }}
+                            >
+                              <span style={{ color: "#5c746e", fontWeight: 600 }}>
+                                Room Opens At
+                              </span>
+                              <strong style={{ color: "#0d7261" }}>
+                                {fmt(new Date(opensAtMs).toISOString())}
+                              </strong>
+                            </div>
+                          )}
+                          {remainingMs > 0 && (
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                gap: "8px",
+                                paddingTop: "6px",
+                                borderTop: "1px dashed #cde3d6",
+                              }}
+                            >
+                              <span style={{ color: "#5c746e", fontWeight: 600 }}>
+                                Opens In
+                              </span>
+                              <span
+                                style={{
+                                  background: "#d1fae5",
+                                  color: "#065f46",
+                                  fontWeight: 800,
+                                  padding: "2px 10px",
+                                  borderRadius: "999px",
+                                  fontVariantNumeric: "tabular-nums",
+                                }}
+                              >
+                                {formatCountdown(remainingMs)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "10px",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {shareLink && (
+                          <button
+                            type="button"
+                            className="btn secondary"
+                            onClick={() => {
+                              navigator.clipboard.writeText(shareLink);
+                              setCopiedId(s.id);
+                              setTimeout(() => setCopiedId(""), 2000);
+                            }}
+                            style={{ flex: "1 1 130px" }}
+                          >
+                            {copiedId === s?.id ? <Check size={15} /> : <Copy size={15} />}
+                            {copiedId === s?.id ? "Link Copied" : "Copy Link"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn primary"
+                          onClick={() => setJoinNotice(null)}
+                          style={{ flex: "1 1 140px" }}
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>
         </PageTransition>
       )}
     </>
