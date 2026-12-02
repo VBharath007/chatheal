@@ -452,8 +452,71 @@ I confirm that the information provided above is accurate to the best of my know
     );
   }
 
-  const isVisible = (sectionName: string) =>
-    activeFilter === "all" || activeFilter === sectionName;
+  const hasSleepData = Boolean(
+    data?.occupation ||
+      data?.qualification ||
+      data?.workType ||
+      data?.workingHours ||
+      data?.sleepTime ||
+      data?.wakeTime ||
+      data?.totalSleepHours ||
+      data?.fallAsleepImmediately ||
+      data?.wakeDuringNight ||
+      data?.refreshedAfterWaking,
+  );
+  const hasClinicalData = Boolean(
+    data?.takingMedicines ||
+      data?.constipation ||
+      data?.irregularPeriods ||
+      data?.surgeries ||
+      data?.jointOrBodyPain ||
+      data?.otherHealthConcerns ||
+      (Array.isArray(data?.healthConditions) && data.healthConditions.length > 0),
+  );
+  const hasFitnessData = Boolean(
+    data?.exercise ||
+      data?.gym ||
+      data?.walking ||
+      data?.cardio ||
+      data?.yoga ||
+      data?.meditation ||
+      data?.otherSports,
+  );
+  const hasNutritionData = Boolean(
+    data?.dietType ||
+      data?.foodAllergies ||
+      data?.veganDuration ||
+      data?.consumeTofu ||
+      data?.consumePlantProtein ||
+      data?.dislikedFoods ||
+      (data?.nonVegFoods && data.nonVegFoods.length > 0) ||
+      data?.avoidNonVegSpecificDays ||
+      data?.drinkTea ||
+      data?.drinkCoffee ||
+      data?.addSugar ||
+      data?.difficultyFixedTiming ||
+      data?.usualBreakfastTime ||
+      data?.usualLunchTime ||
+      data?.usualDinnerTime ||
+      data?.convenientBreakfastTime ||
+      data?.convenientLunchTime ||
+      data?.convenientDinnerTime ||
+      data?.snacksBetweenMeals,
+  );
+
+  const isVisible = (sectionName: string, hasContent = true) =>
+    activeFilter === sectionName || (activeFilter === "all" && hasContent);
+
+  const visibleHalfKeys = [
+    isVisible("vitals") ? "vitals" : null,
+    isVisible("sleep", hasSleepData) ? "sleep" : null,
+    isVisible("clinical", hasClinicalData) ? "clinical" : null,
+    isVisible("fitness", hasFitnessData) ? "fitness" : null,
+  ].filter(Boolean) as string[];
+  const oddFullKey =
+    visibleHalfKeys.length % 2 === 1
+      ? visibleHalfKeys[visibleHalfKeys.length - 1]
+      : "";
 
   if (editing) {
     return (
@@ -672,7 +735,7 @@ I confirm that the information provided above is accurate to the best of my know
         <div className={styles.gridTwoCol}>
           {/* CARD 1: Precision Anthropometrics & Real-Time BMI Spectrum */}
           {isVisible("vitals") && (
-            <FadeUp as="section" className={styles.panelCard}>
+            <FadeUp as="section" className={`${styles.panelCard} ${oddFullKey === "vitals" ? styles.gridFullWidth : ""}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconEmerald}`}>
                   <Scale size={20} />
@@ -767,8 +830,8 @@ I confirm that the information provided above is accurate to the best of my know
           )}
 
           {/* CARD 2: Work Environment, Circadian Rhythm & Sleep Health */}
-          {isVisible("sleep") && (
-            <FadeUp as="section" className={styles.panelCard}>
+          {isVisible("sleep", hasSleepData) && (
+            <FadeUp as="section" className={`${styles.panelCard} ${oddFullKey === "sleep" ? styles.gridFullWidth : ""}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconViolet}`}>
                   <Moon size={20} />
@@ -895,8 +958,8 @@ I confirm that the information provided above is accurate to the best of my know
           )}
 
           {/* CARD 3: Clinical Health, Digestion & Medical Background */}
-          {isVisible("clinical") && (
-            <FadeUp as="section" className={styles.panelCard}>
+          {isVisible("clinical", hasClinicalData) && (
+            <FadeUp as="section" className={`${styles.panelCard} ${oddFullKey === "clinical" ? styles.gridFullWidth : ""}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconAmber}`}>
                   <Heart size={20} />
@@ -1045,8 +1108,8 @@ I confirm that the information provided above is accurate to the best of my know
           )}
 
           {/* CARD 4: Physical Fitness, Movement & Mindfulness */}
-          {isVisible("fitness") && (
-            <FadeUp as="section" className={styles.panelCard}>
+          {isVisible("fitness", hasFitnessData) && (
+            <FadeUp as="section" className={`${styles.panelCard} ${oddFullKey === "fitness" ? styles.gridFullWidth : ""}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconBlue}`}>
                   <Dumbbell size={20} />
@@ -1149,7 +1212,7 @@ I confirm that the information provided above is accurate to the best of my know
           )}
 
           {/* CARD 5: Nutrition, Dietary Preferences & Meal Timings (Full Width) */}
-          {isVisible("nutrition") && (
+          {isVisible("nutrition", hasNutritionData) && (
             <FadeUp as="section" className={`${styles.panelCard} ${styles.gridFullWidth}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconEmerald}`}>
