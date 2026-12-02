@@ -839,27 +839,153 @@ export default function Portal({
                       </Field>
                     </>
                   )}
-                  {modal === "booking" && (
-                    <p className="booking-confirm">
-                      <CalendarDays />
-                      {fmt(form.starts_at)}
-                    </p>
-                  )}
-                  {modal === "reschedule" && (
-                    <Field label="Choose an available time">
-                      <select
-                        required
-                        value={form.slot_id}
-                        onChange={(e) => update("slot_id", e.target.value)}
+                  {["booking", "reschedule"].includes(modal) && (
+                    <div style={{ marginBottom: "14px" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "8px",
+                          marginBottom: "8px",
+                        }}
                       >
-                        <option value="">Select a new time</option>
-                        {slots.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {fmt(s.starts_at)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
+                        <span
+                          style={{
+                            fontSize: "12px",
+                            fontWeight: 700,
+                            color: "var(--ink)",
+                          }}
+                        >
+                          {modal === "reschedule"
+                            ? "Choose a new available time"
+                            : "Select an available time"}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            color: "#065f46",
+                            background: "#e6f6f1",
+                            border: "1px solid #bbf7d0",
+                            padding: "2px 9px",
+                            borderRadius: "999px",
+                          }}
+                        >
+                          {slots.length} {slots.length === 1 ? "Slot" : "Slots"} Available
+                        </span>
+                      </div>
+
+                      {slots.length > 0 ? (
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
+                            gap: "8px",
+                            maxHeight: "220px",
+                            overflowY: "auto",
+                            padding: "2px",
+                          }}
+                        >
+                          {slots.map((s) => {
+                            const selectedSlot = form.slot_id === s.id;
+                            const dt = new Date(s.starts_at);
+                            const dateLabel = dt.toLocaleDateString("en-IN", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            });
+                            const timeLabel = dt.toLocaleTimeString("en-IN", {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            });
+                            return (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() =>
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    slot_id: s.id,
+                                    starts_at: s.starts_at,
+                                  }))
+                                }
+                                style={{
+                                  textAlign: "left",
+                                  padding: "10px 12px",
+                                  borderRadius: "12px",
+                                  border: selectedSlot
+                                    ? "1.5px solid #0d7261"
+                                    : "1px solid #d7e5dd",
+                                  background: selectedSlot ? "#ecfdf5" : "#ffffff",
+                                  cursor: "pointer",
+                                  display: "grid",
+                                  gap: "3px",
+                                  transition: "all 0.15s ease",
+                                  boxShadow: selectedSlot
+                                    ? "0 4px 12px rgba(13, 114, 97, 0.14)"
+                                    : "none",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: "6px",
+                                    fontSize: "11.5px",
+                                    color: "#475569",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  <span>{dateLabel}</span>
+                                  {selectedSlot && (
+                                    <CheckCircle2
+                                      size={14}
+                                      style={{ color: "#0d7261", flexShrink: 0 }}
+                                    />
+                                  )}
+                                </div>
+                                <strong
+                                  style={{
+                                    fontSize: "14px",
+                                    color: selectedSlot ? "#065f46" : "#16302b",
+                                  }}
+                                >
+                                  {timeLabel}
+                                </strong>
+                                <span
+                                  style={{
+                                    fontSize: "10.5px",
+                                    color: "#64748b",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {s.minutes || 30} min check-in
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        form.starts_at && (
+                          <p className="booking-confirm">
+                            <CalendarDays />
+                            {fmt(form.starts_at)}
+                          </p>
+                        )
+                      )}
+
+                      {form.starts_at && slots.length > 0 && (
+                        <div
+                          className="booking-confirm"
+                          style={{ marginTop: "10px", marginBottom: 0 }}
+                        >
+                          <CalendarDays />
+                          <span>Selected: {fmt(form.starts_at)}</span>
+                        </div>
+                      )}
+                    </div>
                   )}
                   {["booking", "reschedule"].includes(modal) && (
                     <Field label="Anything you’d like to discuss? (optional)">
