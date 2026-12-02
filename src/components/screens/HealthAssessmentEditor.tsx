@@ -4,26 +4,11 @@ import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   CheckCircle2,
-  Pencil,
-  Plus,
   ShieldCheck,
   Sparkles,
-  X,
 } from "lucide-react";
 import { api } from "@/lib/api";
-
-const DEFAULT_PLAN_OPTIONS = [
-  "Diet Chart Only",
-  "Weight Loss Plan",
-  "Hormone Balance Plan",
-  "Gut Health & Reset Plan",
-  "Muscle Gain & Toning Plan",
-  "Weight Loss + Gut Health Plan",
-  "Complete Wellness Plan",
-  "Custom Diet & Nutrition Plan",
-];
 
 const STEPS = [
   { num: "STEP 01", title: "1-2. Personal & Body" },
@@ -193,185 +178,6 @@ function SelectBox({
   );
 }
 
-function EditablePlanSelect({
-  label,
-  value,
-  options,
-  onChange,
-  onOptionsChange,
-}: {
-  label: string;
-  value?: string;
-  options: string[];
-  onChange: (v: string) => void;
-  onOptionsChange: (opts: string[]) => void;
-}) {
-  const [mode, setMode] = useState<"select" | "add" | "edit">("select");
-  const [draft, setDraft] = useState("");
-
-  const mergedOptions =
-    value && !options.includes(value) ? [...options, value] : options;
-
-  const commitAdd = () => {
-    const clean = draft.trim();
-    if (!clean) return;
-    if (!mergedOptions.includes(clean)) {
-      onOptionsChange([...mergedOptions, clean]);
-    }
-    onChange(clean);
-    setDraft("");
-    setMode("select");
-  };
-
-  const commitEdit = () => {
-    const clean = draft.trim();
-    if (!clean) return;
-    const updated = mergedOptions.map((o) => (o === value ? clean : o));
-    onOptionsChange(updated.includes(clean) ? updated : [...updated, clean]);
-    onChange(clean);
-    setDraft("");
-    setMode("select");
-  };
-
-  return (
-    <div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "8px",
-          marginBottom: "6px",
-        }}
-      >
-        <label style={{ ...labelStyle, marginBottom: 0 }}>{label}</label>
-        {mode === "select" && (
-          <div style={{ display: "inline-flex", gap: "6px" }}>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(value || "");
-                setMode("edit");
-              }}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                padding: "3px 8px",
-                borderRadius: "999px",
-                border: "1px solid #cbd5e1",
-                background: "#ffffff",
-                color: "#16302b",
-                fontSize: "11px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-              title="Edit selected plan"
-            >
-              <Pencil size={11} />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft("");
-                setMode("add");
-              }}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                padding: "3px 8px",
-                borderRadius: "999px",
-                border: "1px solid #a7f3d0",
-                background: "#e4f3e8",
-                color: "#0d7261",
-                fontSize: "11px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-              title="Add a new plan option"
-            >
-              <Plus size={11} />
-              Add
-            </button>
-          </div>
-        )}
-      </div>
-
-      {mode === "select" ? (
-        <select
-          value={value || ""}
-          onChange={(e) => onChange(e.target.value)}
-          style={inputStyle}
-        >
-          <option value="">Select...</option>
-          {mergedOptions.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-          <input
-            type="text"
-            autoFocus
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                mode === "add" ? commitAdd() : commitEdit();
-              }
-              if (e.key === "Escape") setMode("select");
-            }}
-            placeholder={mode === "add" ? "Enter new plan option..." : "Edit plan name..."}
-            style={{ ...inputStyle, flex: 1 }}
-          />
-          <button
-            type="button"
-            onClick={mode === "add" ? commitAdd : commitEdit}
-            style={{
-              padding: "10px 12px",
-              borderRadius: "10px",
-              border: "none",
-              background: "#0d7261",
-              color: "#ffffff",
-              fontSize: "12px",
-              fontWeight: 700,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              cursor: "pointer",
-            }}
-          >
-            <Check size={14} />
-            {mode === "add" ? "Add" : "Save"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("select")}
-            style={{
-              padding: "10px",
-              borderRadius: "10px",
-              border: "1px solid #d5e2d8",
-              background: "#ffffff",
-              color: "#475569",
-              display: "inline-flex",
-              alignItems: "center",
-              cursor: "pointer",
-            }}
-            title="Cancel"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function MultiChipField({
   label,
   options,
@@ -467,8 +273,9 @@ export default function HealthAssessmentEditor({
 
   const handleSave = async () => {
     setSaving(true);
+    const { planOptions: _removedPlanOptions, ...cleanForm } = form;
     const updated = {
-      ...form,
+      ...cleanForm,
       planRequired: form.planRequired || "Diet Chart Only",
       declarationDate: form.declarationDate || todayIso,
       submittedAt: new Date().toISOString(),
@@ -1134,16 +941,20 @@ export default function HealthAssessmentEditor({
             {step === 5 && (
               <>
                 <SectionHeading number="12" title="DIET CHART" />
-                <EditablePlanSelect
+                <SelectBox
                   label="Plan required"
                   value={form.planRequired}
-                  options={
-                    Array.isArray(form.planOptions) && form.planOptions.length
-                      ? form.planOptions
-                      : DEFAULT_PLAN_OPTIONS
-                  }
                   onChange={(v) => set("planRequired", v)}
-                  onOptionsChange={(opts) => set("planOptions", opts)}
+                  options={[
+                    "Diet Chart Only",
+                    "Weight Loss Plan",
+                    "Hormone Balance Plan",
+                    "Gut Health & Reset Plan",
+                    "Muscle Gain & Toning Plan",
+                    "Weight Loss + Gut Health Plan",
+                    "Complete Wellness Plan",
+                    "Custom Diet & Nutrition Plan",
+                  ]}
                 />
                 <SelectBox
                   label="Duration"
