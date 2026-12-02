@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useId } from "react";
+import { useState, useId, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import { computeLocalPlanRecommendation, type PlanRecommendation } from "@/lib/planRecommendation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -114,6 +115,45 @@ export default function AssessmentPage() {
   const [lookupBusy, setLookupBusy] = useState(false);
   const [selectedPayPkg, setSelectedPayPkg] = useState("3-Month Metabolic Reset");
   const [payBusy, setPayBusy] = useState(false);
+  const [liveRec, setLiveRec] = useState<PlanRecommendation>(() =>
+    computeLocalPlanRecommendation({
+      healthConditions: ["weight"],
+      dietType: "veg",
+      wellnessGoals: ["fat_loss", "gut_reset"],
+    }),
+  );
+  const [recLoading, setRecLoading] = useState(false);
+
+  useEffect(() => {
+    const payload = {
+      age,
+      gender,
+      heightCm,
+      weightKg,
+      healthConditions: selectedConditions,
+      otherCondition: otherConditionText,
+      dietType: selectedFoodPref,
+      wellnessGoals: selectedGoals,
+    };
+    setLiveRec(computeLocalPlanRecommendation(payload));
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setRecLoading(true);
+      try {
+        const remote = await api("/public/recommend-plan", "POST", payload);
+        if (!cancelled && remote?.recommendedPlan) {
+          setLiveRec(remote);
+        }
+      } catch {}
+      finally {
+        if (!cancelled) setRecLoading(false);
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [selectedConditions, otherConditionText, selectedFoodPref, selectedGoals, age, gender, heightCm, weightKg]);
 
   const PACKAGE_OPTIONS = [
     { name: "1-Month Kickstart", amount: 2999, desc: "Personalized meal plan & weekly check-in" },
@@ -269,6 +309,11 @@ export default function AssessmentPage() {
       otherCondition: otherConditionText,
       dietType: selectedFoodPref,
       wellnessGoals: selectedGoals,
+      recommendedPlan: liveRec.recommendedPlan,
+      recommendationReason: liveRec.rationale,
+      recommendationFocus: liveRec.focusHighlights,
+      recommendationSource: liveRec.source,
+      planRequired: liveRec.recommendedPlan,
       submittedAt: new Date().toISOString(),
       source: "quick_assessment",
     };
@@ -281,8 +326,29 @@ export default function AssessmentPage() {
         data: submissionData,
       });
       setAssessmentRecord(created);
+      if (created?.data?.recommendedPlan) {
+        setLiveRec({
+          recommendedPlan: created.data.recommendedPlan,
+          rationale: created.data.recommendationReason || liveRec.rationale,
+          focusHighlights: created.data.recommendationFocus || liveRec.focusHighlights,
+          source: created.data.recommendationSource || liveRec.source,
+        });
+      }
       setIsCompleted(true);
-      window.location.assign(waUrl);
+      const finalPlan = created?.data?.recommendedPlan || liveRec.recommendedPlan;
+      const finalWaUrl = `https://wa.me/918248862343?text=${encodeURIComponent(
+        `Hello Sujitha, I completed my ChatHeal Wellness Assessment!\n\n` +
+          `👤 Name: ${fullName}\n` +
+          `📧 Email: ${email.trim().toLowerCase()}\n` +
+          `🎂 Age: ${age} | Gender: ${gender}\n` +
+          `📏 Height: ${heightCm} cm (${heightFt}'${heightIn}") | Weight: ${weightKg} kg\n` +
+          `🥗 Food Preference: ${foodPrefTitle}\n` +
+          `🎯 Primary Goals: ${goalsTitles}\n` +
+          `🩺 Health Background: ${conditionsTitles}\n` +
+          `✨ Recommended Plan: ${finalPlan}\n\n` +
+          `Looking forward to our personalized consultation call.`,
+      )}`;
+      window.location.assign(finalWaUrl);
     } catch (err) {
       setErrorMsg((err as Error)?.message || "Could not submit assessment. Please try again.");
     } finally {
@@ -309,7 +375,8 @@ export default function AssessmentPage() {
       `📏 Height: ${heightCm} cm (${heightFt}'${heightIn}") | Weight: ${weightKg} kg\n` +
       `🥗 Food Preference: ${foodPrefTitle}\n` +
       `🎯 Primary Goals: ${goalsTitles}\n` +
-      `🩺 Health Background: ${conditionsTitles}\n\n` +
+      `🩺 Health Background: ${conditionsTitles}\n` +
+      `✨ Recommended Plan: ${assessmentRecord?.data?.recommendedPlan || liveRec.recommendedPlan}\n\n` +
       `Looking forward to our personalized consultation call.`
   );
   const waUrl = `https://wa.me/918248862343?text=${waMessage}`;
@@ -738,6 +805,82 @@ export default function AssessmentPage() {
                     })}
                   </div>
                 </section>
+
+                {/* Recommended Plan Preview Card (Derived from Sections 03, 04, 05 + Gemini AI) */}
+                <div
+                  style={{
+                    marginBottom: "22px",
+                    padding: "18px 20px",
+                    borderRadius: "16px",
+                    background: "linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%)",
+                    border: "1.5px solid #a7f3d0",
+                    boxShadow: "0 8px 22px rgba(13, 114, 97, 0.06)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "8px",
+                      marginBottom: "6px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "#065f46",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                      }}
+                    >
+                      <Sparkles size={13} /> Recommended Plan
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        color: "#047857",
+                        background: "#d1fae5",
+                        padding: "3px 10px",
+                        borderRadius: "999px",
+                      }}
+                    >
+                      {recLoading ? "Analyzing with Gemini AI..." : liveRec.source}
+                    </span>
+                  </div>
+                  <h4 style={{ margin: "2px 0 6px", fontSize: "20px", fontWeight: 800, color: "#133c2e" }}>
+                    {liveRec.recommendedPlan}
+                  </h4>
+                  <p style={{ margin: "0 0 10px", fontSize: "13px", color: "#334155", lineHeight: 1.5 }}>
+                    {liveRec.rationale}
+                  </p>
+                  {liveRec.focusHighlights?.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                      {liveRec.focusHighlights.map((tag) => (
+                        <span
+                          key={tag}
+                          style={{
+                            fontSize: "11.5px",
+                            fontWeight: 600,
+                            color: "#065f46",
+                            background: "#ffffff",
+                            border: "1px solid #bbf7d0",
+                            padding: "4px 10px",
+                            borderRadius: "999px",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {/* 8. Privacy & Consent Checkbox */}
                 <label className={styles.consentBox}>

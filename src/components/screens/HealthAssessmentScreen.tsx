@@ -126,6 +126,10 @@ interface AssessmentRecord {
   tobacco?: string;
   otherSubstances?: string;
   planRequired?: string;
+  recommendedPlan?: string;
+  recommendationReason?: string;
+  recommendationFocus?: string[];
+  recommendationSource?: string;
   planDuration?: string;
   mainGoal?: string;
   additionalInfo?: string;
@@ -310,7 +314,8 @@ export default function HealthAssessmentScreen() {
 • Recreational / non-prescribed substances: ${data.otherSubstances || "-"}
 
 *12. DIET CHART*
-• Plan required: ${data.planRequired || "Diet Chart Only"}
+• Recommended Plan: ${data.recommendedPlan || data.planRequired || "-"}
+• Plan required: ${data.planRequired || data.recommendedPlan || "Diet Chart Only"}
 • Duration: ${data.planDuration || "-"}
 • Main goal / requirement: ${data.mainGoal || "-"}
 
@@ -1214,11 +1219,25 @@ I confirm that the information provided above is accurate to the best of my know
                   </span>
                 </div>
 
+                {data.recommendedPlan && (
+                  <div
+                    className={styles.detailsBlock}
+                    style={{ background: "#ecfdf5", borderColor: "#a7f3d0", marginBottom: "10px" }}
+                  >
+                    <div className={styles.detailsBlockTitle} style={{ color: "#065f46" }}>
+                      Recommended Plan · {data.recommendedPlan}
+                    </div>
+                    {data.recommendationReason && (
+                      <p className={styles.detailsBlockText}>{data.recommendationReason}</p>
+                    )}
+                  </div>
+                )}
+
                 <div className={styles.dataItem}>
                   <span className={styles.dataLabel}>Plan Required &amp; Duration</span>
                   <span className={styles.dataValue}>
                     <span className={styles.valueTagGreen}>
-                      {data.planRequired || "Diet Chart Only"} · {data.planDuration || "6 Months"}
+                      {data.planRequired || data.recommendedPlan || "Diet Chart Only"} · {data.planDuration || "6 Months"}
                     </span>
                   </span>
                 </div>

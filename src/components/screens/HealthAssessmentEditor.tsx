@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { computeLocalPlanRecommendation } from "@/lib/planRecommendation";
 
 const STEPS = [
   { num: "STEP 01", title: "1-2. Personal & Body" },
@@ -236,14 +237,40 @@ export default function HealthAssessmentEditor({
 }) {
   const [step, setStep] = useState(0);
   const todayIso = new Date().toISOString().slice(0, 10);
+  const initialRecommendation = computeLocalPlanRecommendation(initialData || {});
+  const resolvedRecommendedPlan =
+    initialData?.recommendedPlan || initialRecommendation.recommendedPlan;
+  const resolvedPlanRequired =
+    initialData?.planRequired && initialData.planRequired !== "Diet Chart Only"
+      ? initialData.planRequired
+      : resolvedRecommendedPlan;
   const [form, setForm] = useState<Record<string, any>>({
-    planRequired: "Diet Chart Only",
     declarationConfirmed: true,
     declarationDate: todayIso,
     ...initialData,
+    planRequired: resolvedPlanRequired,
+    recommendedPlan: resolvedRecommendedPlan,
+    recommendationReason:
+      initialData?.recommendationReason || initialRecommendation.rationale,
+    recommendationFocus:
+      initialData?.recommendationFocus || initialRecommendation.focusHighlights,
+    recommendationSource:
+      initialData?.recommendationSource || initialRecommendation.source,
     fullName: initialData?.fullName || userName || "",
   });
   const [saving, setSaving] = useState(false);
+
+  const liveRecommendation = computeLocalPlanRecommendation(form);
+  const activeRecommendedPlan =
+    form.recommendedPlan &&
+    JSON.stringify(form.healthConditions || []) === JSON.stringify(initialData?.healthConditions || []) &&
+    form.dietType === initialData?.dietType
+      ? form.recommendedPlan
+      : liveRecommendation.recommendedPlan;
+  const activeRecommendedReason =
+    activeRecommendedPlan === form.recommendedPlan && form.recommendationReason
+      ? form.recommendationReason
+      : liveRecommendation.rationale;
 
   const storageKey = userId
     ? `chatheal_client_assessment_${userId}`
@@ -276,7 +303,12 @@ export default function HealthAssessmentEditor({
     const { planOptions: _removedPlanOptions, ...cleanForm } = form;
     const updated = {
       ...cleanForm,
-      planRequired: form.planRequired || "Diet Chart Only",
+      recommendedPlan: activeRecommendedPlan,
+      recommendationReason: activeRecommendedReason,
+      planRequired:
+        form.planRequired && form.planRequired !== "Diet Chart Only"
+          ? form.planRequired
+          : activeRecommendedPlan,
       declarationDate: form.declarationDate || todayIso,
       submittedAt: new Date().toISOString(),
     };
@@ -940,20 +972,81 @@ export default function HealthAssessmentEditor({
 
             {step === 5 && (
               <>
-                <SectionHeading number="12" title="DIET CHART" />
+                <SectionHeading
+                  number="12"
+                  title="DIET CHART"
+                  subtitle="Auto-matched from your assessment selections"
+                />
+                <div
+                  style={{
+                    gridColumn: "1 / -1",
+                    background: "linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%)",
+                    border: "1.5px solid #a7f3d0",
+                    borderRadius: "14px",
+                    padding: "14px 16px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                  }}
+                >
+                  <div style={{ flex: "1 1 260px" }}>
+                    <div
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "#065f46",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                    >
+                      <Sparkles size={12} /> Recommended Plan
+                      {form.recommendationSource ? ` · ${form.recommendationSource}` : ""}
+                    </div>
+                    <div style={{ fontSize: "17px", fontWeight: 800, color: "#133c2e", marginTop: "3px" }}>
+                      {activeRecommendedPlan}
+                    </div>
+                    <div style={{ fontSize: "12.5px", color: "#334155", marginTop: "3px", lineHeight: 1.45 }}>
+                      {activeRecommendedReason}
+                    </div>
+                  </div>
+                  {form.planRequired !== activeRecommendedPlan && (
+                    <button
+                      type="button"
+                      onClick={() => set("planRequired", activeRecommendedPlan)}
+                      style={{
+                        padding: "8px 14px",
+                        borderRadius: "999px",
+                        border: "none",
+                        background: "#133c2e",
+                        color: "#ffffff",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Use Recommended Plan
+                    </button>
+                  )}
+                </div>
                 <SelectBox
                   label="Plan required"
                   value={form.planRequired}
                   onChange={(v) => set("planRequired", v)}
                   options={[
-                    "Diet Chart Only",
                     "Weight Loss Plan",
                     "Hormone Balance Plan",
-                    "Gut Health & Reset Plan",
-                    "Muscle Gain & Toning Plan",
+                    "Gut Health Plan",
+                    "Therapeutic Nutrition Plan",
+                    "Muscle Gain Plan",
                     "Weight Loss + Gut Health Plan",
                     "Complete Wellness Plan",
                     "Custom Diet & Nutrition Plan",
+                    "Diet Chart Only",
                   ]}
                 />
                 <SelectBox
