@@ -800,7 +800,11 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.dataLabel}>Total Sleep Duration</span>
                   <span className={styles.dataValue}>
                     <span className={styles.valueTagGreen}>
-                      {data.totalSleepHours ? `${data.totalSleepHours} Hours / Night` : "Not entered"}
+                      {data.totalSleepHours
+                        ? /hour|hr/i.test(data.totalSleepHours)
+                          ? data.totalSleepHours
+                          : `${data.totalSleepHours} Hours`
+                        : "Not entered"}
                     </span>
                   </span>
                 </div>
