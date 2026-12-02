@@ -648,13 +648,13 @@ I confirm that the information provided above is accurate to the best of my know
         {/* Section Quick Jump Filter Rail */}
         <div className={styles.navRail}>
           {[
-            ["all", "All Profile Sections", ClipboardCheck],
-            ["vitals", "1. Body Biometrics & BMI", Scale],
-            ["sleep", "2. Circadian & Sleep Rhythm", Moon],
-            ["clinical", "3. Health & Digestion History", Heart],
-            ["fitness", "4. Physical Activity & Movement", Dumbbell],
-            ["nutrition", "5. Diet, Allergies & Timings", Utensils],
-            ["goals", "6. Goals & Care Package", Sparkles],
+            ["all", "All Sections", ClipboardCheck],
+            ["vitals", "1–2. Biometrics & BMI", Scale],
+            ["sleep", "3–4. Work & Sleep", Moon],
+            ["clinical", "5. Clinical Health", Heart],
+            ["fitness", "6–7. Exercise & Yoga", Dumbbell],
+            ["nutrition", "8–10. Diet & Meals", Utensils],
+            ["goals", "11–13. Plan & Declaration", Sparkles],
           ].map(([id, label, IconComponent]: any) => (
             <button
               key={id}
@@ -712,42 +712,56 @@ I confirm that the information provided above is accurate to the best of my know
                 </div>
               </div>
 
-              {/* Circumferences 6-Grid */}
+              {/* Filled Body Measurements Grid */}
               <div className={styles.circumferenceGrid}>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Weight</span>
-                  <span className={styles.circumferenceValue}>{data.weightKg || "—"} kg</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Height</span>
-                  <span className={styles.circumferenceValue}>{data.heightCm || "—"} cm</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Waist</span>
-                  <span className={styles.circumferenceValue}>{data.waistCm ? `${data.waistCm} cm` : "—"}</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Hip</span>
-                  <span className={styles.circumferenceValue}>{data.hipCm ? `${data.hipCm} cm` : "—"}</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>WHR Ratio</span>
-                  <span className={styles.circumferenceValue}>
-                    {whr || "—"}
-                  </span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Chest</span>
-                  <span className={styles.circumferenceValue}>{data.chestCm ? `${data.chestCm} cm` : "—"}</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Upper Arm</span>
-                  <span className={styles.circumferenceValue}>{data.armCm ? `${data.armCm} cm` : "—"}</span>
-                </div>
-                <div className={styles.circumferenceItem}>
-                  <span className={styles.circumferenceLabel}>Thigh</span>
-                  <span className={styles.circumferenceValue}>{data.thighCm ? `${data.thighCm} cm` : "—"}</span>
-                </div>
+                {data.weightKg && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Weight</span>
+                    <span className={styles.circumferenceValue}>{data.weightKg} kg</span>
+                  </div>
+                )}
+                {data.heightCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Height</span>
+                    <span className={styles.circumferenceValue}>{data.heightCm} cm</span>
+                  </div>
+                )}
+                {data.waistCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Waist</span>
+                    <span className={styles.circumferenceValue}>{data.waistCm} cm</span>
+                  </div>
+                )}
+                {data.hipCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Hip</span>
+                    <span className={styles.circumferenceValue}>{data.hipCm} cm</span>
+                  </div>
+                )}
+                {whr && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>WHR Ratio</span>
+                    <span className={styles.circumferenceValue}>{whr}</span>
+                  </div>
+                )}
+                {data.chestCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Chest</span>
+                    <span className={styles.circumferenceValue}>{data.chestCm} cm</span>
+                  </div>
+                )}
+                {data.armCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Upper Arm</span>
+                    <span className={styles.circumferenceValue}>{data.armCm} cm</span>
+                  </div>
+                )}
+                {data.thighCm && (
+                  <div className={styles.circumferenceItem}>
+                    <span className={styles.circumferenceLabel}>Thigh</span>
+                    <span className={styles.circumferenceValue}>{data.thighCm} cm</span>
+                  </div>
+                )}
               </div>
             </FadeUp>
           )}
@@ -760,98 +774,123 @@ I confirm that the information provided above is accurate to the best of my know
                   <Moon size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
-                  <span className={styles.panelEyebrow}>SECTION 02 · CIRCADIAN RHYTHM</span>
+                  <span className={styles.panelEyebrow}>SECTIONS 03 – 04 · WORK &amp; SLEEP</span>
                   <h2 className={styles.panelTitle}>Work, Lifestyle &amp; Sleep Health</h2>
                 </div>
               </div>
 
-              <div className={styles.dataList}>
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>
-                    <Briefcase size={14} />
-                    Occupation &amp; Field
-                  </span>
-                  <span className={styles.dataValue}>
-                    {data.occupation ? `${data.occupation} ${data.qualification ? `(${data.qualification})` : ""}` : "Not Specified"}
-                  </span>
-                </div>
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Work Posture / Type</span>
-                  <span className={styles.dataValue}>
-                    <span className={styles.valueTagNeutral}>{data.workType || "Not entered"}</span>
-                    {data.workingHours ? ` · ${data.workingHours}` : ""}
-                  </span>
-                </div>
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>
-                    <Clock size={14} />
-                    Sleep Schedule
-                  </span>
-                  <span className={styles.dataValue}>
-                    {data.sleepTime || data.wakeTime
-                      ? `${data.sleepTime || "—"} — ${data.wakeTime || "—"}`
-                      : "Not entered"}
-                  </span>
-                </div>
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Total Sleep Duration</span>
-                  <span className={styles.dataValue}>
-                    <span className={styles.valueTagGreen}>
-                      {data.totalSleepHours
-                        ? /hour|hr/i.test(data.totalSleepHours)
-                          ? data.totalSleepHours
-                          : `${data.totalSleepHours} Hours`
-                        : "Not entered"}
-                    </span>
-                  </span>
-                </div>
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Falls Asleep Easily?</span>
-                  <span className={styles.dataValue}>
-                    {data.fallAsleepImmediately === "Yes" ? (
-                      <span className={styles.valueTagGreen}>Yes, within minutes</span>
-                    ) : data.fallAsleepImmediately === "No" ? (
-                      <span className={styles.valueTagWarning}>
-                        {data.fallAsleepDuration ? `Takes ${data.fallAsleepDuration}` : "No"}
+              {(data.occupation ||
+                data.qualification ||
+                data.workType ||
+                data.workingHours ||
+                data.sleepTime ||
+                data.wakeTime ||
+                data.totalSleepHours ||
+                data.fallAsleepImmediately ||
+                data.wakeDuringNight ||
+                data.refreshedAfterWaking) ? (
+                <div className={styles.dataList}>
+                  {(data.occupation || data.qualification) && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>
+                        <Briefcase size={14} />
+                        Education &amp; Occupation
                       </span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Not entered</span>
-                    )}
-                  </span>
-                </div>
+                      <span className={styles.dataValue}>
+                        {[data.qualification, data.occupation].filter(Boolean).join(" · ")}
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Night-Time Awakenings</span>
-                  <span className={styles.dataValue}>
-                    {data.wakeDuringNight === "Yes" ? (
-                      <span className={styles.valueTagWarning}>Wakes up during night</span>
-                    ) : data.wakeDuringNight === "No" ? (
-                      <span className={styles.valueTagGreen}>No night awakenings</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Not entered</span>
-                    )}
-                  </span>
-                </div>
+                  {(data.workType || data.workingHours) && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Work Type &amp; Hours</span>
+                      <span className={styles.dataValue}>
+                        {data.workType && (
+                          <span className={styles.valueTagNeutral}>{data.workType}</span>
+                        )}
+                        {data.workingHours ? ` · ${data.workingHours}` : ""}
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Rested Upon Waking</span>
-                  <span className={styles.dataValue}>
-                    {data.refreshedAfterWaking === "Yes" ? (
-                      <span className={styles.valueTagGreen}>Yes</span>
-                    ) : data.refreshedAfterWaking === "Sometimes" ? (
-                      <span className={styles.valueTagWarning}>Sometimes</span>
-                    ) : data.refreshedAfterWaking === "No" ? (
-                      <span className={styles.valueTagAlert}>No</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Not entered</span>
-                    )}
-                  </span>
+                  {(data.sleepTime || data.wakeTime) && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>
+                        <Clock size={14} />
+                        Sleep Schedule
+                      </span>
+                      <span className={styles.dataValue}>
+                        {`${data.sleepTime || "—"} — ${data.wakeTime || "—"}`}
+                      </span>
+                    </div>
+                  )}
+
+                  {data.totalSleepHours && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Total Sleep Duration</span>
+                      <span className={styles.dataValue}>
+                        <span className={styles.valueTagGreen}>
+                          {/hour|hr/i.test(data.totalSleepHours)
+                            ? data.totalSleepHours
+                            : `${data.totalSleepHours} Hours`}
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {data.fallAsleepImmediately && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Falls Asleep Immediately?</span>
+                      <span className={styles.dataValue}>
+                        {data.fallAsleepImmediately === "Yes" ? (
+                          <span className={styles.valueTagGreen}>Yes</span>
+                        ) : (
+                          <span className={styles.valueTagWarning}>
+                            {data.fallAsleepDuration ? `No — ${data.fallAsleepDuration}` : "No"}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {data.wakeDuringNight && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Wake Up During Night?</span>
+                      <span className={styles.dataValue}>
+                        {data.wakeDuringNight === "Yes" ? (
+                          <span className={styles.valueTagWarning}>Yes</span>
+                        ) : (
+                          <span className={styles.valueTagGreen}>No</span>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {data.refreshedAfterWaking && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Refreshed After Waking?</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.refreshedAfterWaking === "Yes"
+                              ? styles.valueTagGreen
+                              : data.refreshedAfterWaking === "Sometimes"
+                                ? styles.valueTagWarning
+                                : styles.valueTagAlert
+                          }
+                        >
+                          {data.refreshedAfterWaking}
+                        </span>
+                      </span>
+                    </div>
+                  )}
                 </div>
-              </div>
+              ) : (
+                <p className={styles.sectionMutedEmpty}>
+                  No work or sleep responses added yet — click <strong>Update Responses</strong> to fill them.
+                </p>
+              )}
             </FadeUp>
           )}
 
@@ -863,103 +902,145 @@ I confirm that the information provided above is accurate to the best of my know
                   <Heart size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
-                  <span className={styles.panelEyebrow}>SECTION 03 · MEDICAL BASELINE</span>
+                  <span className={styles.panelEyebrow}>SECTIONS 05 – 06 · HEALTH &amp; MEDITATION</span>
                   <h2 className={styles.panelTitle}>Clinical &amp; Digestion History</h2>
                 </div>
               </div>
 
-              <div className={styles.dataList}>
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Regular Medications</span>
-                  <span className={styles.dataValue}>
-                    {data.takingMedicines === "Yes" ? (
-                      <span className={styles.valueTagWarning}>Yes, taking medications</span>
-                    ) : (
-                      <span className={styles.valueTagGreen}>None reported</span>
-                    )}
-                  </span>
-                </div>
-
-                {data.takingMedicines === "Yes" && data.medicinesDetails && (
-                  <div className={styles.detailsBlock}>
-                    <div className={styles.detailsBlockTitle}>
-                      <AlertTriangle size={13} style={{ color: "#d97706" }} />
-                      Medication Dosages &amp; Regimen
+              {(data.takingMedicines ||
+                data.constipation ||
+                data.irregularPeriods ||
+                data.surgeries ||
+                data.jointOrBodyPain ||
+                data.otherHealthConcerns ||
+                (Array.isArray(data.healthConditions) && data.healthConditions.length > 0)) ? (
+                <div className={styles.dataList}>
+                  {data.takingMedicines && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Medicines / Supplements</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.takingMedicines === "Yes"
+                              ? styles.valueTagWarning
+                              : styles.valueTagGreen
+                          }
+                        >
+                          {data.takingMedicines}
+                        </span>
+                      </span>
                     </div>
-                    <p className={styles.detailsBlockText}>{data.medicinesDetails}</p>
-                  </div>
-                )}
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Digestive Health / Constipation</span>
-                  <span className={styles.dataValue}>
-                    {data.constipation === "Yes" ? (
-                      <span className={styles.valueTagAlert}>Constipation Reported</span>
-                    ) : (
-                      <span className={styles.valueTagGreen}>Regular Bowel Health</span>
-                    )}
-                  </span>
-                </div>
-
-                {data.irregularPeriods && data.irregularPeriods !== "Not Applicable" && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Menstrual Cycle Rhythm</span>
-                    <span className={styles.dataValue}>
-                      {data.irregularPeriods === "Yes" ? (
-                        <span className={styles.valueTagAlert}>Irregular / Delayed</span>
-                      ) : (
-                        <span className={styles.valueTagGreen}>Regular Cycle</span>
-                      )}
-                    </span>
-                  </div>
-                )}
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Surgeries / Past Procedures</span>
-                  <span className={styles.dataValue}>
-                    {data.surgeries === "Yes" ? (
-                      <span className={styles.valueTagWarning}>Prior Surgeries</span>
-                    ) : (
-                      <span className={styles.valueTagGreen}>None</span>
-                    )}
-                  </span>
-                </div>
-
-                {data.surgeries === "Yes" && data.surgeriesDetails && (
-                  <div className={styles.detailsBlock}>
-                    <div className={styles.detailsBlockTitle}>Surgical History Details</div>
-                    <p className={styles.detailsBlockText}>{data.surgeriesDetails}</p>
-                  </div>
-                )}
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Joint / Musculoskeletal Pain</span>
-                  <span className={styles.dataValue}>
-                    {data.jointOrBodyPain === "Yes" ? (
-                      <span className={styles.valueTagWarning}>Pain / Discomfort Reported</span>
-                    ) : (
-                      <span className={styles.valueTagGreen}>No Chronic Pain</span>
-                    )}
-                  </span>
-                </div>
-
-                {data.jointOrBodyPain === "Yes" && data.painDetails && (
-                  <div className={styles.detailsBlock}>
-                    <div className={styles.detailsBlockTitle}>Pain Focus &amp; Location</div>
-                    <p className={styles.detailsBlockText}>{data.painDetails}</p>
-                  </div>
-                )}
-
-                {data.otherHealthConcerns && (
-                  <div className={styles.detailsBlock} style={{ background: "#f0fdf4", borderColor: "#bbf7d0" }}>
-                    <div className={styles.detailsBlockTitle} style={{ color: "#166534" }}>
-                      <Sparkles size={13} />
-                      Specific Health Concerns &amp; Focus
+                  {data.takingMedicines === "Yes" && data.medicinesDetails && (
+                    <div className={styles.detailsBlock}>
+                      <div className={styles.detailsBlockTitle}>
+                        <AlertTriangle size={13} style={{ color: "#d97706" }} />
+                        Medication Details
+                      </div>
+                      <p className={styles.detailsBlockText}>{data.medicinesDetails}</p>
                     </div>
-                    <p className={styles.detailsBlockText}>{data.otherHealthConcerns}</p>
-                  </div>
-                )}
-              </div>
+                  )}
+
+                  {data.constipation && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Constipation Problem?</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.constipation === "Yes"
+                              ? styles.valueTagAlert
+                              : styles.valueTagGreen
+                          }
+                        >
+                          {data.constipation}
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {data.irregularPeriods && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Irregular Periods?</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.irregularPeriods === "Yes"
+                              ? styles.valueTagAlert
+                              : data.irregularPeriods === "No"
+                                ? styles.valueTagGreen
+                                : styles.valueTagNeutral
+                          }
+                        >
+                          {data.irregularPeriods}
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {data.surgeries && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Previous Surgeries</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.surgeries === "Yes"
+                              ? styles.valueTagWarning
+                              : styles.valueTagGreen
+                          }
+                        >
+                          {data.surgeries}
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {data.surgeries === "Yes" && data.surgeriesDetails && (
+                    <div className={styles.detailsBlock}>
+                      <div className={styles.detailsBlockTitle}>Surgical History Details</div>
+                      <p className={styles.detailsBlockText}>{data.surgeriesDetails}</p>
+                    </div>
+                  )}
+
+                  {data.jointOrBodyPain && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Joint / Body Pain</span>
+                      <span className={styles.dataValue}>
+                        <span
+                          className={
+                            data.jointOrBodyPain === "Yes"
+                              ? styles.valueTagWarning
+                              : styles.valueTagGreen
+                          }
+                        >
+                          {data.jointOrBodyPain}
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  {data.jointOrBodyPain === "Yes" && data.painDetails && (
+                    <div className={styles.detailsBlock}>
+                      <div className={styles.detailsBlockTitle}>Pain Location &amp; Notes</div>
+                      <p className={styles.detailsBlockText}>{data.painDetails}</p>
+                    </div>
+                  )}
+
+                  {data.otherHealthConcerns && (
+                    <div className={styles.detailsBlock} style={{ background: "#f0fdf4", borderColor: "#bbf7d0" }}>
+                      <div className={styles.detailsBlockTitle} style={{ color: "#166534" }}>
+                        <Sparkles size={13} />
+                        Other Health Concerns
+                      </div>
+                      <p className={styles.detailsBlockText}>{data.otherHealthConcerns}</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className={styles.sectionMutedEmpty}>
+                  No clinical health history added yet — click <strong>Update Responses</strong> to fill them.
+                </p>
+              )}
             </FadeUp>
           )}
 
@@ -971,85 +1052,99 @@ I confirm that the information provided above is accurate to the best of my know
                   <Dumbbell size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
-                  <span className={styles.panelEyebrow}>SECTION 04 · PHYSICAL ACTIVITY</span>
+                  <span className={styles.panelEyebrow}>SECTIONS 06 – 07 · ACTIVITY &amp; MIND</span>
                   <h2 className={styles.panelTitle}>Fitness, Movement &amp; Mindfulness</h2>
                 </div>
               </div>
 
-              <div className={styles.dataList}>
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Regular Physical Exercise</span>
-                  <span className={styles.dataValue}>
-                    {data.exercise === "Yes" ? (
-                      <span className={styles.valueTagGreen}>Active Routine</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Sedentary / Light</span>
-                    )}
-                  </span>
-                </div>
+              {(data.exercise ||
+                data.gym ||
+                data.walking ||
+                data.cardio ||
+                data.yoga ||
+                data.meditation ||
+                data.otherSports) ? (
+                <div className={styles.dataList}>
+                  {data.exercise && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Regular Exercise</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.exercise === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.exercise}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Gym / Strength Training</span>
-                  <span className={styles.dataValue}>
-                    {data.gym === "Yes" ? (
-                      <span className={styles.valueTagGreen}>{data.gymDays || "3-4"} Days / Week</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>None</span>
-                    )}
-                  </span>
-                </div>
+                  {data.gym && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Gym</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.gym === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.gym === "Yes" && data.gymDays ? `Yes — ${data.gymDays}` : data.gym}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Daily Walking Routine</span>
-                  <span className={styles.dataValue}>
-                    {data.walking === "Yes" ? (
-                      <span className={styles.valueTagGreen}>{data.walkingDuration || "30-45"} Mins / Day</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Occasional</span>
-                    )}
-                  </span>
-                </div>
+                  {data.walking && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Walking</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.walking === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.walking === "Yes" && data.walkingDuration ? `Yes — ${data.walkingDuration}` : data.walking}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Cardiovascular Training</span>
-                  <span className={styles.dataValue}>
-                    {data.cardio === "Yes" ? (
-                      <span className={styles.valueTagGreen}>{data.cardioType || "Jogging / Cycling"}</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>None</span>
-                    )}
-                  </span>
-                </div>
+                  {data.cardio && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Cardio</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.cardio === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.cardio === "Yes" && data.cardioType ? `Yes — ${data.cardioType}` : data.cardio}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Mindful Yoga Practice</span>
-                  <span className={styles.dataValue}>
-                    {data.yoga === "Yes" ? (
-                      <span className={styles.valueTagGreen}>{data.yogaDays || "2-3"} Days / Week</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>None</span>
-                    )}
-                  </span>
-                </div>
+                  {data.yoga && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Yoga</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.yoga === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.yoga === "Yes" && data.yogaDays ? `Yes — ${data.yogaDays}` : data.yoga}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Meditation &amp; Breathwork</span>
-                  <span className={styles.dataValue}>
-                    {data.meditation === "Yes" ? (
-                      <span className={styles.valueTagGreen}>{data.meditationFrequency || "Regular Practice"}</span>
-                    ) : (
-                      <span className={styles.valueTagNeutral}>Not Practicing</span>
-                    )}
-                  </span>
-                </div>
+                  {data.meditation && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Meditation</span>
+                      <span className={styles.dataValue}>
+                        <span className={data.meditation === "Yes" ? styles.valueTagGreen : styles.valueTagNeutral}>
+                          {data.meditation === "Yes" && data.meditationFrequency
+                            ? `Yes — ${data.meditationFrequency}`
+                            : data.meditation}
+                        </span>
+                      </span>
+                    </div>
+                  )}
 
-                {data.otherSports && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Outdoor Sports &amp; Recreation</span>
-                    <span className={styles.dataValue}>{data.otherSports}</span>
-                  </div>
-                )}
-              </div>
+                  {data.otherSports && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Other Activity / Sports</span>
+                      <span className={styles.dataValue}>{data.otherSports}</span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className={styles.sectionMutedEmpty}>
+                  No exercise or meditation responses added yet — click <strong>Update Responses</strong> to fill them.
+                </p>
+              )}
             </FadeUp>
           )}
 
@@ -1061,167 +1156,234 @@ I confirm that the information provided above is accurate to the best of my know
                   <Utensils size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
-                  <span className={styles.panelEyebrow}>SECTION 05 · NUTRITION ARCHITECTURE</span>
-                  <h2 className={styles.panelTitle}>Dietary Preferences, Allergies &amp; Meal Timings</h2>
+                  <span className={styles.panelEyebrow}>SECTIONS 08 – 10 · NUTRITION &amp; SCHEDULE</span>
+                  <h2 className={styles.panelTitle}>Food, Beverages &amp; Meal Timings</h2>
                 </div>
               </div>
 
-              <div className={styles.dataList}>
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Primary Diet Preference</span>
-                  <span className={styles.dataValue}>
-                    <span className={styles.valueTagGreen} style={{ fontSize: "14px" }}>
-                      {data.dietType || "Vegetarian"}
-                      {data.dietType === "Other" && data.dietOtherDetails ? ` (${data.dietOtherDetails})` : ""}
-                    </span>
-                  </span>
-                </div>
-
-                {(data.veganDuration || data.dietType === "Vegan") && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Vegan Duration</span>
-                    <span className={styles.dataValue}>{data.veganDuration || "Not specified"}</span>
-                  </div>
-                )}
-
-                {data.consumeTofu && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Consumes Tofu</span>
-                    <span className={styles.dataValue}>{data.consumeTofu}</span>
-                  </div>
-                )}
-
-                {data.consumePlantProtein && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Other Plant-Based Protein</span>
-                    <span className={styles.dataValue}>
-                      {data.consumePlantProtein === "Yes"
-                        ? data.plantProteinDetails || "Yes"
-                        : "No"}
-                    </span>
-                  </div>
-                )}
-
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Food Allergies &amp; Sensitivities</span>
-                  <span className={styles.dataValue}>
-                    {data.foodAllergies === "Yes" ? (
-                      <span className={styles.valueTagAlert}>
-                        <AlertTriangle size={12} style={{ marginRight: "4px" }} />
-                        {data.allergiesDetails || "Allergies Reported"}
-                      </span>
-                    ) : (
-                      <span className={styles.valueTagGreen}>No Known Allergies</span>
+              {(data.dietType ||
+                data.foodAllergies ||
+                data.veganDuration ||
+                data.consumeTofu ||
+                data.consumePlantProtein ||
+                data.dislikedFoods ||
+                (data.nonVegFoods && data.nonVegFoods.length > 0) ||
+                data.avoidNonVegSpecificDays ||
+                data.drinkTea ||
+                data.drinkCoffee ||
+                data.addSugar ||
+                data.difficultyFixedTiming ||
+                data.usualBreakfastTime ||
+                data.usualLunchTime ||
+                data.usualDinnerTime ||
+                data.snacksBetweenMeals) ? (
+                <>
+                  <div className={styles.dataList}>
+                    {data.dietType && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Diet Preference</span>
+                        <span className={styles.dataValue}>
+                          <span className={styles.valueTagGreen}>
+                            {data.dietType}
+                            {data.dietType === "Other" && data.dietOtherDetails ? ` (${data.dietOtherDetails})` : ""}
+                          </span>
+                        </span>
+                      </div>
                     )}
-                  </span>
-                </div>
 
-                {data.dislikedFoods && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Foods Avoided or Disliked</span>
-                    <span className={styles.dataValue}>{data.dislikedFoods}</span>
+                    {data.veganDuration && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Vegan Duration</span>
+                        <span className={styles.dataValue}>{data.veganDuration}</span>
+                      </div>
+                    )}
+
+                    {data.consumeTofu && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Consumes Tofu</span>
+                        <span className={styles.dataValue}>{data.consumeTofu}</span>
+                      </div>
+                    )}
+
+                    {data.consumePlantProtein && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Other Plant-Based Protein</span>
+                        <span className={styles.dataValue}>
+                          {data.consumePlantProtein === "Yes" && data.plantProteinDetails
+                            ? `Yes — ${data.plantProteinDetails}`
+                            : data.consumePlantProtein}
+                        </span>
+                      </div>
+                    )}
+
+                    {data.foodAllergies && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Food Allergies</span>
+                        <span className={styles.dataValue}>
+                          {data.foodAllergies === "Yes" ? (
+                            <span className={styles.valueTagAlert}>
+                              <AlertTriangle size={12} style={{ marginRight: "4px" }} />
+                              {data.allergiesDetails || "Yes"}
+                            </span>
+                          ) : (
+                            <span className={styles.valueTagGreen}>No</span>
+                          )}
+                        </span>
+                      </div>
+                    )}
+
+                    {data.dislikedFoods && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Foods Avoided or Disliked</span>
+                        <span className={styles.dataValue}>{data.dislikedFoods}</span>
+                      </div>
+                    )}
+
+                    {data.nonVegFoods && data.nonVegFoods.length > 0 && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Non-Veg Foods</span>
+                        <span className={styles.dataValue}>
+                          {data.nonVegFoods
+                            .map((f) => (f === "Other" && data.nonVegOtherDetails ? `Other (${data.nonVegOtherDetails})` : f))
+                            .join(", ")}
+                        </span>
+                      </div>
+                    )}
+
+                    {data.avoidNonVegSpecificDays && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Avoid Non-Veg on Specific Days?</span>
+                        <span className={styles.dataValue}>
+                          {data.avoidNonVegSpecificDays === "Yes" && data.avoidNonVegDays?.length
+                            ? `Yes — ${data.avoidNonVegDays.join(", ")}`
+                            : data.avoidNonVegSpecificDays}
+                        </span>
+                      </div>
+                    )}
+
+                    {(data.drinkTea || data.drinkCoffee || data.addSugar) && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>
+                          <Coffee size={14} />
+                          Tea, Coffee &amp; Sugar
+                        </span>
+                        <span className={styles.dataValue}>
+                          {[
+                            data.drinkTea &&
+                              `Tea: ${data.drinkTea === "Yes" && data.teaCups ? data.teaCups : data.drinkTea}`,
+                            data.drinkCoffee &&
+                              `Coffee: ${data.drinkCoffee === "Yes" && data.coffeeCups ? data.coffeeCups : data.drinkCoffee}`,
+                            data.addSugar &&
+                              `Sugar: ${data.addSugar === "Yes" && data.sugarAmount ? data.sugarAmount : data.addSugar}`,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                    )}
+
+                    {data.difficultyFixedTiming && (
+                      <div className={styles.dataItem}>
+                        <span className={styles.dataLabel}>Difficulty with Fixed Meal Timing?</span>
+                        <span className={styles.dataValue}>
+                          {data.difficultyFixedTiming === "Yes" && data.difficultyTimingDetails
+                            ? `Yes — ${data.difficultyTimingDetails}`
+                            : data.difficultyFixedTiming}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
 
-                {data.nonVegFoods && data.nonVegFoods.length > 0 && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Non-Veg Foods</span>
-                    <span className={styles.dataValue}>
-                      {data.nonVegFoods
-                        .map((f) => (f === "Other" && data.nonVegOtherDetails ? `Other (${data.nonVegOtherDetails})` : f))
-                        .join(", ")}
-                    </span>
-                  </div>
-                )}
+                  {(data.usualBreakfastTime ||
+                    data.usualLunchTime ||
+                    data.usualDinnerTime ||
+                    data.convenientBreakfastTime ||
+                    data.convenientLunchTime ||
+                    data.convenientDinnerTime ||
+                    data.snacksBetweenMeals) && (
+                    <div style={{ marginTop: "18px" }}>
+                      <span className={styles.panelEyebrow} style={{ marginBottom: "8px" }}>
+                        MEAL TIMING &amp; CONVENIENCE
+                      </span>
+                      <div className={styles.mealTimingGrid}>
+                        {(data.usualBreakfastTime || data.convenientBreakfastTime) && (
+                          <div className={styles.mealTimingCard}>
+                            <span className={styles.mealTimingTitle}>
+                              <Sun size={14} />
+                              Breakfast
+                            </span>
+                            <span className={styles.mealTimingTime}>
+                              {data.usualBreakfastTime || data.convenientBreakfastTime}
+                            </span>
+                            {data.convenientBreakfastTime && (
+                              <span className={styles.mealTimingConvenient}>
+                                Convenient: {data.convenientBreakfastTime}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
-                {data.avoidNonVegSpecificDays === "Yes" && data.avoidNonVegDays && (
-                  <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Days Non-Veg is Avoided</span>
-                    <span className={styles.dataValue}>
-                      <span className={styles.valueTagNeutral}>{data.avoidNonVegDays.join(", ")}</span>
-                    </span>
-                  </div>
-                )}
+                        {(data.usualLunchTime || data.convenientLunchTime) && (
+                          <div className={styles.mealTimingCard}>
+                            <span className={styles.mealTimingTitle}>
+                              <Sun size={14} />
+                              Lunch
+                            </span>
+                            <span className={styles.mealTimingTime}>
+                              {data.usualLunchTime || data.convenientLunchTime}
+                            </span>
+                            {data.convenientLunchTime && (
+                              <span className={styles.mealTimingConvenient}>
+                                Convenient: {data.convenientLunchTime}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>
-                    <Coffee size={14} />
-                    Tea, Coffee &amp; Sugar
-                  </span>
-                  <span className={styles.dataValue}>
-                    Tea: {data.drinkTea === "Yes" ? `${data.teaCups || "Yes"}` : "No"} · Coffee:{" "}
-                    {data.drinkCoffee === "Yes" ? `${data.coffeeCups || "Yes"}` : "No"} · Sugar:{" "}
-                    {data.addSugar === "Yes" ? `${data.sugarAmount || "Yes"}` : "No"}
-                  </span>
-                </div>
+                        {(data.usualDinnerTime || data.convenientDinnerTime) && (
+                          <div className={styles.mealTimingCard}>
+                            <span className={styles.mealTimingTitle}>
+                              <Moon size={14} />
+                              Dinner
+                            </span>
+                            <span className={styles.mealTimingTime}>
+                              {data.usualDinnerTime || data.convenientDinnerTime}
+                            </span>
+                            {data.convenientDinnerTime && (
+                              <span className={styles.mealTimingConvenient}>
+                                Convenient: {data.convenientDinnerTime}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
-                {data.difficultyFixedTiming === "Yes" && data.difficultyTimingDetails && (
-                  <div className={styles.detailsBlock}>
-                    <div className={styles.detailsBlockTitle}>Meal Timing Difficulty Notes</div>
-                    <p className={styles.detailsBlockText}>{data.difficultyTimingDetails}</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Chrono-Nutrition Meal Scheduling Grid */}
-              <div style={{ marginTop: "18px" }}>
-                <span className={styles.panelEyebrow} style={{ marginBottom: "8px" }}>
-                  CHRONO-NUTRITION · DAILY MEAL SCHEDULE
-                </span>
-                <div className={styles.mealTimingGrid}>
-                  <div className={styles.mealTimingCard}>
-                    <span className={styles.mealTimingTitle}>
-                      <Sun size={14} />
-                      Breakfast
-                    </span>
-                    <span className={styles.mealTimingTime}>{data.usualBreakfastTime || "—"}</span>
-                    <span className={styles.mealTimingConvenient}>
-                      {data.convenientBreakfastTime ? `Convenient: ${data.convenientBreakfastTime}` : "Not specified"}
-                    </span>
-                  </div>
-
-                  <div className={styles.mealTimingCard}>
-                    <span className={styles.mealTimingTitle}>
-                      <Sun size={14} />
-                      Lunch
-                    </span>
-                    <span className={styles.mealTimingTime}>{data.usualLunchTime || "—"}</span>
-                    <span className={styles.mealTimingConvenient}>
-                      {data.convenientLunchTime ? `Convenient: ${data.convenientLunchTime}` : "Not specified"}
-                    </span>
-                  </div>
-
-                  <div className={styles.mealTimingCard}>
-                    <span className={styles.mealTimingTitle}>
-                      <Moon size={14} />
-                      Dinner
-                    </span>
-                    <span className={styles.mealTimingTime}>{data.usualDinnerTime || "—"}</span>
-                    <span className={styles.mealTimingConvenient}>
-                      {data.convenientDinnerTime ? `Convenient: ${data.convenientDinnerTime}` : "Not specified"}
-                    </span>
-                  </div>
-
-                  <div className={styles.mealTimingCard}>
-                    <span className={styles.mealTimingTitle}>
-                      <Apple size={14} />
-                      Snacks
-                    </span>
-                    <span className={styles.mealTimingTime}>
-                      {data.snacksBetweenMeals === "Yes"
-                        ? data.snackTime || "Yes"
-                        : data.snacksBetweenMeals || "—"}
-                    </span>
-                    <span className={styles.mealTimingConvenient}>
-                      {data.difficultyFixedTiming === "Yes"
-                        ? "Flexible Schedule"
-                        : data.difficultyFixedTiming === "No"
-                          ? "Fixed Timings"
-                          : "Not specified"}
-                    </span>
-                  </div>
-                </div>
-              </div>
+                        {data.snacksBetweenMeals && (
+                          <div className={styles.mealTimingCard}>
+                            <span className={styles.mealTimingTitle}>
+                              <Apple size={14} />
+                              Snacks
+                            </span>
+                            <span className={styles.mealTimingTime}>
+                              {data.snacksBetweenMeals === "Yes"
+                                ? data.snackTime || "Yes"
+                                : data.snacksBetweenMeals}
+                            </span>
+                            {data.snacksBetweenMeals === "Yes" && data.snackTime && (
+                              <span className={styles.mealTimingConvenient}>
+                                Time: {data.snackTime}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className={styles.sectionMutedEmpty}>
+                  No food, beverage, or meal timing responses added yet — click <strong>Update Responses</strong> to fill them.
+                </p>
+              )}
             </FadeUp>
           )}
 
@@ -1233,23 +1395,16 @@ I confirm that the information provided above is accurate to the best of my know
                   <Sparkles size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
-                  <span className={styles.panelEyebrow}>SECTION 06 · CARE AGREEMENT &amp; GOALS</span>
-                  <h2 className={styles.panelTitle}>Holistic Transformation Targets &amp; Plan Scope</h2>
+                  <span className={styles.panelEyebrow}>SECTIONS 11 – 13 · HABITS, PLAN &amp; DECLARATION</span>
+                  <h2 className={styles.panelTitle}>Diet Chart, Habits &amp; Verification</h2>
                 </div>
               </div>
 
               <div className={styles.dataList}>
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Primary Health &amp; Transformation Target</span>
-                  <span className={styles.dataValue} style={{ color: "#166534", fontWeight: 750 }}>
-                    {data.mainGoal || "Personalized Whole-Food Nutrition & Energy Reset"}
-                  </span>
-                </div>
-
                 {data.recommendedPlan && (
                   <div
                     className={styles.detailsBlock}
-                    style={{ background: "#ecfdf5", borderColor: "#a7f3d0", marginBottom: "10px" }}
+                    style={{ background: "#ecfdf5", borderColor: "#a7f3d0", marginBottom: "8px" }}
                   >
                     <div className={styles.detailsBlockTitle} style={{ color: "#065f46" }}>
                       Recommended Plan · {data.recommendedPlan}
@@ -1260,21 +1415,40 @@ I confirm that the information provided above is accurate to the best of my know
                   </div>
                 )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Plan Required &amp; Duration</span>
-                  <span className={styles.dataValue}>
-                    <span className={styles.valueTagGreen}>
-                      {data.planRequired || data.recommendedPlan || "Diet Chart Only"} · {data.planDuration || "6 Months"}
+                {data.mainGoal && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Main Goal / Requirement</span>
+                    <span className={styles.dataValue} style={{ color: "#166534", fontWeight: 700 }}>
+                      {data.mainGoal}
                     </span>
-                  </span>
-                </div>
+                  </div>
+                )}
 
-                <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Alcohol, Tobacco &amp; Substances</span>
-                  <span className={styles.dataValue}>
-                    Alcohol: {data.alcohol || "No"} · Tobacco: {data.tobacco || "No"} · Other Substances: {data.otherSubstances || "No"}
-                  </span>
-                </div>
+                {(data.planRequired || data.planDuration) && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Plan Required &amp; Duration</span>
+                    <span className={styles.dataValue}>
+                      <span className={styles.valueTagGreen}>
+                        {[data.planRequired, data.planDuration].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </div>
+                )}
+
+                {(data.alcohol || data.tobacco || data.otherSubstances) && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Alcohol, Tobacco &amp; Substances</span>
+                    <span className={styles.dataValue}>
+                      {[
+                        data.alcohol && `Alcohol: ${data.alcohol}`,
+                        data.tobacco && `Tobacco: ${data.tobacco}`,
+                        data.otherSubstances && `Substances: ${data.otherSubstances}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                )}
 
                 {data.additionalInfo && (
                   <div className={styles.detailsBlock}>
