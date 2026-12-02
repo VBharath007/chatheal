@@ -96,11 +96,13 @@ interface AssessmentRecord {
   foodAllergies?: string;
   allergiesDetails?: string;
   dietType?: string;
+  dietOtherDetails?: string;
   veganDuration?: string;
   consumeTofu?: string;
   consumePlantProtein?: string;
   plantProteinDetails?: string;
   nonVegFoods?: string[];
+  nonVegOtherDetails?: string;
   avoidNonVegSpecificDays?: string;
   avoidNonVegDays?: string[];
   dislikedFoods?: string;
@@ -127,6 +129,9 @@ interface AssessmentRecord {
   planDuration?: string;
   mainGoal?: string;
   additionalInfo?: string;
+  healthConditions?: string[];
+  declarationConfirmed?: boolean;
+  declarationDate?: string;
   signature?: string;
   submittedAt?: string;
 }
@@ -219,40 +224,103 @@ export default function HealthAssessmentScreen() {
   const hip = data?.hipCm ? parseFloat(data.hipCm) : null;
   const whr = waist && hip && hip > 0 ? (waist / hip).toFixed(2) : null;
 
-  // WhatsApp formatted string generator
+  // WhatsApp formatted string generator matching all 13 sections + declaration
   const formatWhatsAppText = () => {
     if (!data) return "";
-    return `*CHATHEAL CLINICAL ASSESSMENT SUMMARY*
-*Client:* ${data.fullName || user?.name || "Client"}
-*Contact:* ${data.contactNumber || user?.phone || "-"}
-*Submitted:* ${data.submittedAt ? new Date(data.submittedAt).toLocaleDateString("en-IN") : "Active"}
+    const nonVegDisplay = Array.isArray(data.nonVegFoods) && data.nonVegFoods.length
+      ? data.nonVegFoods
+          .map((f) => (f === "Other" && data.nonVegOtherDetails ? `Other (${data.nonVegOtherDetails})` : f))
+          .join(", ")
+      : "-";
+    const avoidDaysDisplay =
+      data.avoidNonVegSpecificDays === "Yes"
+        ? `Yes (${Array.isArray(data.avoidNonVegDays) && data.avoidNonVegDays.length ? data.avoidNonVegDays.join(", ") : "-"})`
+        : data.avoidNonVegSpecificDays || "-";
 
-*1. Vitals & Body Measurements*
-• Weight: ${data.weightKg ? `${data.weightKg} kg` : "-"}
-• Height: ${data.heightCm ? `${data.heightCm} cm` : "-"}
-• Calculated BMI: ${bmi ? `${bmi} (${bmiCategory})` : "-"}
-• Waist: ${data.waistCm ? `${data.waistCm} cm` : "-"} | Hip: ${data.hipCm ? `${data.hipCm} cm` : "-"}
-• Blood Group: ${data.bloodGroup || "-"} | Age: ${data.age || "-"}
+    return `*HEALTH, LIFESTYLE & DIET ASSESSMENT FORM*
 
-*2. Circadian Rhythm & Sleep*
-• Sleep Schedule: ${data.sleepTime || "-"} to ${data.wakeTime || "-"} (${data.totalSleepHours || "7"} hrs)
-• Rested on Waking: ${data.refreshedAfterWaking || "-"}
+*1. PERSONAL DETAILS*
+• Name: ${data.fullName || user?.name || "-"}
+• Age: ${data.age || "-"}
+• Date of Birth: ${data.dob || "-"}
+• Blood Group: ${data.bloodGroup || "-"}
+• Contact Number: ${data.contactNumber || user?.phone || "-"}
 
-*3. Clinical & Digestion*
-• Medications: ${data.takingMedicines === "Yes" ? data.medicinesDetails || "Yes" : "None"}
-• Digestion/Constipation: ${data.constipation || "No"}
-• Health Concerns: ${data.otherHealthConcerns || "General Wellness"}
+*2. CURRENT BODY MEASUREMENTS*
+• Weight (kg): ${data.weightKg || "-"}
+• Height (cm): ${data.heightCm || "-"}${bmi ? ` (BMI: ${bmi} - ${bmiCategory})` : ""}
+• Waist (cm): ${data.waistCm || "-"} | Hip (cm): ${data.hipCm || "-"} | Chest (cm): ${data.chestCm || "-"}
+• Arm (cm): ${data.armCm || "-"} | Thigh (cm): ${data.thighCm || "-"}
 
-*4. Exercise & Movement*
-• Regular Exercise: ${data.exercise || "No"}
-• Walking / Gym / Yoga: ${data.walking === "Yes" ? `Walking (${data.walkingDuration || "-"})` : ""} ${data.gym === "Yes" ? `Gym (${data.gymDays || "-"})` : ""} ${data.yoga === "Yes" ? "Yoga" : ""}
+*3. EDUCATION & WORK*
+• Education / Qualification: ${data.qualification || "-"}
+• Occupation: ${data.occupation || "-"}
+• Work type: ${data.workType || "-"}
+• Working hours per day: ${data.workingHours || "-"}
 
-*5. Nutrition & Food Habits*
-• Diet Type: ${data.dietType || "Vegetarian"}
-• Allergies: ${data.foodAllergies === "Yes" ? data.allergiesDetails || "Reported" : "None reported"}
-• Meal Timings: Breakfast: ${data.usualBreakfastTime || "-"} | Lunch: ${data.usualLunchTime || "-"} | Dinner: ${data.usualDinnerTime || "-"}
+*4. SLEEP*
+• Sleeping time: ${data.sleepTime || "-"} | Wake-up time: ${data.wakeTime || "-"} | Total sleep hours: ${data.totalSleepHours || "-"}
+• Fall asleep immediately: ${data.fallAsleepImmediately || "-"}${data.fallAsleepImmediately === "No" && data.fallAsleepDuration ? ` (${data.fallAsleepDuration})` : ""}
+• Wake up during the night: ${data.wakeDuringNight || "-"}
+• Feel refreshed after waking: ${data.refreshedAfterWaking || "-"}
 
-*Primary Health Target:* ${data.mainGoal || "Personalized Whole-Food Nutrition & Energy Reset"}`;
+*5. HEALTH*
+• Medicines / supplements: ${data.takingMedicines || "-"}${data.takingMedicines === "Yes" && data.medicinesDetails ? ` (${data.medicinesDetails})` : ""}
+• Constipation problem: ${data.constipation || "-"}
+• Irregular periods: ${data.irregularPeriods || "-"}
+• Previous surgeries: ${data.surgeries || "-"}${data.surgeries === "Yes" && data.surgeriesDetails ? ` (${data.surgeriesDetails})` : ""}
+• Joint or body pain: ${data.jointOrBodyPain || "-"}${data.jointOrBodyPain === "Yes" && data.painDetails ? ` (${data.painDetails})` : ""}
+• Other health concerns: ${data.otherHealthConcerns || "-"}
+
+*6. MEDITATION*
+• Practice meditation: ${data.meditation || "-"}${data.meditation === "Yes" && data.meditationFrequency ? ` (${data.meditationFrequency})` : ""}
+
+*7. EXERCISE & PHYSICAL ACTIVITY*
+• Do you exercise: ${data.exercise || "-"}
+• Gym: ${data.gym || "-"}${data.gymDays ? ` (${data.gymDays})` : ""}
+• Walking: ${data.walking || "-"}${data.walkingDuration ? ` (${data.walkingDuration})` : ""}
+• Cardio: ${data.cardio || "-"}${data.cardioType ? ` (${data.cardioType})` : ""}
+• Yoga: ${data.yoga || "-"}${data.yogaDays ? ` (${data.yogaDays})` : ""}
+• Other physical activity / sports: ${data.otherSports || "-"}
+
+*8. FOOD & DIET*
+• Food allergies: ${data.foodAllergies || "-"}${data.foodAllergies === "Yes" && data.allergiesDetails ? ` (${data.allergiesDetails})` : ""}
+• Diet: ${data.dietType || "-"}${data.dietType === "Other" && data.dietOtherDetails ? ` (${data.dietOtherDetails})` : ""}
+• Vegan duration: ${data.veganDuration || "-"}
+• Consume tofu: ${data.consumeTofu || "-"}
+• Other plant-based protein: ${data.consumePlantProtein || "-"}${data.consumePlantProtein === "Yes" && data.plantProteinDetails ? ` (${data.plantProteinDetails})` : ""}
+• Non-veg foods: ${nonVegDisplay}
+• Avoid non-veg on specific days: ${avoidDaysDisplay}
+• Foods avoided or disliked: ${data.dislikedFoods || "-"}
+
+*9. TEA & COFFEE*
+• Drink tea: ${data.drinkTea || "-"}${data.drinkTea === "Yes" && data.teaCups ? ` (${data.teaCups}/day)` : ""}
+• Drink coffee: ${data.drinkCoffee || "-"}${data.drinkCoffee === "Yes" && data.coffeeCups ? ` (${data.coffeeCups}/day)` : ""}
+• Add sugar: ${data.addSugar || "-"}${data.addSugar === "Yes" && data.sugarAmount ? ` (${data.sugarAmount} per cup)` : ""}
+
+*10. MEAL TIMING & CONVENIENCE*
+• Usual timings: Breakfast ${data.usualBreakfastTime || "-"} | Lunch ${data.usualLunchTime || "-"} | Dinner ${data.usualDinnerTime || "-"}
+• Snacks between meals: ${data.snacksBetweenMeals || "-"}${data.snacksBetweenMeals === "Yes" && data.snackTime ? ` (${data.snackTime})` : ""}
+• Convenient timings: Breakfast ${data.convenientBreakfastTime || "-"} | Lunch ${data.convenientLunchTime || "-"} | Dinner ${data.convenientDinnerTime || "-"}
+• Difficulty following fixed meal timing: ${data.difficultyFixedTiming || "-"}${data.difficultyFixedTiming === "Yes" && data.difficultyTimingDetails ? ` (${data.difficultyTimingDetails})` : ""}
+
+*11. ALCOHOL & OTHER SUBSTANCES*
+• Alcohol: ${data.alcohol || "-"}
+• Tobacco / Nicotine: ${data.tobacco || "-"}
+• Recreational / non-prescribed substances: ${data.otherSubstances || "-"}
+
+*12. DIET CHART*
+• Plan required: ${data.planRequired || "Diet Chart Only"}
+• Duration: ${data.planDuration || "-"}
+• Main goal / requirement: ${data.mainGoal || "-"}
+
+*13. ADDITIONAL INFORMATION*
+• ${data.additionalInfo || "-"}
+
+*DECLARATION*
+I confirm that the information provided above is accurate to the best of my knowledge.
+• Signature: ${data.signature || data.fullName || user?.name || "-"}
+• Date: ${data.declarationDate || (data.submittedAt ? new Date(data.submittedAt).toISOString().slice(0, 10) : "-")}`;
   };
 
   const handleCopy = async () => {
@@ -357,11 +425,22 @@ export default function HealthAssessmentScreen() {
             )}
           </form>
 
-          <Link href="/assessment" className={styles.btnActionSecondary}>
-            <Sparkles size={16} />
-            <span>Or Fill New Health Assessment</span>
-            <ChevronRight size={16} />
-          </Link>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className={styles.btnActionPrimary}
+              style={{ margin: 0 }}
+            >
+              <Edit3 size={16} />
+              <span>Fill Complete 13-Section Form Here</span>
+            </button>
+            <Link href="/assessment" className={styles.btnActionSecondary}>
+              <Sparkles size={16} />
+              <span>Quick Intake Form</span>
+              <ChevronRight size={16} />
+            </Link>
+          </div>
         </div>
       </PageTransition>
     );
@@ -370,12 +449,13 @@ export default function HealthAssessmentScreen() {
   const isVisible = (sectionName: string) =>
     activeFilter === "all" || activeFilter === sectionName;
 
-  if (editing && data) {
+  if (editing) {
     return (
       <PageTransition>
         <HealthAssessmentEditor
-          initialData={data}
+          initialData={data || {}}
           userName={user?.name}
+          userId={user?.id}
           onCancel={() => setEditing(false)}
           onSave={(updated) => {
             setData(updated);
@@ -966,9 +1046,35 @@ export default function HealthAssessmentScreen() {
                   <span className={styles.dataValue}>
                     <span className={styles.valueTagGreen} style={{ fontSize: "14px" }}>
                       {data.dietType || "Vegetarian"}
+                      {data.dietType === "Other" && data.dietOtherDetails ? ` (${data.dietOtherDetails})` : ""}
                     </span>
                   </span>
                 </div>
+
+                {(data.veganDuration || data.dietType === "Vegan") && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Vegan Duration</span>
+                    <span className={styles.dataValue}>{data.veganDuration || "Not specified"}</span>
+                  </div>
+                )}
+
+                {data.consumeTofu && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Consumes Tofu</span>
+                    <span className={styles.dataValue}>{data.consumeTofu}</span>
+                  </div>
+                )}
+
+                {data.consumePlantProtein && (
+                  <div className={styles.dataItem}>
+                    <span className={styles.dataLabel}>Other Plant-Based Protein</span>
+                    <span className={styles.dataValue}>
+                      {data.consumePlantProtein === "Yes"
+                        ? data.plantProteinDetails || "Yes"
+                        : "No"}
+                    </span>
+                  </div>
+                )}
 
                 <div className={styles.dataItem}>
                   <span className={styles.dataLabel}>Food Allergies &amp; Sensitivities</span>
@@ -986,15 +1092,19 @@ export default function HealthAssessmentScreen() {
 
                 {data.dislikedFoods && (
                   <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Disliked / Excluded Foods</span>
+                    <span className={styles.dataLabel}>Foods Avoided or Disliked</span>
                     <span className={styles.dataValue}>{data.dislikedFoods}</span>
                   </div>
                 )}
 
-                {data.dietType === "Non-Vegetarian" && data.nonVegFoods && data.nonVegFoods.length > 0 && (
+                {data.nonVegFoods && data.nonVegFoods.length > 0 && (
                   <div className={styles.dataItem}>
-                    <span className={styles.dataLabel}>Non-Veg Preferences</span>
-                    <span className={styles.dataValue}>{data.nonVegFoods.join(", ")}</span>
+                    <span className={styles.dataLabel}>Non-Veg Foods</span>
+                    <span className={styles.dataValue}>
+                      {data.nonVegFoods
+                        .map((f) => (f === "Other" && data.nonVegOtherDetails ? `Other (${data.nonVegOtherDetails})` : f))
+                        .join(", ")}
+                    </span>
                   </div>
                 )}
 
@@ -1010,14 +1120,21 @@ export default function HealthAssessmentScreen() {
                 <div className={styles.dataItem}>
                   <span className={styles.dataLabel}>
                     <Coffee size={14} />
-                    Tea &amp; Coffee Intake
+                    Tea, Coffee &amp; Sugar
                   </span>
                   <span className={styles.dataValue}>
-                    Tea: {data.drinkTea === "Yes" ? `${data.teaCups || "1"} cups` : "None"} · Coffee:{" "}
-                    {data.drinkCoffee === "Yes" ? `${data.coffeeCups || "1"} cups` : "None"} · Sugar:{" "}
-                    {data.addSugar === "Yes" ? `${data.sugarAmount || "1 tsp"}` : "Sugar-free"}
+                    Tea: {data.drinkTea === "Yes" ? `${data.teaCups || "Yes"}` : "No"} · Coffee:{" "}
+                    {data.drinkCoffee === "Yes" ? `${data.coffeeCups || "Yes"}` : "No"} · Sugar:{" "}
+                    {data.addSugar === "Yes" ? `${data.sugarAmount || "Yes"}` : "No"}
                   </span>
                 </div>
+
+                {data.difficultyFixedTiming === "Yes" && data.difficultyTimingDetails && (
+                  <div className={styles.detailsBlock}>
+                    <div className={styles.detailsBlockTitle}>Meal Timing Difficulty Notes</div>
+                    <p className={styles.detailsBlockText}>{data.difficultyTimingDetails}</p>
+                  </div>
+                )}
               </div>
 
               {/* Chrono-Nutrition Meal Scheduling Grid */}
@@ -1098,24 +1215,24 @@ export default function HealthAssessmentScreen() {
                 </div>
 
                 <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Dedicated Care Program Duration</span>
+                  <span className={styles.dataLabel}>Plan Required &amp; Duration</span>
                   <span className={styles.dataValue}>
                     <span className={styles.valueTagGreen}>
-                      {data.planDuration ? `${data.planDuration} Clinical Coaching` : "6 Months Package"}
+                      {data.planRequired || "Diet Chart Only"} · {data.planDuration || "6 Months"}
                     </span>
                   </span>
                 </div>
 
                 <div className={styles.dataItem}>
-                  <span className={styles.dataLabel}>Substance Exposure (Alcohol / Tobacco)</span>
+                  <span className={styles.dataLabel}>Alcohol, Tobacco &amp; Substances</span>
                   <span className={styles.dataValue}>
-                    Alcohol: {data.alcohol || "No"} · Tobacco: {data.tobacco || "No"}
+                    Alcohol: {data.alcohol || "No"} · Tobacco: {data.tobacco || "No"} · Other Substances: {data.otherSubstances || "No"}
                   </span>
                 </div>
 
                 {data.additionalInfo && (
                   <div className={styles.detailsBlock}>
-                    <div className={styles.detailsBlockTitle}>Additional Notes &amp; Dietary Context</div>
+                    <div className={styles.detailsBlockTitle}>13. Additional Information</div>
                     <p className={styles.detailsBlockText}>{data.additionalInfo}</p>
                   </div>
                 )}
@@ -1128,9 +1245,10 @@ export default function HealthAssessmentScreen() {
                     <ShieldCheck size={22} />
                   </div>
                   <div>
-                    <h4 className={styles.signoffTitle}>Clinically Verified Intake Agreement</h4>
+                    <h4 className={styles.signoffTitle}>Declaration Verified</h4>
                     <p className={styles.signoffSub}>
-                      Digitally declared by <b>{data.signature || data.fullName || user?.name || "Client"}</b> · Synchronized with ChatHeal Clinical Nutrition Services.
+                      I confirm that the information provided above is accurate. Signature: <b>{data.signature || data.fullName || user?.name || "Client"}</b>
+                      {data.declarationDate ? ` · Date: ${data.declarationDate}` : ""}
                     </p>
                   </div>
                 </div>
