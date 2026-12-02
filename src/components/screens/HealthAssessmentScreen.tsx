@@ -505,8 +505,8 @@ I confirm that the information provided above is accurate to the best of my know
       data?.snacksBetweenMeals,
   );
 
-  const isVisible = (sectionName: string, hasContent = true) =>
-    activeFilter === sectionName || (activeFilter === "all" && hasContent);
+  const isVisible = (sectionName: string, _hasContent = true) =>
+    activeFilter === "all" || activeFilter === sectionName;
 
   const visibleHalfKeys = [
     isVisible("vitals") ? "vitals" : null,
@@ -1014,6 +1014,15 @@ I confirm that the information provided above is accurate to the best of my know
                 data.otherHealthConcerns ||
                 (Array.isArray(data.healthConditions) && data.healthConditions.length > 0)) ? (
                 <div className={styles.dataList}>
+                  {Array.isArray(data.healthConditions) && data.healthConditions.length > 0 && (
+                    <div className={styles.dataItem}>
+                      <span className={styles.dataLabel}>Health Conditions &amp; Focus</span>
+                      <span className={styles.dataValue}>
+                        {data.healthConditions.join(", ")}
+                      </span>
+                    </div>
+                  )}
+
                   {data.takingMedicines && (
                     <div className={styles.dataItem}>
                       <span className={styles.dataLabel}>Medicines / Supplements</span>
