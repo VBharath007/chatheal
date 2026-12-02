@@ -944,7 +944,16 @@ export default function HealthAssessmentEditor({
                   label="Plan required"
                   value={form.planRequired}
                   onChange={(v) => set("planRequired", v)}
-                  options={["Diet Chart Only"]}
+                  options={[
+                    "Diet Chart Only",
+                    "Weight Loss Plan",
+                    "Hormone Balance Plan",
+                    "Gut Health & Reset Plan",
+                    "Muscle Gain & Toning Plan",
+                    "Weight Loss + Gut Health Plan",
+                    "Complete Wellness Plan",
+                    "Custom Diet & Nutrition Plan",
+                  ]}
                 />
                 <SelectBox
                   label="Duration"
