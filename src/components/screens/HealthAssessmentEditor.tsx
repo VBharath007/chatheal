@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -266,18 +266,26 @@ function MultiChipField({
 
 export default function HealthAssessmentEditor({
   initialData,
+  initialStep = 0,
   userName,
   userId,
   onSave,
   onCancel,
 }: {
   initialData: Record<string, any>;
+  initialStep?: number;
   userName?: string;
   userId?: string;
   onSave: (updated: Record<string, any>) => void;
   onCancel: () => void;
 }) {
-  const [step, setStep] = useState(0);
+  const clampStep = (idx: number) =>
+    Math.min(STEPS.length - 1, Math.max(0, Number.isFinite(idx) ? idx : 0));
+  const [step, setStep] = useState(() => clampStep(initialStep));
+
+  useEffect(() => {
+    setStep(clampStep(initialStep));
+  }, [initialStep]);
   const todayIso = new Date().toISOString().slice(0, 10);
   const initialRecommendation = computeLocalPlanRecommendation(initialData || {});
   const resolvedRecommendedPlan =

@@ -147,6 +147,7 @@ export default function HealthAssessmentScreen() {
   const [copied, setCopied] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [editing, setEditing] = useState(false);
+  const [editingStep, setEditingStep] = useState(0);
   const [linkEmail, setLinkEmail] = useState("");
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState("");
@@ -518,11 +519,43 @@ I confirm that the information provided above is accurate to the best of my know
       ? visibleHalfKeys[visibleHalfKeys.length - 1]
       : "";
 
+  const openEditAt = (stepIdx = 0) => {
+    setEditingStep(stepIdx);
+    setEditing(true);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const renderUpdatePill = (stepIdx: number, label = "Update") => (
+    <button
+      type="button"
+      onClick={() => openEditAt(stepIdx)}
+      className={styles.panelEditBtn}
+      title="Jump to this section in the assessment editor"
+    >
+      <Edit3 size={12} />
+      <span>{label}</span>
+    </button>
+  );
+
+  const renderInlineUpdateBtn = (stepIdx: number) => (
+    <button
+      type="button"
+      onClick={() => openEditAt(stepIdx)}
+      className={styles.inlineUpdateBtn}
+    >
+      <Edit3 size={12} />
+      <span>Update Responses</span>
+    </button>
+  );
+
   if (editing) {
     return (
       <PageTransition>
         <HealthAssessmentEditor
           initialData={data || {}}
+          initialStep={editingStep}
           userName={user?.name}
           userId={user?.id}
           onCancel={() => setEditing(false)}
@@ -597,7 +630,7 @@ I confirm that the information provided above is accurate to the best of my know
             <div className={styles.actionToolbar}>
               <button
                 type="button"
-                onClick={() => setEditing(true)}
+                onClick={() => openEditAt(0)}
                 className={styles.btnActionSecondary}
                 title="Update your assessment measurements and routines"
               >
@@ -744,6 +777,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTION 01 · ANTHROPOMETRICS</span>
                   <h2 className={styles.panelTitle}>Body Measurements &amp; Precision BMI</h2>
                 </div>
+                {renderUpdatePill(0)}
               </div>
 
               {/* Real-Time Precision BMI Spectrum Gauge */}
@@ -840,6 +874,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTIONS 03 – 04 · WORK &amp; SLEEP</span>
                   <h2 className={styles.panelTitle}>Work, Lifestyle &amp; Sleep Health</h2>
                 </div>
+                {renderUpdatePill(1)}
               </div>
 
               {(data.occupation ||
@@ -951,7 +986,7 @@ I confirm that the information provided above is accurate to the best of my know
                 </div>
               ) : (
                 <p className={styles.sectionMutedEmpty}>
-                  No work or sleep responses added yet — click <strong>Update Responses</strong> to fill them.
+                  No work or sleep responses added yet — click {renderInlineUpdateBtn(1)} to fill them.
                 </p>
               )}
             </FadeUp>
@@ -968,6 +1003,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTIONS 05 – 06 · HEALTH &amp; MEDITATION</span>
                   <h2 className={styles.panelTitle}>Clinical &amp; Digestion History</h2>
                 </div>
+                {renderUpdatePill(2)}
               </div>
 
               {(data.takingMedicines ||
@@ -1101,7 +1137,7 @@ I confirm that the information provided above is accurate to the best of my know
                 </div>
               ) : (
                 <p className={styles.sectionMutedEmpty}>
-                  No clinical health history added yet — click <strong>Update Responses</strong> to fill them.
+                  No clinical health history added yet — click {renderInlineUpdateBtn(2)} to fill them.
                 </p>
               )}
             </FadeUp>
@@ -1118,6 +1154,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTIONS 06 – 07 · ACTIVITY &amp; MIND</span>
                   <h2 className={styles.panelTitle}>Fitness, Movement &amp; Mindfulness</h2>
                 </div>
+                {renderUpdatePill(3)}
               </div>
 
               {(data.exercise ||
@@ -1205,7 +1242,7 @@ I confirm that the information provided above is accurate to the best of my know
                 </div>
               ) : (
                 <p className={styles.sectionMutedEmpty}>
-                  No exercise or meditation responses added yet — click <strong>Update Responses</strong> to fill them.
+                  No exercise or meditation responses added yet — click {renderInlineUpdateBtn(3)} to fill them.
                 </p>
               )}
             </FadeUp>
@@ -1222,6 +1259,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTIONS 08 – 10 · NUTRITION &amp; SCHEDULE</span>
                   <h2 className={styles.panelTitle}>Food, Beverages &amp; Meal Timings</h2>
                 </div>
+                {renderUpdatePill(3)}
               </div>
 
               {(data.dietType ||
@@ -1444,7 +1482,7 @@ I confirm that the information provided above is accurate to the best of my know
                 </>
               ) : (
                 <p className={styles.sectionMutedEmpty}>
-                  No food, beverage, or meal timing responses added yet — click <strong>Update Responses</strong> to fill them.
+                  No food, beverage, or meal timing responses added yet — click {renderInlineUpdateBtn(3)} to fill them.
                 </p>
               )}
             </FadeUp>
@@ -1461,6 +1499,7 @@ I confirm that the information provided above is accurate to the best of my know
                   <span className={styles.panelEyebrow}>SECTIONS 11 – 13 · HABITS, PLAN &amp; DECLARATION</span>
                   <h2 className={styles.panelTitle}>Diet Chart, Habits &amp; Verification</h2>
                 </div>
+                {renderUpdatePill(5)}
               </div>
 
               <div className={styles.dataList}>
@@ -1538,7 +1577,7 @@ I confirm that the information provided above is accurate to the best of my know
 
                 <button
                   type="button"
-                  onClick={() => setEditing(true)}
+                  onClick={() => openEditAt(0)}
                   className={styles.btnActionSecondary}
                 >
                   <RotateCcw size={14} />

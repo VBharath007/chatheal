@@ -412,6 +412,30 @@
   letter-spacing: -0.015em;
 }
 
+.panelEditBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #dbe7df;
+  background: #f8fbf9;
+  color: #133c2e;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.panelEditBtn:hover {
+  background: #e2f4e8;
+  border-color: #0d7261;
+  color: #0d7261;
+  transform: translateY(-1px);
+}
+
 .sectionMutedEmpty {
   margin: 4px 0 0;
   padding: 14px 16px;
@@ -420,7 +444,31 @@
   border: 1px dashed #d5e5db;
   color: #647c71;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+.inlineUpdateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 3px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #b8dfca;
+  background: #e8f6ee;
+  color: #0d5c46;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: all 0.16s ease;
+}
+
+.inlineUpdateBtn:hover {
+  background: #133c2e;
+  border-color: #133c2e;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(19, 60, 46, 0.16);
 }
 
 /* Data Key-Value List */
