@@ -38,6 +38,7 @@ import { api, demoUser } from "@/lib/api";
 import ClientAuthScreen from "./screens/ClientAuthScreen";
 import LogMealModal from "./screens/LogMealModal";
 import LiveMeetingRoom from "./LiveMeetingRoom";
+import HorizonPageLoader from "./HorizonPageLoader";
 const imageHero = "/images/hero.jpg";
 const fmt = (s: string) =>
   new Date(s).toLocaleString("en-IN", {
@@ -157,20 +158,10 @@ export default function Portal({
   } = state;
   if (!ready)
     return (
-      <div className="loading-screen">
-        <motion.div
-          animate={{ rotate: 360, scale: [1, 1.15, 1] }}
-          transition={{
-            rotate: { repeat: Infinity, duration: 2, ease: "linear" },
-            scale: { repeat: Infinity, duration: 1.5, ease: "easeInOut" },
-          }}
-        >
-          <Leaf size={36} style={{ color: "var(--primary)" }} />
-        </motion.div>
-        <p style={{ fontWeight: 600, color: "var(--primary)", marginTop: "14px" }}>
-          Making space for your wellbeing…
-        </p>
-      </div>
+      <HorizonPageLoader
+        eyebrow="ChatHeal · Member Portal"
+        label="Making space for your wellbeing…"
+      />
     );
   if (!user) {
     return (

@@ -6,6 +6,7 @@ import { MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X, ShoppingBag, UserRound, Leaf, ArrowRight, Check, Home, Compass, Heart, Users, BookOpen, Phone, Sprout } from "lucide-react";
 import { StoreProvider, useStore } from "./StoreProvider";
 import { IconTile } from "@/components/design/GlassUI";
+import PageReloadLoader from "@/components/PageReloadLoader";
 export function Brand({ footer = false }: { footer?: boolean }) { return <Link href="/" className="gl-brand" aria-label="ChatHeal home"><img src="/logo.png" alt="ChatHeal — Your Wellness Companion" /></Link> }
 const links = [{ name: 'Home', url: '/', icon: Home, tone: 'green' }, { name: 'About', url: '/about', icon: Sprout, tone: 'orange' }, { name: 'Our approach', url: '/approach', icon: Heart, tone: 'violet' }, { name: 'Packages', url: '/packages', icon: Compass, tone: 'blue' }, { name: 'Recipes & stories', url: '/recipes', icon: BookOpen, tone: 'amber' }, { name: 'Contact', url: '/contact', icon: Phone, tone: 'green' }];
 function Shell({ children }: { children: React.ReactNode }) {
@@ -19,4 +20,4 @@ function Shell({ children }: { children: React.ReactNode }) {
     {message && <div className="gl-toast" role="status"><Check size={19} />{message}<Link href="/packages">View packages <ArrowRight size={16} /></Link></div>}
   </div>;
 }
-export default function SiteShell({ children }: { children: React.ReactNode }) { return <MotionConfig reducedMotion="user"><StoreProvider><Shell>{children}</Shell></StoreProvider></MotionConfig> }
+export default function SiteShell({ children }: { children: React.ReactNode }) { return <MotionConfig reducedMotion="user"><StoreProvider><PageReloadLoader /><Shell>{children}</Shell></StoreProvider></MotionConfig> }
