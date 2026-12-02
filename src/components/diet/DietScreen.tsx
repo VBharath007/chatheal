@@ -65,7 +65,7 @@ type Daily = {
 };
 
 async function compressMealImage(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) {
+  if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name)) {
     throw new Error("Please select a valid image file (JPG, PNG, or WebP).");
   }
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -74,10 +74,10 @@ async function compressMealImage(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Could not read image file."));
     reader.readAsDataURL(file);
   });
-  return new Promise<string>((resolve) => {
+  return new Promise<string>((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const maxDim = 800;
+      const maxDim = 1024;
       let { width, height } = img;
       if (width > maxDim || height > maxDim) {
         if (width >= height) {
@@ -95,11 +95,19 @@ async function compressMealImage(file: File): Promise<string> {
       if (ctx) {
         ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL("image/jpeg", 0.78));
-      } else {
+      } else if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(dataUrl)) {
         resolve(dataUrl);
+      } else {
+        reject(new Error("Unsupported photo format. Please upload a JPG, PNG, or WebP image."));
       }
     };
-    img.onerror = () => resolve(dataUrl);
+    img.onerror = () => {
+      if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(dataUrl)) {
+        resolve(dataUrl);
+      } else {
+        reject(new Error("Unsupported photo format. Please upload a JPG, PNG, or WebP image."));
+      }
+    };
     img.src = dataUrl;
   });
 }
@@ -237,14 +245,23 @@ export default function DietScreen() {
       body: JSON.stringify({ image }),
       signal: AbortSignal.timeout(60000),
     });
-    const payload = await response.json().catch(() => ({}));
+    const rawText = await response.text().catch(() => "");
+    let payload: any = {};
+    try {
+      payload = rawText ? JSON.parse(rawText) : {};
+    } catch {}
     if (response.status === 401) {
       throw new Error(
         "Session not authenticated on backend. Please sign out and sign in again with your live account.",
       );
     }
     if (!response.ok || !payload?.success || !payload?.data) {
-      throw new Error(payload?.error || "Could not analyze this food image.");
+      throw new Error(
+        payload?.error ||
+          (response.status >= 500
+            ? `Food analysis server error (HTTP ${response.status}). Please try again.`
+            : "Could not analyze this food image."),
+      );
     }
     return payload.data;
   }
@@ -261,14 +278,23 @@ export default function DietScreen() {
       body: JSON.stringify({ query }),
       signal: AbortSignal.timeout(15000),
     });
-    const payload = await response.json().catch(() => ({}));
+    const rawText = await response.text().catch(() => "");
+    let payload: any = {};
+    try {
+      payload = rawText ? JSON.parse(rawText) : {};
+    } catch {}
     if (response.status === 401) {
       throw new Error(
         "Session not authenticated on backend. Please sign out and sign in again with your live account.",
       );
     }
     if (!response.ok || !payload?.success || !payload?.data) {
-      throw new Error(payload?.error || "Could not find nutrition for that dish.");
+      throw new Error(
+        payload?.error ||
+          (response.status >= 500
+            ? `Food lookup server error (HTTP ${response.status}). Please try again.`
+            : "Could not find nutrition for that dish."),
+      );
     }
     return payload.data;
   }
