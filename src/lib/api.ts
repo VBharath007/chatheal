@@ -73,10 +73,10 @@ export function demoUser(admin: boolean) {
     };
   }
 
-  // Check if client has completed assessment form
+  // Check if demo client has completed demo assessment form
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem("chatheal_client_assessment");
+      const saved = localStorage.getItem("chatheal_client_assessment_client");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.fullName) {
@@ -283,12 +283,12 @@ export async function api(
   } else if (type === "assessment") {
     if (method === "PUT" && body) {
       try {
-        localStorage.setItem("chatheal_client_assessment", JSON.stringify(body));
+        localStorage.setItem("chatheal_client_assessment_client", JSON.stringify(body));
       } catch {}
       result = body;
     } else {
       try {
-        const raw = localStorage.getItem("chatheal_client_assessment");
+        const raw = localStorage.getItem("chatheal_client_assessment_client");
         result = raw ? JSON.parse(raw) : null;
       } catch {
         result = null;
@@ -309,4 +309,50 @@ export async function api(
   }
   localStorage.setItem(key, JSON.stringify(db));
   return result;
+}
+
+export function assessmentStorageKey(userId?: string | null): string {
+  return userId
+    ? `chatheal_client_assessment_${userId}`
+    : "chatheal_client_assessment_draft";
+}
+
+export function clearLegacyAssessmentCache(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem("chatheal_client_assessment");
+  } catch {}
+}
+
+export async function loadUserAssessment(
+  userId?: string | null,
+  demo = false,
+): Promise<RecordData | null> {
+  if (typeof window === "undefined") return null;
+  clearLegacyAssessmentCache();
+  if (!userId) return null;
+
+  const storageKey = assessmentStorageKey(userId);
+  try {
+    const remote = await api("/assessment", "GET", undefined, demo, false);
+    if (remote && typeof remote === "object") {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(remote));
+      } catch {}
+      return remote;
+    }
+    if (!demo) {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {}
+    }
+    return null;
+  } catch {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }
 }

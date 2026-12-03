@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, assessmentStorageKey } from "@/lib/api";
 import { computeLocalPlanRecommendation } from "@/lib/planRecommendation";
 import { printClientAssessmentPdf } from "@/lib/assessmentPdf";
 
@@ -320,9 +320,7 @@ export default function HealthAssessmentEditor({
       ? form.recommendationReason
       : liveRecommendation.rationale;
 
-  const storageKey = userId
-    ? `chatheal_client_assessment_${userId}`
-    : "chatheal_client_assessment";
+  const storageKey = assessmentStorageKey(userId);
 
   const persistDraft = (next: Record<string, any>) => {
     try {

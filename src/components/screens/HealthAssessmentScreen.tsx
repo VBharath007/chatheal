@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, assessmentStorageKey, loadUserAssessment } from "@/lib/api";
 import HealthAssessmentEditor from "./HealthAssessmentEditor";
 import {
   ClipboardCheck,
@@ -142,7 +142,7 @@ interface AssessmentRecord {
 }
 
 export default function HealthAssessmentScreen() {
-  const { user } = usePortal();
+  const { user, demo } = usePortal();
   const [data, setData] = useState<AssessmentRecord | null>(null);
   const [copied, setCopied] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("all");
@@ -158,42 +158,14 @@ export default function HealthAssessmentScreen() {
       setData(null);
       return;
     }
-    const storageKey = `chatheal_client_assessment_${user.id}`;
     let active = true;
-    api("/assessment", "GET")
-      .then((remote) => {
-        if (!active) return;
-        if (remote && typeof remote === "object") {
-          setData(remote);
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(remote));
-          } catch {}
-          return;
-        }
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          try {
-            setData(JSON.parse(saved));
-            return;
-          } catch {}
-        }
-        setData(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          try {
-            setData(JSON.parse(saved));
-            return;
-          } catch {}
-        }
-        setData(null);
-      });
+    loadUserAssessment(user.id, demo).then((resolved) => {
+      if (active) setData(resolved);
+    });
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, demo]);
 
   // Derived Calculations
   const weight = data?.weightKg ? parseFloat(data.weightKg) : 0;
@@ -351,7 +323,7 @@ I confirm that the information provided above is accurate to the best of my know
         if (user?.id) {
           try {
             localStorage.setItem(
-              `chatheal_client_assessment_${user.id}`,
+              assessmentStorageKey(user.id),
               JSON.stringify(res.assessment),
             );
           } catch {}

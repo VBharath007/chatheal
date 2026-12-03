@@ -19,7 +19,7 @@ import {
   Pencil,
   ClipboardCheck,
 } from "lucide-react";
-import { api, demoUser, today, RecordData } from "@/lib/api";
+import { api, clearLegacyAssessmentCache, demoUser, today, RecordData } from "@/lib/api";
 const imageHero = "/images/hero.jpg";
 const fmt = (s: string) =>
   new Date(s).toLocaleString("en-IN", {
@@ -85,6 +85,7 @@ export function usePortalState(admin: boolean) {
   const call = (p: string, m = "GET", b?: RecordData) =>
     api(p, m, b, demo, admin);
   useEffect(() => {
+    clearLegacyAssessmentCache();
     const mode = sessionStorage.getItem(key);
     setReady(false);
     api("/auth/session")
@@ -110,10 +111,30 @@ export function usePortalState(admin: boolean) {
         }
       })
       .finally(() => setReady(true));
-    setSaved(JSON.parse(localStorage.getItem(key + "-saved") || "[]"));
   }, []);
+  useEffect(() => {
+    if (!user?.id) {
+      setSaved([]);
+      return;
+    }
+    try {
+      setSaved(JSON.parse(localStorage.getItem(`${key}-saved-${user.id}`) || "[]"));
+    } catch {
+      setSaved([]);
+    }
+  }, [key, user?.id]);
   async function refresh() {
-    if (!user) return;
+    if (!user) {
+      setContent([]);
+      setLogs([]);
+      setProgress([]);
+      setAppointments([]);
+      setSlots([]);
+      setSessions([]);
+      setClients([]);
+      setSelected(null);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -196,7 +217,9 @@ export function usePortalState(admin: boolean) {
       ? saved.filter((x) => x !== id)
       : [...saved, id];
     setSaved(next);
-    localStorage.setItem(key + "-saved", JSON.stringify(next));
+    if (user?.id) {
+      localStorage.setItem(`${key}-saved-${user.id}`, JSON.stringify(next));
+    }
   }
   const update = (name: string, value: any) =>
     setForm((v) => ({ ...v, [name]: value }));

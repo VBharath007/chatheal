@@ -88,15 +88,10 @@ export default function ClientAuthScreen({
   const defaultPassword = "ChatHeal@2026";
   const defaultPhone = "+91 98765 43210";
 
-  // Preload default credentials if empty so Continue works with zero friction
+  // Clear stale error/credentials cleanly on mode switches instead of auto-filling prior/demo user
   useEffect(() => {
-    if (!form.email) {
-      update("email", defaultEmail);
-    }
-    if (!form.password) {
-      update("password", defaultPassword);
-    }
-  }, []);
+    setError("");
+  }, [authMode]);
 
   const handleLaunchDemo = () => {
     sessionStorage.setItem(sessionKey, "demo");
@@ -144,6 +139,8 @@ export default function ClientAuthScreen({
       }
       sessionStorage.removeItem(sessionKey);
       setDemo(false);
+      update("email", "");
+      update("password", "");
       setUser(u);
     } catch (err) {
       const msg = (err as Error).message || "";
@@ -153,8 +150,7 @@ export default function ClientAuthScreen({
       if (isOffline) {
         const lower = emailValue.toLowerCase();
         if (
-          (lower === "client@chatheal.local" ||
-            lower === "priya@chatheal.local") &&
+          lower === "client@chatheal.local" &&
           passwordValue === "ChatHeal@2026"
         ) {
           sessionStorage.setItem(sessionKey, "demo");
@@ -300,7 +296,10 @@ export default function ClientAuthScreen({
                 }`}
                 onClick={() => {
                   setAuthMode("signup");
+                  update("email", "");
+                  update("password", "");
                   setError("");
+                  setSuccessMsg("");
                 }}
               >
                 Sign Up
@@ -343,7 +342,6 @@ export default function ClientAuthScreen({
                       }`}
                       onClick={() => {
                         setActiveTab("email");
-                        handleFillDemo("email");
                         setError("");
                       }}
                     >
@@ -356,7 +354,6 @@ export default function ClientAuthScreen({
                       }`}
                       onClick={() => {
                         setActiveTab("mobile");
-                        handleFillDemo("mobile");
                         setError("");
                       }}
                     >

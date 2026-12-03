@@ -34,7 +34,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
 } from "lucide-react";
-import { api, demoUser } from "@/lib/api";
+import { api, clearLegacyAssessmentCache, demoUser } from "@/lib/api";
 import ClientAuthScreen from "./screens/ClientAuthScreen";
 import LogMealModal from "./screens/LogMealModal";
 import LiveMeetingRoom from "./LiveMeetingRoom";
@@ -156,6 +156,15 @@ export default function Portal({
     nav,
     cards,
   } = state;
+  const handleSignOut = async () => {
+    if (!demo) await call("/auth/logout", "POST").catch(() => {});
+    sessionStorage.removeItem(key);
+    clearLegacyAssessmentCache();
+    setForm({});
+    setUser(null);
+    setDemo(false);
+    router.push("/");
+  };
   if (!ready)
     return (
       <HorizonPageLoader
@@ -260,13 +269,7 @@ export default function Portal({
             <button
               className="profile"
               title="Click to sign out"
-              onClick={async () => {
-                if (!demo) await call("/auth/logout", "POST").catch(() => { });
-                sessionStorage.removeItem(key);
-                setUser(null);
-                setDemo(false);
-                router.push("/");
-              }}
+              onClick={handleSignOut}
             >
               <span className="avatar">{user.name.slice(0, 1)}</span>
               <span>
@@ -314,14 +317,7 @@ export default function Portal({
                 </Link>
                 <button
                   title="Sign out"
-                  onClick={async () => {
-                    if (!demo)
-                      await call("/auth/logout", "POST").catch(() => { });
-                    sessionStorage.removeItem(key);
-                    setUser(null);
-                    setDemo(false);
-                    router.push("/");
-                  }}
+                  onClick={handleSignOut}
                 >
                   <LogOut size={14} />
                   <span>Sign out</span>

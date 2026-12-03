@@ -21,6 +21,7 @@ import {
 import { usePortal } from "../portal-context";
 import CoachAssessmentCard from "./CoachAssessmentCard";
 import { Chart } from "../ui";
+import { clearLegacyAssessmentCache, loadUserAssessment } from "@/lib/api";
 import {
   FadeUp,
   StaggerWrap,
@@ -47,6 +48,7 @@ const number = (n: number) => Math.round(n || 0).toLocaleString("en-IN");
 
 export default function OverviewScreen() {
   const {
+    demo,
     section,
     content,
     progress,
@@ -61,37 +63,61 @@ export default function OverviewScreen() {
 
   const nextAppointment = appointments.find((a) => a.status === "confirmed");
 
-  const [waterMl, setWaterMl] = useState<number>(1500);
+  const [waterMl, setWaterMl] = useState<number>(0);
   const [hasAssessment, setHasAssessment] = useState<boolean>(false);
   const [assessment, setAssessment] = useState<any>(null);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const saved = localStorage.getItem("chatheal-water-" + todayKey);
-      if (saved) setWaterMl(parseInt(saved, 10) || 1500);
+  const waterStorageKey = (uid?: string) => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    return uid ? `chatheal-water-${uid}-${todayKey}` : "";
+  };
 
-      const assessSaved = localStorage.getItem("chatheal_client_assessment");
-      if (assessSaved) {
-        try {
-          const parsed = JSON.parse(assessSaved);
-          if (parsed.fullName || parsed.weightKg) {
-            setHasAssessment(true);
-            setAssessment(parsed);
-          }
-        } catch {
-          // ignore parsing error
-        }
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    clearLegacyAssessmentCache();
+    setHasAssessment(false);
+    setAssessment(null);
+    setWaterMl(0);
+
+    if (!user?.id) return;
+
+    const wKey = waterStorageKey(user.id);
+    if (wKey) {
+      const saved = localStorage.getItem(wKey);
+      if (saved !== null) {
+        const parsedWater = parseInt(saved, 10);
+        if (!Number.isNaN(parsedWater)) setWaterMl(parsedWater);
       }
     }
-  }, []);
+
+    let active = true;
+    const syncAssessment = () => {
+      loadUserAssessment(user.id, demo).then((parsed) => {
+        if (!active) return;
+        if (parsed && (parsed.fullName || parsed.weightKg || parsed.dietType || parsed.mainGoal)) {
+          setHasAssessment(true);
+          setAssessment(parsed);
+        } else {
+          setHasAssessment(false);
+          setAssessment(null);
+        }
+      });
+    };
+
+    syncAssessment();
+    window.addEventListener("chatheal-assessment-linked", syncAssessment);
+    return () => {
+      active = false;
+      window.removeEventListener("chatheal-assessment-linked", syncAssessment);
+    };
+  }, [user?.id, demo]);
 
   const addWater = (amount: number = 250) => {
     setWaterMl((prev) => {
       const next = Math.min(3500, prev + amount);
-      if (typeof window !== "undefined") {
-        const todayKey = new Date().toISOString().slice(0, 10);
-        localStorage.setItem("chatheal-water-" + todayKey, String(next));
+      const wKey = waterStorageKey(user?.id);
+      if (typeof window !== "undefined" && wKey) {
+        localStorage.setItem(wKey, String(next));
       }
       return next;
     });
@@ -99,9 +125,9 @@ export default function OverviewScreen() {
 
   const resetWater = () => {
     setWaterMl(0);
-    if (typeof window !== "undefined") {
-      const todayKey = new Date().toISOString().slice(0, 10);
-      localStorage.setItem("chatheal-water-" + todayKey, "0");
+    const wKey = waterStorageKey(user?.id);
+    if (typeof window !== "undefined" && wKey) {
+      localStorage.setItem(wKey, "0");
     }
   };
 
@@ -266,9 +292,14 @@ export default function OverviewScreen() {
                       {
                         icon: Zap,
                         theme: "emerald",
-                        label: "6-Day Streak",
+                        label: (() => {
+                          const loggedDays = progress.filter((p) => Number(p.calories) > 0).length;
+                          return loggedDays > 0
+                            ? `${loggedDays}-Day Logged`
+                            : "Fresh Start";
+                        })(),
                         sub: "Consistent Habit",
-                        badge: "Active",
+                        badge: progress.some((p) => Number(p.calories) > 0) ? "Active" : "Day 1",
                       },
                     ].map((item) => (
                       <StaggerItem key={item.sub} variant="slideRight">

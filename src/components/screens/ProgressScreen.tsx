@@ -25,6 +25,7 @@ import {
 
 import { usePortal } from "../portal-context";
 import { Chart, Empty } from "../ui";
+import { loadUserAssessment } from "@/lib/api";
 
 const fmt = (s: string) =>
   new Date(s).toLocaleString("en-IN", {
@@ -37,20 +38,23 @@ const fmt = (s: string) =>
 const number = (n: number) => Math.round(n || 0).toLocaleString("en-IN");
 
 export default function ProgressScreen() {
-  const { admin, section, progress, appointments, goal } = usePortal();
+  const { admin, demo, section, progress, appointments, goal, user } = usePortal();
   const nextAppointment = appointments.find((a) => a.status === "confirmed");
 
   const [assessment, setAssessment] = useState<any>(null);
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("chatheal_client_assessment");
-      if (saved) {
-        try {
-          setAssessment(JSON.parse(saved));
-        } catch {}
-      }
+    let active = true;
+    if (!user?.id) {
+      setAssessment(null);
+      return;
     }
-  }, []);
+    loadUserAssessment(user.id, demo).then((data) => {
+      if (active) setAssessment(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, demo]);
 
   return (
     <>
