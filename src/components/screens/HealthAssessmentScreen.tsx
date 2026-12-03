@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { api, assessmentStorageKey, loadUserAssessment } from "@/lib/api";
+import { sanitizeAssessmentConditionals } from "@/lib/assessmentConditionals";
 import HealthAssessmentEditor from "./HealthAssessmentEditor";
 import {
   ClipboardCheck,
@@ -160,7 +161,7 @@ export default function HealthAssessmentScreen() {
     }
     let active = true;
     loadUserAssessment(user.id, demo).then((resolved) => {
-      if (active) setData(resolved);
+      if (active) setData(resolved ? sanitizeAssessmentConditionals(resolved) : null);
     });
     return () => {
       active = false;
@@ -319,12 +320,13 @@ I confirm that the information provided above is accurate to the best of my know
     try {
       const res = await api("/assessments/link-email", "POST", { email: clean });
       if (res?.assessment) {
-        setData(res.assessment);
+        const cleaned = sanitizeAssessmentConditionals(res.assessment);
+        setData(cleaned);
         if (user?.id) {
           try {
             localStorage.setItem(
               assessmentStorageKey(user.id),
-              JSON.stringify(res.assessment),
+              JSON.stringify(cleaned),
             );
           } catch {}
         }

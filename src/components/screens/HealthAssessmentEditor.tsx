@@ -12,6 +12,11 @@ import {
 import { api, assessmentStorageKey } from "@/lib/api";
 import { computeLocalPlanRecommendation } from "@/lib/planRecommendation";
 import { printClientAssessmentPdf } from "@/lib/assessmentPdf";
+import {
+  assessmentConditions,
+  normalizeAssessmentInitialData,
+  sanitizeAssessmentConditionals,
+} from "@/lib/assessmentConditionals";
 
 const STEPS = [
   { num: "STEP 01", title: "1-2. Personal & Body" },
@@ -264,6 +269,31 @@ function MultiChipField({
   );
 }
 
+function ConditionalSlot({
+  show,
+  fullWidth = false,
+  children,
+}: {
+  show: boolean;
+  fullWidth?: boolean;
+  children: React.ReactNode;
+}) {
+  if (!show) return null;
+  return (
+    <div
+      style={{
+        ...(fullWidth ? { gridColumn: "1 / -1" } : {}),
+        borderLeft: "3px solid #10b981",
+        background: "#f4fbf7",
+        borderRadius: "12px",
+        padding: "10px 12px",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function HealthAssessmentEditor({
   initialData,
   initialStep = 0,
@@ -287,24 +317,25 @@ export default function HealthAssessmentEditor({
     setStep(clampStep(initialStep));
   }, [initialStep]);
   const todayIso = new Date().toISOString().slice(0, 10);
-  const initialRecommendation = computeLocalPlanRecommendation(initialData || {});
+  const normalizedInitial = normalizeAssessmentInitialData(initialData || {});
+  const initialRecommendation = computeLocalPlanRecommendation(normalizedInitial);
   const resolvedRecommendedPlan =
-    initialData?.recommendedPlan || initialRecommendation.recommendedPlan;
+    normalizedInitial?.recommendedPlan || initialRecommendation.recommendedPlan;
   const resolvedPlanRequired =
-    initialData?.planRequired && initialData.planRequired !== "Diet Chart Only"
-      ? initialData.planRequired
+    normalizedInitial?.planRequired && normalizedInitial.planRequired !== "Diet Chart Only"
+      ? normalizedInitial.planRequired
       : resolvedRecommendedPlan;
   const [form, setForm] = useState<Record<string, any>>({
-    ...initialData,
+    ...normalizedInitial,
     planRequired: resolvedPlanRequired,
     recommendedPlan: resolvedRecommendedPlan,
     recommendationReason:
-      initialData?.recommendationReason || initialRecommendation.rationale,
+      normalizedInitial?.recommendationReason || initialRecommendation.rationale,
     recommendationFocus:
-      initialData?.recommendationFocus || initialRecommendation.focusHighlights,
+      normalizedInitial?.recommendationFocus || initialRecommendation.focusHighlights,
     recommendationSource:
-      initialData?.recommendationSource || initialRecommendation.source,
-    fullName: initialData?.fullName || userName || "",
+      normalizedInitial?.recommendationSource || initialRecommendation.source,
+    fullName: normalizedInitial?.fullName || userName || "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -330,7 +361,7 @@ export default function HealthAssessmentEditor({
 
   const set = (key: string, val: any) => {
     setForm((prev) => {
-      const next = { ...prev, [key]: val };
+      const next = sanitizeAssessmentConditionals({ ...prev, [key]: val });
       persistDraft(next);
       return next;
     });
@@ -346,7 +377,8 @@ export default function HealthAssessmentEditor({
 
   const handleSave = async () => {
     setSaving(true);
-    const { planOptions: _removedPlanOptions, ...cleanForm } = form;
+    const { planOptions: _removedPlanOptions, ...cleanForm } =
+      sanitizeAssessmentConditionals(form);
     const updated = {
       ...cleanForm,
       recommendedPlan: activeRecommendedPlan,
@@ -753,12 +785,14 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("fallAsleepImmediately", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If No, how long does it take?"
-                  value={form.fallAsleepDuration}
-                  onChange={(v) => set("fallAsleepDuration", v)}
-                  placeholder="e.g. 20-30 mins"
-                />
+                <ConditionalSlot show={assessmentConditions.fallAsleepDuration(form)}>
+                  <FieldBox
+                    label="How long does it take to fall asleep?"
+                    value={form.fallAsleepDuration}
+                    onChange={(v) => set("fallAsleepDuration", v)}
+                    placeholder="e.g. 20-30 mins"
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Do you wake up during the night?"
                   value={form.wakeDuringNight}
@@ -783,12 +817,14 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("takingMedicines", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please mention"
-                  value={form.medicinesDetails}
-                  onChange={(v) => set("medicinesDetails", v)}
-                  placeholder="Thyroid, Vitamin D, etc."
-                />
+                <ConditionalSlot show={assessmentConditions.medicinesDetails(form)}>
+                  <FieldBox
+                    label="Please mention medicines / supplements"
+                    value={form.medicinesDetails}
+                    onChange={(v) => set("medicinesDetails", v)}
+                    placeholder="Thyroid, Vitamin D, etc."
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Constipation problem?"
                   value={form.constipation}
@@ -807,24 +843,28 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("surgeries", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please mention"
-                  value={form.surgeriesDetails}
-                  onChange={(v) => set("surgeriesDetails", v)}
-                  placeholder="Details & year"
-                />
+                <ConditionalSlot show={assessmentConditions.surgeriesDetails(form)}>
+                  <FieldBox
+                    label="Please mention surgery details"
+                    value={form.surgeriesDetails}
+                    onChange={(v) => set("surgeriesDetails", v)}
+                    placeholder="Details & year"
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Any joint or body pain?"
                   value={form.jointOrBodyPain}
                   onChange={(v) => set("jointOrBodyPain", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please specify"
-                  value={form.painDetails}
-                  onChange={(v) => set("painDetails", v)}
-                  placeholder="Knee, lower back, shoulder..."
-                />
+                <ConditionalSlot show={assessmentConditions.painDetails(form)}>
+                  <FieldBox
+                    label="Please specify joint / body pain"
+                    value={form.painDetails}
+                    onChange={(v) => set("painDetails", v)}
+                    placeholder="Knee, lower back, shoulder..."
+                  />
+                </ConditionalSlot>
                 <div style={{ gridColumn: "1 / -1" }}>
                   <FieldBox
                     label="Any other health concerns"
@@ -850,12 +890,14 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("meditation", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, how often?"
-                  value={form.meditationFrequency}
-                  onChange={(v) => set("meditationFrequency", v)}
-                  placeholder="e.g. Daily 15 mins / 3 times a week"
-                />
+                <ConditionalSlot show={assessmentConditions.meditationFrequency(form)}>
+                  <FieldBox
+                    label="How often do you practice meditation?"
+                    value={form.meditationFrequency}
+                    onChange={(v) => set("meditationFrequency", v)}
+                    placeholder="e.g. Daily 15 mins / 3 times a week"
+                  />
+                </ConditionalSlot>
               </>
             )}
 
@@ -868,35 +910,72 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("exercise", v)}
                   options={["Yes", "No"]}
                 />
-                <SelectBox
-                  label="Gym?"
-                  value={form.gym}
-                  onChange={(v) => set("gym", v)}
-                  options={["Yes", "No"]}
-                />
-                <FieldBox label="Gym Days per week" value={form.gymDays} onChange={(v) => set("gymDays", v)} placeholder="e.g. 4 days" />
-                <SelectBox
-                  label="Walking?"
-                  value={form.walking}
-                  onChange={(v) => set("walking", v)}
-                  options={["Yes", "No"]}
-                />
-                <FieldBox label="Walking Duration" value={form.walkingDuration} onChange={(v) => set("walkingDuration", v)} placeholder="e.g. 30 mins" />
-                <SelectBox
-                  label="Cardio?"
-                  value={form.cardio}
-                  onChange={(v) => set("cardio", v)}
-                  options={["Yes", "No"]}
-                />
-                <FieldBox label="Cardio Type" value={form.cardioType} onChange={(v) => set("cardioType", v)} placeholder="Running, Cycling, Swimming" />
-                <SelectBox
-                  label="Yoga?"
-                  value={form.yoga}
-                  onChange={(v) => set("yoga", v)}
-                  options={["Yes", "No"]}
-                />
-                <FieldBox label="Yoga Days per week" value={form.yogaDays} onChange={(v) => set("yogaDays", v)} placeholder="e.g. 3 days" />
-                <FieldBox label="Other physical activity / sports" value={form.otherSports} onChange={(v) => set("otherSports", v)} placeholder="Badminton, Swimming, etc." />
+                {assessmentConditions.exerciseDetails(form) && (
+                  <>
+                    <SelectBox
+                      label="Gym?"
+                      value={form.gym}
+                      onChange={(v) => set("gym", v)}
+                      options={["Yes", "No"]}
+                    />
+                    <ConditionalSlot show={assessmentConditions.gymDays(form)}>
+                      <FieldBox
+                        label="Gym Days per week"
+                        value={form.gymDays}
+                        onChange={(v) => set("gymDays", v)}
+                        placeholder="e.g. 4 days"
+                      />
+                    </ConditionalSlot>
+                    <SelectBox
+                      label="Walking?"
+                      value={form.walking}
+                      onChange={(v) => set("walking", v)}
+                      options={["Yes", "No"]}
+                    />
+                    <ConditionalSlot show={assessmentConditions.walkingDuration(form)}>
+                      <FieldBox
+                        label="Walking Duration"
+                        value={form.walkingDuration}
+                        onChange={(v) => set("walkingDuration", v)}
+                        placeholder="e.g. 30 mins"
+                      />
+                    </ConditionalSlot>
+                    <SelectBox
+                      label="Cardio?"
+                      value={form.cardio}
+                      onChange={(v) => set("cardio", v)}
+                      options={["Yes", "No"]}
+                    />
+                    <ConditionalSlot show={assessmentConditions.cardioType(form)}>
+                      <FieldBox
+                        label="Cardio Type"
+                        value={form.cardioType}
+                        onChange={(v) => set("cardioType", v)}
+                        placeholder="Running, Cycling, Swimming"
+                      />
+                    </ConditionalSlot>
+                    <SelectBox
+                      label="Yoga?"
+                      value={form.yoga}
+                      onChange={(v) => set("yoga", v)}
+                      options={["Yes", "No"]}
+                    />
+                    <ConditionalSlot show={assessmentConditions.yogaDays(form)}>
+                      <FieldBox
+                        label="Yoga Days per week"
+                        value={form.yogaDays}
+                        onChange={(v) => set("yogaDays", v)}
+                        placeholder="e.g. 3 days"
+                      />
+                    </ConditionalSlot>
+                    <FieldBox
+                      label="Other physical activity / sports"
+                      value={form.otherSports}
+                      onChange={(v) => set("otherSports", v)}
+                      placeholder="Badminton, Swimming, etc."
+                    />
+                  </>
+                )}
 
                 <SectionHeading number="8" title="FOOD & DIET" />
                 <SelectBox
@@ -905,32 +984,36 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("foodAllergies", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please mention"
-                  value={form.allergiesDetails}
-                  onChange={(v) => set("allergiesDetails", v)}
-                  placeholder="Nuts, Lactose, Gluten, Shellfish..."
-                />
+                <ConditionalSlot show={assessmentConditions.allergiesDetails(form)}>
+                  <FieldBox
+                    label="Please mention food allergies"
+                    value={form.allergiesDetails}
+                    onChange={(v) => set("allergiesDetails", v)}
+                    placeholder="Nuts, Lactose, Gluten, Shellfish..."
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Diet"
                   value={form.dietType}
                   onChange={(v) => set("dietType", v)}
                   options={["Vegetarian", "Non-Vegetarian", "Eggetarian", "Vegan", "Other"]}
                 />
-                {form.dietType === "Other" && (
+                <ConditionalSlot show={assessmentConditions.dietOtherDetails(form)}>
                   <FieldBox
                     label="Specify Other Diet"
                     value={form.dietOtherDetails}
                     onChange={(v) => set("dietOtherDetails", v)}
                     placeholder="e.g. Jain, Pescatarian"
                   />
-                )}
-                <FieldBox
-                  label="If Vegan, how long have you followed a vegan diet?"
-                  value={form.veganDuration}
-                  onChange={(v) => set("veganDuration", v)}
-                  placeholder="e.g. 2 years / Not applicable"
-                />
+                </ConditionalSlot>
+                <ConditionalSlot show={assessmentConditions.veganDuration(form)}>
+                  <FieldBox
+                    label="How long have you followed a vegan diet?"
+                    value={form.veganDuration}
+                    onChange={(v) => set("veganDuration", v)}
+                    placeholder="e.g. 2 years"
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Do you consume tofu?"
                   value={form.consumeTofu}
@@ -943,38 +1026,49 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("consumePlantProtein", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please mention"
-                  value={form.plantProteinDetails}
-                  onChange={(v) => set("plantProteinDetails", v)}
-                  placeholder="Soy chunks, Tempeh, Lentils, Pea protein..."
-                />
-                <MultiChipField
-                  label="Non-veg foods you eat (Chicken / Fish / Egg / Mutton / Other)"
-                  options={NON_VEG_OPTIONS.map((o) => ({ value: o, text: o }))}
-                  selected={nonVegList}
-                  onToggle={(val) => toggleArrayValue("nonVegFoods", val)}
-                />
-                {nonVegList.includes("Other") && (
+                <ConditionalSlot show={assessmentConditions.plantProteinDetails(form)}>
                   <FieldBox
-                    label="Specify other non-veg foods"
-                    value={form.nonVegOtherDetails}
-                    onChange={(v) => set("nonVegOtherDetails", v)}
-                    placeholder="Prawns, Crab, etc."
+                    label="Please mention plant-based proteins"
+                    value={form.plantProteinDetails}
+                    onChange={(v) => set("plantProteinDetails", v)}
+                    placeholder="Soy chunks, Tempeh, Lentils, Pea protein..."
                   />
+                </ConditionalSlot>
+                {assessmentConditions.nonVegSection(form) && (
+                  <>
+                    <MultiChipField
+                      label="Non-veg foods you eat (Chicken / Fish / Egg / Mutton / Other)"
+                      options={NON_VEG_OPTIONS.map((o) => ({ value: o, text: o }))}
+                      selected={nonVegList}
+                      onToggle={(val) => toggleArrayValue("nonVegFoods", val)}
+                    />
+                    <ConditionalSlot show={assessmentConditions.nonVegOtherDetails(form)}>
+                      <FieldBox
+                        label="Specify other non-veg foods"
+                        value={form.nonVegOtherDetails}
+                        onChange={(v) => set("nonVegOtherDetails", v)}
+                        placeholder="Prawns, Crab, etc."
+                      />
+                    </ConditionalSlot>
+                    <SelectBox
+                      label="Do you avoid non-veg on specific days?"
+                      value={form.avoidNonVegSpecificDays}
+                      onChange={(v) => set("avoidNonVegSpecificDays", v)}
+                      options={["Yes", "No"]}
+                    />
+                    <ConditionalSlot
+                      show={assessmentConditions.avoidNonVegDays(form)}
+                      fullWidth
+                    >
+                      <MultiChipField
+                        label="Which days do you avoid non-veg?"
+                        options={WEEK_DAYS.map((d) => ({ value: d, text: d }))}
+                        selected={avoidDaysList}
+                        onToggle={(val) => toggleArrayValue("avoidNonVegDays", val)}
+                      />
+                    </ConditionalSlot>
+                  </>
                 )}
-                <SelectBox
-                  label="Do you avoid non-veg on specific days?"
-                  value={form.avoidNonVegSpecificDays}
-                  onChange={(v) => set("avoidNonVegSpecificDays", v)}
-                  options={["Yes", "No"]}
-                />
-                <MultiChipField
-                  label="If yes, which days?"
-                  options={WEEK_DAYS.map((d) => ({ value: d, text: d }))}
-                  selected={avoidDaysList}
-                  onToggle={(val) => toggleArrayValue("avoidNonVegDays", val)}
-                />
                 <div style={{ gridColumn: "1 / -1" }}>
                   <FieldBox
                     label="Foods you avoid or dislike"
@@ -995,36 +1089,42 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("drinkTea", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, how many cups per day?"
-                  value={form.teaCups}
-                  onChange={(v) => set("teaCups", v)}
-                  placeholder="e.g. 2 cups"
-                />
+                <ConditionalSlot show={assessmentConditions.teaCups(form)}>
+                  <FieldBox
+                    label="How many cups of tea per day?"
+                    value={form.teaCups}
+                    onChange={(v) => set("teaCups", v)}
+                    placeholder="e.g. 2 cups"
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Do you drink coffee?"
                   value={form.drinkCoffee}
                   onChange={(v) => set("drinkCoffee", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, how many cups per day?"
-                  value={form.coffeeCups}
-                  onChange={(v) => set("coffeeCups", v)}
-                  placeholder="e.g. 1 cup"
-                />
+                <ConditionalSlot show={assessmentConditions.coffeeCups(form)}>
+                  <FieldBox
+                    label="How many cups of coffee per day?"
+                    value={form.coffeeCups}
+                    onChange={(v) => set("coffeeCups", v)}
+                    placeholder="e.g. 1 cup"
+                  />
+                </ConditionalSlot>
                 <SelectBox
                   label="Do you add sugar?"
                   value={form.addSugar}
                   onChange={(v) => set("addSugar", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, approximately how much per cup?"
-                  value={form.sugarAmount}
-                  onChange={(v) => set("sugarAmount", v)}
-                  placeholder="e.g. 1 tsp / half tsp"
-                />
+                <ConditionalSlot show={assessmentConditions.sugarAmount(form)}>
+                  <FieldBox
+                    label="Approximately how much sugar per cup?"
+                    value={form.sugarAmount}
+                    onChange={(v) => set("sugarAmount", v)}
+                    placeholder="e.g. 1 tsp / half tsp"
+                  />
+                </ConditionalSlot>
 
                 <SectionHeading number="10" title="MEAL TIMING & CONVENIENCE" />
                 <FieldBox label="Usual breakfast time" value={form.usualBreakfastTime} onChange={(v) => set("usualBreakfastTime", v)} placeholder="e.g. 8:30 AM" />
@@ -1036,12 +1136,14 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("snacksBetweenMeals", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, what time?"
-                  value={form.snackTime}
-                  onChange={(v) => set("snackTime", v)}
-                  placeholder="e.g. 11:00 AM / 4:30 PM"
-                />
+                <ConditionalSlot show={assessmentConditions.snackTime(form)}>
+                  <FieldBox
+                    label="What time do you have snacks?"
+                    value={form.snackTime}
+                    onChange={(v) => set("snackTime", v)}
+                    placeholder="e.g. 11:00 AM / 4:30 PM"
+                  />
+                </ConditionalSlot>
                 <FieldBox label="Most convenient time for breakfast" value={form.convenientBreakfastTime} onChange={(v) => set("convenientBreakfastTime", v)} placeholder="e.g. 8:30 AM" />
                 <FieldBox label="Most convenient time for lunch" value={form.convenientLunchTime} onChange={(v) => set("convenientLunchTime", v)} placeholder="e.g. 1:30 PM" />
                 <FieldBox label="Most convenient time for dinner" value={form.convenientDinnerTime} onChange={(v) => set("convenientDinnerTime", v)} placeholder="e.g. 8:00 PM" />
@@ -1051,12 +1153,14 @@ export default function HealthAssessmentEditor({
                   onChange={(v) => set("difficultyFixedTiming", v)}
                   options={["Yes", "No"]}
                 />
-                <FieldBox
-                  label="If yes, please explain"
-                  value={form.difficultyTimingDetails}
-                  onChange={(v) => set("difficultyTimingDetails", v)}
-                  placeholder="Shift work, travel, meetings..."
-                />
+                <ConditionalSlot show={assessmentConditions.difficultyTimingDetails(form)}>
+                  <FieldBox
+                    label="Please explain timing difficulty"
+                    value={form.difficultyTimingDetails}
+                    onChange={(v) => set("difficultyTimingDetails", v)}
+                    placeholder="Shift work, travel, meetings..."
+                  />
+                </ConditionalSlot>
 
                 <SectionHeading number="11" title="ALCOHOL & OTHER SUBSTANCES" />
                 <SelectBox

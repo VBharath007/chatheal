@@ -1,3 +1,5 @@
+import { sanitizeAssessmentConditionals } from "./assessmentConditionals";
+
 export interface PdfField {
   label: string;
   value: string;
@@ -65,7 +67,7 @@ const escHtml = (v: string): string =>
     .replace(/>/g, "&gt;");
 
 export function buildFilledAssessmentSections(
-  a: Record<string, any> = {},
+  rawInput: Record<string, any> = {},
   meta?: { name?: string; email?: string; goalCalories?: number },
 ): {
   sections: PdfSection[];
@@ -73,6 +75,7 @@ export function buildFilledAssessmentSections(
   clientName: string;
   clientEmail: string;
 } {
+  const a = sanitizeAssessmentConditionals(rawInput);
   const fieldsOf = (list: (PdfField | null | false | undefined)[]): PdfField[] =>
     list.filter((x): x is PdfField => Boolean(x && hasVal(x.value)));
 
