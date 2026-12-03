@@ -24,7 +24,6 @@ import {
   evaluatePasswordStrength,
   generateStrongPassword,
 } from "@/lib/passwordStrength";
-import SubscriptionModal from "@/components/store/SubscriptionModal";
 import styles from "@/components/store/ClientAuth.module.css";
 
 // High-resolution website authentic wellness photography
@@ -80,14 +79,11 @@ export default function ClientAuthScreen({
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   // Tab within Sign In: Email vs Mobile Number
   const [activeTab, setActiveTab] = useState<"email" | "mobile">("email");
-  // Plan selected in Sign Up
-  const [selectedPlan, setSelectedPlan] = useState<"starter" | "plus">("plus");
 
   // Form values
   const [fullName, setFullName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [showSubscription, setShowSubscription] = useState(false);
   const [demoFilledToast, setDemoFilledToast] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
 
@@ -255,18 +251,8 @@ export default function ClientAuthScreen({
             Pure White Minimalist Sign In / Sign Up Form
             ========================================================== */}
         <div className={styles.rightFormCol}>
-          {/* Top Navigation Row: Return to Store & Plus Plan Shortcut */}
+          {/* Top Navigation Row: Return to Store */}
           <div className={styles.topBackBar}>
-            <button
-              type="button"
-              onClick={() => setShowSubscription(true)}
-              className={styles.topPlusBtn}
-              title="View Membership Plans"
-            >
-              <Leaf size={12} className={styles.topPlusSparkle} />
-              <span>Plus Membership</span>
-            </button>
-
             <Link href="/" className={styles.returnStoreLink}>
               <ArrowLeft size={13} />
               <span>Return to Store</span>
@@ -545,38 +531,6 @@ export default function ClientAuthScreen({
                   transition={{ duration: 0.18 }}
                   className={styles.viewWrap}
                 >
-                  {/* Dynamic Plan Selector: Starter Demo vs Plus Membership */}
-                  <div className={styles.planSelectorRow}>
-                    <button
-                      type="button"
-                      className={`${styles.planOptionBtn} ${
-                        selectedPlan === "starter" ? styles.planSelected : ""
-                      }`}
-                      onClick={() => setSelectedPlan("starter")}
-                    >
-                      <div className={styles.planOptionHeader}>
-                        <strong>Starter Access</strong>
-                      </div>
-                      <small className={styles.planOptionSub}>Explore portal</small>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`${styles.planOptionBtn} ${styles.planOptionPlus} ${
-                        selectedPlan === "plus" ? styles.planSelectedPlus : ""
-                      }`}
-                      onClick={() => setSelectedPlan("plus")}
-                    >
-                      <div className={styles.planOptionHeader}>
-                        <strong>Plus Member</strong>
-                        <span className={styles.saveBadge}>All Inclusions</span>
-                      </div>
-                      <small className={styles.planOptionSub}>
-                        Priority Care • All Access
-                      </small>
-                    </button>
-                  </div>
-
                   {/* Sign Up Form */}
                   <form onSubmit={handleSignUpSubmit} className={styles.authForm}>
                     {/* Full Name */}
@@ -661,24 +615,19 @@ export default function ClientAuthScreen({
                     {/* Error Alert */}
                     {error && <p className={styles.errorMsg}>{error}</p>}
 
-                    {/* Dynamic Action Button */}
+                    {/* Action Button */}
                     <button
                       type="submit"
                       disabled={busy}
-                      className={`${styles.continueBtn} ${
-                        selectedPlan === "plus" ? styles.plusContinueBtn : ""
-                      }`}
+                      className={styles.continueBtn}
                     >
-                      {busy
-                        ? "Creating account…"
-                        : selectedPlan === "plus" ? (
+                      {busy ? (
+                        "Creating account…"
+                      ) : (
                         <>
-                          <Leaf size={15} />
-                          <span>Continue to Membership</span>
+                          <span>Create Account</span>
                           <ArrowRight size={16} />
                         </>
-                      ) : (
-                        <span>Create Free Account</span>
                       )}
                     </button>
                   </form>
@@ -706,13 +655,6 @@ export default function ClientAuthScreen({
           </div>
         </div>
       </div>
-
-      {/* Dynamic Payment Checkout Modal (All Rupee Pricing & Payment Gateways) */}
-      <SubscriptionModal
-        isOpen={showSubscription}
-        onClose={() => setShowSubscription(false)}
-        onSuccess={handleLaunchDemo}
-      />
     </div>
   );
 }
