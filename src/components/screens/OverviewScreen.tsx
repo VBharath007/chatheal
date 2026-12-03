@@ -226,18 +226,66 @@ export default function OverviewScreen() {
                           aria-label="Remove 1 glass of water (250 ml)"
                           title="Undo 250 ml"
                         >
-                          <Minus size={13} />
+                          <Minus size={15} strokeWidth={2.6} />
                         </button>
+                        <span className="water-divider" aria-hidden="true" />
                         <button
                           type="button"
                           className="water-add-trigger"
                           onClick={() => addWater(250)}
                         >
-                          <Droplets size={15} />
-                          <span>Add Water (+250ml)</span>
-                          <span className="water-live-count">
-                            {number(waterMl)} ml
+                          <svg
+                            width="26"
+                            height="30"
+                            viewBox="0 0 28 32"
+                            fill="none"
+                            aria-hidden="true"
+                            className="water-drop-svg"
+                          >
+                            <defs>
+                              <linearGradient id="waterDropGrad" x1="8" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stopColor="#38bdf8" />
+                                <stop offset="55%" stopColor="#0284c7" />
+                                <stop offset="100%" stopColor="#0369a1" />
+                              </linearGradient>
+                              <linearGradient id="waterWaveGrad" x1="3" y1="26" x2="25" y2="29" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stopColor="#38bdf8" />
+                                <stop offset="100%" stopColor="#0ea5e9" />
+                              </linearGradient>
+                            </defs>
+                            <path
+                              d="M14 2.5C14 2.5 6.5 11.4 6.5 16.5C6.5 20.64 9.86 24 14 24C18.14 24 21.5 20.64 21.5 16.5C21.5 11.4 14 2.5 14 2.5Z"
+                              fill="url(#waterDropGrad)"
+                            />
+                            <path
+                              d="M10.5 14.2C9.8 15.8 9.9 17.8 10.9 19.2"
+                              stroke="rgba(255,255,255,0.75)"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M3.5 27.2C6.8 25 9.8 25.2 13.8 27.2C17.8 29.2 21.2 29 24.5 26.8C21.5 29.8 17.8 30.6 13.6 28.6C9.6 26.8 6.5 26.6 3.5 27.2Z"
+                              fill="url(#waterWaveGrad)"
+                            />
+                          </svg>
+                          <span className="water-center-stack">
+                            <span className="water-title-row">
+                              <strong>Add Water</strong> <span>(Hydration)</span>
+                            </span>
+                            <span className="water-live-count">
+                              {number(waterMl)} ml
+                            </span>
                           </span>
+                        </button>
+                        <span className="water-divider" aria-hidden="true" />
+                        <button
+                          type="button"
+                          className="water-plus-btn"
+                          onClick={() => addWater(250)}
+                          aria-label="Add 1 glass of water (250 ml)"
+                          title="Add 250 ml"
+                        >
+                          <Plus size={16} strokeWidth={2.7} />
                         </button>
                       </div>
                     </StaggerItem>

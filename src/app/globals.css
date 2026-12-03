@@ -1438,17 +1438,26 @@ small {
   position: relative;
   display: inline-flex;
   align-items: center;
-  border-radius: 12px;
-  background: #e5f0f8;
-  border: 1px solid #bfd8eb;
-  color: #1e6286;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2eef5;
+  box-shadow: 0 8px 20px -6px rgba(15, 42, 67, 0.14), 0 2px 6px rgba(15, 42, 67, 0.04);
   overflow: visible;
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .water-stepper-pill:hover {
-  border-color: #7dc0e3;
-  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16);
+  border-color: #bfe0f2;
+  box-shadow: 0 10px 24px -6px rgba(14, 116, 144, 0.2), 0 2px 8px rgba(15, 42, 67, 0.06);
+}
+
+.water-divider {
+  width: 1px;
+  height: 24px;
+  background: #e2e8f0;
+  flex-shrink: 0;
 }
 
 .water-minus-btn {
@@ -1456,24 +1465,23 @@ small {
   align-items: center;
   justify-content: center;
   width: 34px;
-  height: 38px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid #c9e0ef;
-  color: #2f789c;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #eef9fb, #def3f6);
+  border: 1px solid #cde7ec;
+  color: #0f4c5c;
   cursor: pointer;
-  border-top-left-radius: 11px;
-  border-bottom-left-radius: 11px;
-  transition: background 0.18s ease, color 0.18s ease;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .water-minus-btn:hover:not(:disabled) {
-  background: rgba(47, 120, 156, 0.12);
-  color: #164e63;
+  background: linear-gradient(145deg, #dff4f8, #ccebf1);
+  transform: scale(1.04);
 }
 
 .water-minus-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -1481,31 +1489,79 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 12px;
+  padding: 0 4px;
   background: transparent;
   border: none;
-  color: #1e6286;
-  font-size: 12.5px;
-  font-weight: 600;
   cursor: pointer;
-  border-top-right-radius: 11px;
-  border-bottom-right-radius: 11px;
-  transition: background 0.18s ease;
+  text-align: left;
 }
 
-.water-add-trigger:hover {
-  background: rgba(14, 165, 233, 0.12);
+.water-drop-svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(2, 132, 199, 0.22));
+}
+
+.water-center-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.water-title-row {
+  font-size: 11.5px;
+  line-height: 1.15;
+  color: #0f2a43;
+  white-space: nowrap;
+}
+
+.water-title-row strong {
+  font-weight: 800;
+}
+
+.water-title-row span {
+  font-weight: 500;
+  color: #334e68;
 }
 
 .water-live-count {
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 2px 12px;
   border-radius: 999px;
-  background: #ffffff;
-  color: #0369a1;
-  font-size: 11.5px;
+  background: #d6ecff;
+  color: #0f2a43;
+  font-size: 13px;
   font-weight: 800;
-  border: 1px solid #bae6fd;
+  line-height: 1.25;
+}
+
+.water-plus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0d9488 0%, #0a6865 100%);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.water-plus-btn:hover {
+  filter: brightness(1.06);
+  transform: scale(1.05);
+}
+
+.water-plus-btn:active,
+.water-minus-btn:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .water-pop-toast {
