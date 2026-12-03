@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion,
+  AnimatePresence } from "framer-motion";
 import {
   Mail,
   Lock,
@@ -13,8 +16,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Sparkles,
   ShieldCheck,
+  Leaf,
 } from "lucide-react";
 import { api, demoUser } from "@/lib/api";
 import {
@@ -260,7 +263,7 @@ export default function ClientAuthScreen({
               className={styles.topPlusBtn}
               title="View Membership Plans"
             >
-              <Sparkles size={12} className={styles.topPlusSparkle} />
+              <Leaf size={12} className={styles.topPlusSparkle} />
               <span>Plus Membership</span>
             </button>
 
@@ -418,7 +421,7 @@ export default function ClientAuthScreen({
                         onClick={handleLaunchDemo}
                         className={styles.demoFillHint}
                       >
-                        <Sparkles size={11} />
+                        <Leaf size={11} />
                         <span>Try Demo Workspace</span>
                       </button>
 
@@ -632,7 +635,7 @@ export default function ClientAuthScreen({
                         onClick={handleSuggestStrongPassword}
                         className={styles.demoFillHint}
                       >
-                        <Sparkles size={11} />
+                        <Leaf size={11} />
                         <span>Suggest Strong Password</span>
                       </button>
                       {form.password && (
@@ -670,7 +673,7 @@ export default function ClientAuthScreen({
                         ? "Creating account…"
                         : selectedPlan === "plus" ? (
                         <>
-                          <Sparkles size={15} />
+                          <Leaf size={15} />
                           <span>Continue to Membership</span>
                           <ArrowRight size={16} />
                         </>

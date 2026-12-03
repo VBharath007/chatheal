@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import {
+  useState,
+  useRef,
+  useEffect } from "react";
 import {
   Camera,
   UploadCloud,
-  Sparkles,
   Search,
   Check,
   Flame,
@@ -18,6 +20,7 @@ import {
   Droplet,
   ScanLine,
   X,
+  Leaf,
 } from "lucide-react";
 import styles from "./LogMealModal.module.css";
 
@@ -238,7 +241,7 @@ export default function LogMealModal({
             ========================================================== */}
         <div className={styles.header}>
           <span className={styles.eyebrow}>
-            <Sparkles size={12} />
+            <Leaf size={12} />
             YOUR WELLNESS ACTION
           </span>
           <h2 className={styles.title}>Nourish your day</h2>
@@ -292,7 +295,7 @@ export default function LogMealModal({
 
                   <div className={styles.scanContent}>
                     <div className={styles.aiPill}>
-                      <Sparkles size={12} />
+                      <Leaf size={12} />
                       {isScanning ? "Scanning with ChatHeal AI…" : "AI Vision Verified"}
                     </div>
 

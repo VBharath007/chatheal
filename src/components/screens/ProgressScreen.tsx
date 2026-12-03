@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,10 +11,10 @@ import {
   CheckCircle2,
   Flame,
   Leaf,
-  Sparkles,
   TrendingUp,
   Video,
   ClipboardCheck,
+  Award,
 } from "lucide-react";
 import {
   PageTransition,
@@ -338,7 +340,7 @@ export default function ProgressScreen() {
                     gap: "10px",
                   }}
                 >
-                  <Sparkles size={16} style={{ color: "#184934", flexShrink: 0 }} />
+                  <Award size={16} style={{ color: "#184934", flexShrink: 0 }} />
                   <span>
                     <strong>Primary Target:</strong> {assessment.mainGoal || "Whole-Food Nutrition & Routine Optimization"}
                   </span>

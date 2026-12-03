@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -10,10 +12,10 @@ import {
   FileSpreadsheet,
   Flame,
   Plus,
-  Sparkles,
   Trash2,
   Utensils,
   X,
+  Leaf,
 } from "lucide-react";
 import { usePortal } from "../portal-context";
 import { apiBase } from "@/lib/api";
@@ -444,7 +446,7 @@ export default function DietScreen() {
       <div className="diet-card diet-hero-card">
         <div className="diet-hero-top">
           <span className="pill">
-            <Sparkles size={12} />
+            <Leaf size={12} />
             <span>Your Daily Nourishment</span>
           </span>
           <h2>One meal at a time, {firstName}.</h2>
@@ -932,7 +934,7 @@ export default function DietScreen() {
                                     void scanEntryFood(i.id, e.image!)
                                   }
                                 >
-                                  <Sparkles size={15} />
+                                  <Leaf size={15} />
                                   <span>
                                     {scanningEntryId === i.id
                                       ? "AI is analyzing your food..."
@@ -1163,7 +1165,7 @@ export default function DietScreen() {
                           disabled={scanningExtra === i || scanningExtra !== null}
                           onClick={() => void scanExtraFood(i, e.image!)}
                         >
-                          <Sparkles size={15} />
+                          <Leaf size={15} />
                           <span>
                             {scanningExtra === i
                               ? "AI is analyzing your food..."

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Field, Modal } from "./ui";
+import {
+  Field,
+  Modal } from "./ui";
 
 import {
   Activity,
@@ -23,7 +25,6 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
   Utensils,

@@ -1,6 +1,27 @@
 "use client";
-import { useState } from "react";
-import { Leaf, Heart, Activity, Moon, Check, ArrowUpRight, Droplet, Sun, ClipboardCheck, UserCheck, FileSearch, Sparkles, RefreshCw, ShieldCheck, Info, ChevronLeft, ChevronRight, Lightbulb, SlidersHorizontal, ChevronDown } from "lucide-react";
+import {
+  useState } from "react";
+import { Leaf,
+  Heart,
+  Activity,
+  Moon,
+  Check,
+  ArrowUpRight,
+  Droplet,
+  Sun,
+  ClipboardCheck,
+  UserCheck,
+  FileSearch,
+  RefreshCw,
+  ShieldCheck,
+  Info,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  SlidersHorizontal,
+  ChevronDown,
+  Compass,
+} from "lucide-react";
 import Link from "next/link";
 import { PageHero, SectionHeading, FeatureCard, Action, Reveal, IconTile } from "@/components/design/GlassUI";
 
@@ -39,7 +60,7 @@ export default function Approach() {
       step: "STEP 04",
       num: "04",
       title: "Customized Nutrition Plans",
-      icon: Sparkles,
+      icon: Compass,
       tone: "amber" as const,
       image: "/images/stage4_custom_plan_clean.jpg",
       desc: "Creation of bespoke whole-food nutrition recommendations crafted specifically for your unique biochemistry — because we don't give everyone the same diet plan."

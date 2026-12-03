@@ -1,5 +1,5 @@
 "use client";
-import { Heart, Leaf, Sun, Compass, Users, Droplet, ShieldCheck, Eye, Target, Sparkles, Activity, ArrowUpRight } from "lucide-react";
+import { Heart, Leaf, Sun, Compass, Users, Droplet, ShieldCheck, Eye, Target, Activity, ArrowUpRight } from "lucide-react";
 import { SectionHeading, FeatureCard, Action, Reveal, IconTile, Button } from "@/components/design/GlassUI";
 import OrganicHero from "@/components/store/OrganicHero";
 import Link from "next/link";

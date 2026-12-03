@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, Heart, Leaf, Award, CheckCircle, Shield, Droplet, Activity, Sun, Moon, ArrowRight, Sparkles } from "lucide-react";
+import { GraduationCap, Heart, Leaf, Award, CheckCircle, Shield, Droplet, Activity, Sun, Moon, ArrowRight } from "lucide-react";
 import { SectionHeading, FeatureCard, Action, Reveal, IconTile } from "@/components/design/GlassUI";
 import SujithaHero from "@/components/store/SujithaHero";
 import Link from "next/link";

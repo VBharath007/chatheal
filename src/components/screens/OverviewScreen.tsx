@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,9 +16,9 @@ import {
   Plus,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Video,
   Zap,
+  Sun,
 } from "lucide-react";
 
 import { usePortal } from "../portal-context";
@@ -803,7 +805,7 @@ export default function OverviewScreen() {
                   animate={{ rotate: [0, 6, -4, 0], scale: [1, 1.05, 1] }}
                   transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
                 >
-                  <Sparkles size={22} strokeWidth={2.2} />
+                  <Sun size={22} strokeWidth={2.2} />
                 </motion.div>
                 <div className="wisdom-text">
                   <span className="wisdom-kicker">DAILY TIP</span>

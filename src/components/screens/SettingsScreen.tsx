@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useState } from "react";
 import {
   BadgeCheck,
   Check,
@@ -11,8 +12,8 @@ import {
   KeyRound,
   Lock,
   ShieldCheck,
-  Sparkles,
   User,
+  RefreshCw,
 } from "lucide-react";
 import {
   evaluatePasswordStrength,
@@ -239,7 +240,7 @@ export default function SettingsScreen() {
                         onClick={handleGenerateStrong}
                         style={{ padding: "7px 12px", fontSize: 12 }}
                       >
-                        <Sparkles size={13} /> Generate Strong
+                        <RefreshCw size={13} /> Generate Strong
                       </button>
                       {newPassword && (
                         <button

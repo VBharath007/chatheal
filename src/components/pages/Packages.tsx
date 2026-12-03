@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
+  Award,
   Check,
   ArrowRight,
   ShieldCheck,
@@ -97,7 +97,7 @@ export default function PackagesPage() {
           {/* Left Column: Editorial Copy & Trust Badges */}
           <div className={styles.heroCopyCol}>
             <div className={styles.heroEyebrowPill}>
-              <Sparkles size={13} className={styles.sparkleGold} />
+              <Award size={13} className={styles.sparkleGold} />
               <span>ONE BODY · ONE UNIQUE HEALTH PLAN</span>
             </div>
 
@@ -140,7 +140,7 @@ export default function PackagesPage() {
                 <span>100% Whole Foods</span>
               </div>
               <div className={styles.trustPillarCard}>
-                <Sparkles size={15} className={styles.pillarIconGold} />
+                <Award size={15} className={styles.pillarIconGold} />
                 <span>Detox &amp; Hydration</span>
               </div>
               <div className={styles.trustPillarCard}>
@@ -195,7 +195,7 @@ export default function PackagesPage() {
               {/* Floating Glass Micro Card - Bottom Right */}
               <div className={styles.floatGlassBottom}>
                 <div className={styles.floatIconCircleGold}>
-                  <Sparkles size={16} />
+                  <Award size={16} />
                 </div>
                 <div>
                   <strong>Daily Accountability</strong>
@@ -324,7 +324,7 @@ export default function PackagesPage() {
           {/* Top Heading Block */}
           <div className={styles.tableHeading}>
             <div className={styles.tableEyebrowPill}>
-              <Sparkles size={13} className={styles.sparkleGold} />
+              <Award size={13} className={styles.sparkleGold} />
               <span>INCLUDED IN EVERY PLAN</span>
             </div>
             <h2>
@@ -436,7 +436,7 @@ export default function PackagesPage() {
                     </td>
                     <td className={styles.highlightVipCol}>
                       <span className={styles.cellBadgeGold}>
-                        <Sparkles size={12} /> {item.yearly}
+                        <Award size={12} /> {item.yearly}
                       </span>
                     </td>
                   </tr>
@@ -485,7 +485,7 @@ export default function PackagesPage() {
       <section className={styles.faqSection} aria-label="Frequently Asked Questions">
         <div className={styles.faqHeading}>
           <div className={styles.faqEyebrowPill}>
-            <Sparkles size={13} className={styles.sparkleGold} />
+            <Award size={13} className={styles.sparkleGold} />
             <span>TRANSPARENT ANSWERS</span>
           </div>
           <h2>Common Questions</h2>

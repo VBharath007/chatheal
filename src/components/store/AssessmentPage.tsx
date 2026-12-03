@@ -1,17 +1,22 @@
 "use client";
 
-import { useState, useId, useEffect } from "react";
+import {
+  useState,
+  useId,
+  useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { api, assessmentStorageKey } from "@/lib/api";
-import { computeLocalPlanRecommendation, type PlanRecommendation } from "@/lib/planRecommendation";
-import { motion, AnimatePresence } from "framer-motion";
+import { api,
+  assessmentStorageKey } from "@/lib/api";
+import { computeLocalPlanRecommendation,
+  type PlanRecommendation } from "@/lib/planRecommendation";
+import { motion,
+  AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Sparkles,
   ShieldCheck,
   Clock,
   HeartPulse,
@@ -24,6 +29,7 @@ import {
   AlertCircle,
   ExternalLink,
   MessageCircle,
+  Leaf,
 } from "lucide-react";
 import styles from "./AssessmentPage.module.css";
 
@@ -466,7 +472,7 @@ export default function AssessmentPage() {
           </Link>
           <div className={styles.headerActions}>
             <span className={styles.badgePill}>
-              <Sparkles size={13} /> Quick Intake
+              <Leaf size={13} /> Quick Intake
             </span>
             <Link href={sessionUser ? returnTarget : "/contact"} className={styles.returnBtn}>
               <ArrowLeft size={14} />
@@ -903,7 +909,7 @@ export default function AssessmentPage() {
                         gap: "6px",
                       }}
                     >
-                      <Sparkles size={13} /> Recommended Plan
+                      <Leaf size={13} /> Recommended Plan
                     </span>
                     <span
                       style={{
@@ -975,7 +981,7 @@ export default function AssessmentPage() {
                 >
                   {isSubmitting ? (
                     <>
-                      <Sparkles size={18} className="animate-spin" /> Saving Your Assessment...
+                      <RefreshCw size={18} className="animate-spin" /> Saving Your Assessment...
                     </>
                   ) : (
                     <>

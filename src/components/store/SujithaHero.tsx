@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles, GraduationCap } from "lucide-react";
+import { GraduationCap, Award } from "lucide-react";
 import styles from "./SujithaHero.module.css";
 
 interface SujithaHeroProps {
@@ -20,7 +20,7 @@ export default function SujithaHero({ onScrollToStory }: SujithaHeroProps) {
             ======================================================== */}
         <div className={styles.leftColumn}>
           <div className={styles.eyebrowBadge}>
-            <Sparkles size={14} className={styles.sparkleIcon} />
+            <Award size={14} className={styles.sparkleIcon} />
             <span>Meet Sujitha · Chief Nutritionist</span>
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -14,7 +15,6 @@ import {
   Smartphone,
   CreditCard,
   ChevronLeft,
-  Sparkles,
   ShieldCheck,
   MessageSquareHeart,
   Leaf,

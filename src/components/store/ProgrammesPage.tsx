@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import {
+  useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -8,7 +9,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Sparkles,
 } from "lucide-react";
 import { programmes, Programme, money } from "@/lib/catalog";
 import { ProgrammeCard, Breadcrumb, PreviewNote, CTA } from "./StoreUI";

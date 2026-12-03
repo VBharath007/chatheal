@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Leaf, Search, Sparkles, X } from "lucide-react";
+import { Heart, Leaf, Search, X } from "lucide-react";
 import {
   PageTransition,
   FadeUp,

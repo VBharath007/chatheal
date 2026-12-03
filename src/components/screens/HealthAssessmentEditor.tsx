@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Printer,
   ShieldCheck,
-  Sparkles,
+  Leaf,
 } from "lucide-react";
 import { api, assessmentStorageKey } from "@/lib/api";
 import { computeLocalPlanRecommendation } from "@/lib/planRecommendation";
@@ -503,7 +505,7 @@ export default function HealthAssessmentEditor({
                 whiteSpace: "nowrap",
               }}
             >
-              <Sparkles size={13} />
+              <Leaf size={13} />
               <span>13-Section Intake</span>
             </span>
           </div>
@@ -1242,7 +1244,7 @@ export default function HealthAssessmentEditor({
                         gap: "5px",
                       }}
                     >
-                      <Sparkles size={12} /> Recommended Plan
+                      <Leaf size={12} /> Recommended Plan
                       {form.recommendationSource ? ` · ${form.recommendationSource}` : ""}
                     </div>
                     <div style={{ fontSize: "17px", fontWeight: 800, color: "#133c2e", marginTop: "3px" }}>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Star, Sparkles } from "lucide-react";
+import { Star, Leaf } from "lucide-react";
 import styles from "./RecipesHero.module.css";
 
 interface RecipesHeroProps {
@@ -107,7 +107,7 @@ export default function RecipesHero({ onScrollToExplore }: RecipesHeroProps) {
 
                 <div className={styles.produceTextWrap}>
                   <div className={styles.produceTag}>
-                    <Sparkles size={11} className={styles.tagIcon} />
+                    <Leaf size={11} className={styles.tagIcon} />
                     <span>Crafted Fresh</span>
                   </div>
                   <p className={styles.produceQuote}>

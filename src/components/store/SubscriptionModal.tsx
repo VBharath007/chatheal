@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  useState,
+  useEffect } from "react";
+import { motion,
+  AnimatePresence } from "framer-motion";
 import {
   CreditCard,
   Building2,
@@ -10,7 +13,6 @@ import {
   X,
   Lock,
   ChevronDown,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 import styles from "./SubscriptionModal.module.css";

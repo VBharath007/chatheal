@@ -1,28 +1,30 @@
 "use client";
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect } from "react";
 import Link from "next/link";
 import { 
-  Leaf, 
-  Heart, 
-  Check, 
-  Activity, 
-  Sparkles, 
-  ArrowUpRight, 
-  Droplet, 
-  Sun, 
-  Moon, 
-  Flame, 
-  ShieldCheck, 
-  Zap, 
-  Clock, 
-  Smile, 
-  Dna, 
+  Leaf,
+  Heart,
+  Check,
+  Activity,
+  ArrowUpRight,
+  Droplet,
+  Sun,
+  Moon,
+  Flame,
+  ShieldCheck,
+  Zap,
+  Clock,
+  Smile,
+  Dna,
   GlassWater,
   FileText,
   UserCheck,
   Award,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Sprout,
 } from "lucide-react";
 import { programmes } from "@/lib/catalog";
 import { Action, FeatureCard, IconTile, Reveal, SectionHeading } from "@/components/design/GlassUI";
@@ -55,7 +57,7 @@ export default function Home() {
     <main className="gl-page">
       {/* SECTION 1: HERO */}
       <section className="gl-home-hero gl-container"><Reveal className="gl-home-copy"><span className="gl-pill"><Leaf size={15} /> NUTRITION, WITH A PERSONAL TOUCH</span><h1>A healthier life.<br />A happier you.<br /><span>One little step.</span></h1><p>Real food. Thoughtful guidance. A wellness journey that feels like you — with someone in your corner, every step of the way.</p><div className="gl-actions"><Action href="/assessment">Start your journey</Action><Action href="/packages" secondary>Care Packages</Action></div><div className="gl-coach-mini"><span className="gl-avatar">SC</span><div><strong>Personal guidance by Sujitha C.</strong><small>Nutrition & Dietetics · Founder, ChatHeal</small></div><span className="gl-mini-check"><Check size={17} /></span></div></Reveal>
-            <Reveal className="gl-home-art"><div className="gl-hero-orbit" /><img className="gl-home-photo" src="/images/hero.jpg" alt="A colourful plate of wholesome food" /><div className="gl-float-card gl-float-top"><IconTile icon={Heart} tone="rose" small /><div><strong>Care that feels personal</strong><small>Built around your everyday.</small></div></div><div className="gl-float-card gl-float-bottom"><IconTile icon={Leaf} small /><div><strong>Real food. Real balance.</strong><small>Nourishment, made simple.</small></div><span className="gl-spark"><Sparkles size={21} /></span></div><span className="gl-photo-edge">GOOD FOOD. BETTER DAYS.</span></Reveal></section>
+            <Reveal className="gl-home-art"><div className="gl-hero-orbit" /><img className="gl-home-photo" src="/images/hero.jpg" alt="A colourful plate of wholesome food" /><div className="gl-float-card gl-float-top"><IconTile icon={Heart} tone="rose" small /><div><strong>Care that feels personal</strong><small>Built around your everyday.</small></div></div><div className="gl-float-card gl-float-bottom"><IconTile icon={Leaf} small /><div><strong>Real food. Real balance.</strong><small>Nourishment, made simple.</small></div><span className="gl-spark"><Sprout size={21} /></span></div><span className="gl-photo-edge">GOOD FOOD. BETTER DAYS.</span></Reveal></section>
 
       {/* SECTION 2: NUTRITION & WELLNESS GUIDANCE */}
       {/* <section className="gl-container gl-section" style={{ paddingBlock: "50px" }}>
@@ -392,7 +394,7 @@ export default function Home() {
             { label: "Gut Microbiome & Acidity Relief", icon: ShieldCheck, tone: "#047857", bg: "#ecfdf5" },
             { label: "Lipid Profile & Cholesterol Care", icon: Heart, tone: "#be185d", bg: "#fdf2f8" },
             { label: "Chronic Fatigue & Cellular Energy", icon: Dna, tone: "#7c3aed", bg: "#f5f3ff" },
-            { label: "PCOS / PCOD Natural Nutrition", icon: Sparkles, tone: "#db2777", bg: "#fdf2f8" },
+            { label: "PCOS / PCOD Natural Nutrition", icon: Sprout, tone: "#db2777", bg: "#fdf2f8" },
             { label: "Post-Illness Vitality & Immunity", icon: UserCheck, tone: "#0f766e", bg: "#f0fdfa" }
           ].map((item) => {
             const Icon = item.icon;

@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect } from "react";
 import Link from "next/link";
-import { api, assessmentStorageKey, loadUserAssessment } from "@/lib/api";
+import { api,
+  assessmentStorageKey,
+  loadUserAssessment } from "@/lib/api";
 import { sanitizeAssessmentConditionals } from "@/lib/assessmentConditionals";
 import HealthAssessmentEditor from "./HealthAssessmentEditor";
 import {
@@ -24,7 +28,6 @@ import {
   Edit3,
   Scale,
   Ruler,
-  Sparkles,
   Coffee,
   Apple,
   ShieldCheck,
@@ -36,7 +39,8 @@ import {
   Briefcase,
   AlertTriangle,
   RotateCcw,
-  Check
+  Check,
+  Award,
 } from "lucide-react";
 import {
   PageTransition,
@@ -417,7 +421,7 @@ I confirm that the information provided above is accurate to the best of my know
               <span>Fill Complete 13-Section Form Here</span>
             </button>
             <Link href="/assessment?returnTo=/health-assessment" className={styles.btnActionSecondary}>
-              <Sparkles size={16} />
+              <Award size={16} />
               <span>Quick Intake Form</span>
               <ChevronRight size={16} />
             </Link>
@@ -551,7 +555,7 @@ I confirm that the information provided above is accurate to the best of my know
           <div className={styles.heroTop}>
             <div className={styles.heroTitles}>
               <span className={styles.heroKicker}>
-                <Sparkles size={12} />
+                <Award size={12} />
                 CLINICAL HEALTH PROFILE &amp; ASSESSMENT
               </span>
               <h1 className={styles.heroHeading}>
@@ -724,7 +728,7 @@ I confirm that the information provided above is accurate to the best of my know
             ["clinical", "5. Clinical Health", Heart],
             ["fitness", "6–7. Exercise & Yoga", Dumbbell],
             ["nutrition", "8–10. Diet & Meals", Utensils],
-            ["goals", "11–13. Plan & Declaration", Sparkles],
+            ["goals", "11–13. Plan & Declaration", Award],
           ].map(([id, label, IconComponent]: any) => (
             <button
               key={id}
@@ -762,7 +766,7 @@ I confirm that the information provided above is accurate to the best of my know
                     <span className={styles.bmiScoreLabel}>Calculated BMI</span>
                   </div>
                   <div className={`${styles.bmiCategoryPill} ${bmiClass}`}>
-                    <Sparkles size={14} />
+                    <Award size={14} />
                     <span>{bmiCategory}</span>
                   </div>
                 </div>
@@ -1111,7 +1115,7 @@ I confirm that the information provided above is accurate to the best of my know
                   {data.otherHealthConcerns && (
                     <div className={styles.detailsBlock} style={{ background: "#f0fdf4", borderColor: "#bbf7d0" }}>
                       <div className={styles.detailsBlockTitle} style={{ color: "#166534" }}>
-                        <Sparkles size={13} />
+                        <Award size={13} />
                         Other Health Concerns
                       </div>
                       <p className={styles.detailsBlockText}>{data.otherHealthConcerns}</p>
@@ -1476,7 +1480,7 @@ I confirm that the information provided above is accurate to the best of my know
             <FadeUp as="section" className={`${styles.panelCard} ${styles.gridFullWidth}`}>
               <div className={styles.panelHeader}>
                 <div className={`${styles.panelIcon} ${styles.iconRose}`}>
-                  <Sparkles size={20} />
+                  <Award size={20} />
                 </div>
                 <div className={styles.panelTitleWrap}>
                   <span className={styles.panelEyebrow}>SECTIONS 11 – 13 · HABITS, PLAN &amp; DECLARATION</span>
