@@ -34,7 +34,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
 } from "lucide-react";
-import { api, clearLegacyAssessmentCache, demoUser } from "@/lib/api";
+import { api, clearLegacyAssessmentCache, demoUser, resolveMediaUrl } from "@/lib/api";
 import ClientAuthScreen from "./screens/ClientAuthScreen";
 import LogMealModal from "./screens/LogMealModal";
 import LiveMeetingRoom from "./LiveMeetingRoom";
@@ -500,7 +500,7 @@ export default function Portal({
             )}
             {modal === "detail" && selected && (
               <div className="detail">
-                <img src={selected.image} alt={selected.title} />
+                <img src={resolveMediaUrl(selected.image)} alt={selected.title} />
                 <div className="chips">
                   <span className="pill pill-category">
                     <Leaf size={12} />
@@ -508,19 +508,27 @@ export default function Portal({
                   </span>
                   <span className="pill pill-duration">
                     <Clock size={12} />
-                    {selected.duration} minutes
+                    {selected.category === "Recipe"
+                      ? `Preparation time: ${selected.duration} min`
+                      : `${selected.duration} minutes`}
                   </span>
-                  {!!selected.calories && (
-                    <span className="pill pill-calories">
-                      <Flame size={12} />
-                      ~{selected.calories} kcal / serving
+                  {selected.category === "Recipe" ? (
+                    !!selected.calories && (
+                      <span className="pill pill-calories">
+                        <Flame size={12} />
+                        ~{selected.calories} kcal / serving
+                      </span>
+                    )
+                  ) : (
+                    <span className="pill">
+                      {selected.ritual_label || "Mind & Body Ritual"}
                     </span>
                   )}
                 </div>
                 <p>{selected.description}</p>
                 {selected.video_url ? (
                   <video
-                    src={selected.video_url}
+                    src={resolveMediaUrl(selected.video_url)}
                     controls
                     preload="metadata"
                     className="video-player"

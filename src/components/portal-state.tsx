@@ -19,7 +19,7 @@ import {
   Pencil,
   ClipboardCheck,
 } from "lucide-react";
-import { api, clearLegacyAssessmentCache, demoUser, today, RecordData } from "@/lib/api";
+import { api, clearLegacyAssessmentCache, demoUser, resolveMediaUrl, today, RecordData } from "@/lib/api";
 const imageHero = "/images/hero.jpg";
 const fmt = (s: string) =>
   new Date(s).toLocaleString("en-IN", {
@@ -245,7 +245,7 @@ export function usePortalState(admin: boolean) {
         {items.map((c) => (
           <article className="content-card reveal" key={c.id}>
             <div className="card-image">
-              <img src={c.image} alt={c.title} loading="lazy" />
+              <img src={resolveMediaUrl(c.image)} alt={c.title} loading="lazy" />
               <span className="image-tag">{c.category}</span>
               <button
                 className={"save-btn " + (saved.includes(c.id) ? "saved" : "")}
@@ -275,13 +275,15 @@ export function usePortalState(admin: boolean) {
               <div className="card-meta">
                 <span style={{ color: "var(--primary)", fontWeight: 600 }}>
                   <Clock size={13} />
-                  {c.duration} min
+                  {c.category === "Recipe"
+                    ? `Preparation time ${c.duration} min`
+                    : `${c.duration} min`}
                 </span>
                 <span>•</span>
                 <span>
-                  {c.calories
+                  {c.category === "Recipe" && c.calories
                     ? `${c.calories} kcal / serving`
-                    : "Mind & Body Ritual"}
+                    : c.ritual_label || "Mind & Body Ritual"}
                 </span>
               </div>
               <button

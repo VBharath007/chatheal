@@ -311,6 +311,21 @@ export async function api(
   return result;
 }
 
+export function resolveMediaUrl(url?: string): string {
+  const clean = String(url || "").trim();
+  if (!clean) return "";
+  if (clean.startsWith("/api/uploads/")) {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hostname.endsWith(".pages.dev")
+    ) {
+      return clean;
+    }
+    return apiBase().replace(/\/api$/, "") + clean;
+  }
+  return clean;
+}
+
 export function assessmentStorageKey(userId?: string | null): string {
   return userId
     ? `chatheal_client_assessment_${userId}`
