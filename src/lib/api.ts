@@ -269,9 +269,18 @@ export async function api(
         db.appointments.find((a: RecordData) => a.id === id),
         body,
       );
-    if (method === "DELETE")
-      db.appointments.find((a: RecordData) => a.id === id).status = "cancelled";
-    result = db.appointments.map((a: RecordData) => ({
+    if (method === "DELETE") {
+      const target = db.appointments.find((a: RecordData) => a.id === id);
+      if (target) {
+        target.status = "cancelled";
+        target.cancel_reason = String(body?.reason || "").trim();
+        target.cancelled_at = new Date().toISOString();
+        target.cancelled_by = admin ? "admin" : "client";
+      }
+    }
+    result = db.appointments
+      .filter((a: RecordData) => admin || a.status !== "cancelled")
+      .map((a: RecordData) => ({
       ...a,
       ...Object.fromEntries(
         Object.entries(

@@ -1026,22 +1026,82 @@ export default function Portal({
                 </button>
               </>
             )}
-            {modal === "cancel" && (
-              <>
-                <p>
-                  This will release your slot on {fmt(selected!.starts_at)}. You
-                  can book another available time.
-                </p>
-                <button
-                  className="btn primary wide"
-                  disabled={busy}
-                  onClick={() =>
-                    mutate("/appointments/" + selected!.id, "DELETE")
+            {modal === "cancel" && selected && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const reason = String(form.cancelReason || "").trim();
+                  if (reason.length < 3) {
+                    setError("Please enter a brief reason for cancelling (at least 3 characters).");
+                    return;
                   }
-                >
-                  Yes, cancel appointment
-                </button>
-              </>
+                  mutate("/appointments/" + selected.id, "DELETE", { reason });
+                }}
+              >
+                <p style={{ fontSize: "14px", color: "var(--muted)", marginBottom: "14px" }}>
+                  Releasing slot on <strong style={{ color: "var(--ink)" }}>{fmt(selected.starts_at)}</strong>. Please let your coach know why you need to cancel:
+                </p>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "12px" }}>
+                  {[
+                    "Schedule conflict",
+                    "Travel / out of station",
+                    "Feeling unwell",
+                    "Personal emergency",
+                    "Need another time slot",
+                  ].map((chip) => {
+                    const active = form.cancelReason === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => update("cancelReason", chip)}
+                        style={{
+                          padding: "6px 12px",
+                          borderRadius: "999px",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          border: active ? "1.5px solid #0d7261" : "1px solid #cbd5e1",
+                          background: active ? "#ecfdf5" : "#ffffff",
+                          color: active ? "#065f46" : "#334155",
+                        }}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Field label="Cancellation reason *" hint="Shared privately with Coach Sujitha">
+                  <textarea
+                    required
+                    minLength={3}
+                    maxLength={500}
+                    rows={3}
+                    value={form.cancelReason || ""}
+                    onChange={(e) => update("cancelReason", e.target.value)}
+                    placeholder="Tell your coach why you're cancelling…"
+                  />
+                </Field>
+
+                <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "8px" }}>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => setModal("")}
+                  >
+                    Keep appointment
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn danger"
+                    disabled={busy || String(form.cancelReason || "").trim().length < 3}
+                  >
+                    {busy ? "Cancelling…" : "Confirm Cancellation"}
+                  </button>
+                </div>
+              </form>
             )}
           </Modal>
         )}

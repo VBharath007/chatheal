@@ -182,7 +182,7 @@ export default function AppointmentsScreen() {
                     </FloatingBadge>
                   </div>
 
-                  {appointments.length ? (
+                  {confirmedAppointments.length ? (
                     <div
                       style={{
                         display: "flex",
@@ -191,7 +191,7 @@ export default function AppointmentsScreen() {
                       }}
                     >
                       <AnimatePresence mode="popLayout">
-                        {appointments.map((a) => (
+                        {confirmedAppointments.map((a) => (
                           <motion.div
                             key={a.id}
                             className="appointment-card"
@@ -258,7 +258,7 @@ export default function AppointmentsScreen() {
                                 <AnimatedButton
                                   className="btn danger"
                                   style={{ padding: "6px 14px", fontSize: "11px" }}
-                                  onClick={() => open("cancel", a)}
+                                  onClick={() => open("cancel", { ...a, cancelReason: "" })}
                                 >
                                   Cancel Appointment
                                 </AnimatedButton>
