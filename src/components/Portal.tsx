@@ -168,7 +168,7 @@ export default function Portal({
   if (!ready)
     return (
       <HorizonPageLoader
-        eyebrow="ChatHeal · Member Portal"
+        eyebrow="Chat Heal · Member Portal"
         label="Making space for your wellbeing…"
       />
     );

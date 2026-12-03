@@ -4,7 +4,7 @@ import * as React from "react";
 import HorizonPageLoader from "./HorizonPageLoader";
 
 export default function PageReloadLoader({
-  eyebrow = "ChatHeal · Holistic Care",
+  eyebrow = "Chat Heal · Holistic Care",
   label = "Preparing your space…",
   minDisplayMs = 720,
 }: {
