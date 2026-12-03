@@ -10,6 +10,7 @@ import {
   Droplets,
   Flame,
   Leaf,
+  Minus,
   Plus,
   RotateCcw,
   ShieldCheck,
@@ -64,6 +65,7 @@ export default function OverviewScreen() {
   const nextAppointment = appointments.find((a) => a.status === "confirmed");
 
   const [waterMl, setWaterMl] = useState<number>(0);
+  const [waterFeedback, setWaterFeedback] = useState<string>("");
   const [hasAssessment, setHasAssessment] = useState<boolean>(false);
   const [assessment, setAssessment] = useState<any>(null);
 
@@ -114,17 +116,25 @@ export default function OverviewScreen() {
 
   const addWater = (amount: number = 250) => {
     setWaterMl((prev) => {
-      const next = Math.min(3500, prev + amount);
+      const next = Math.max(0, Math.min(3500, prev + amount));
       const wKey = waterStorageKey(user?.id);
       if (typeof window !== "undefined" && wKey) {
         localStorage.setItem(wKey, String(next));
       }
       return next;
     });
+    setWaterFeedback(amount > 0 ? `+${amount} ml added!` : `${amount} ml`);
   };
+
+  useEffect(() => {
+    if (!waterFeedback) return;
+    const t = window.setTimeout(() => setWaterFeedback(""), 1400);
+    return () => window.clearTimeout(t);
+  }, [waterFeedback]);
 
   const resetWater = () => {
     setWaterMl(0);
+    setWaterFeedback("Reset to 0 ml");
     const wKey = waterStorageKey(user?.id);
     if (typeof window !== "undefined" && wKey) {
       localStorage.setItem(wKey, "0");
@@ -187,37 +197,54 @@ export default function OverviewScreen() {
                     Your meals, daily habits and personal check-ins, together in one thoughtful space.
                   </HeroText>
 
-                  {/* Quick Concierge Action Dock */}
+                  {/* Quick Action Dock */}
                   <StaggerWrap className="sanctuary-actions" style={{ marginTop: "24px" }}>
-                    {[
-                      {
-                        label: "Log a meal",
-                        icon: Plus,
-                        className: "btn-sanctuary primary",
-                        action: () => open("food", { meal: "Breakfast", grams: 100 }),
-                      },
-                      {
-                        label: "Hydrate (+250ml)",
-                        icon: Droplets,
-                        className: "btn-sanctuary water-btn",
-                        action: () => addWater(250),
-                      },
-                    ].map((btn) => (
-                      <StaggerItem key={btn.label} variant="pop">
-                        <AnimatedButton
-                          className={btn.className}
-                          onClick={btn.action}
+                    <StaggerItem variant="pop">
+                      <AnimatedButton
+                        className="btn-sanctuary primary"
+                        onClick={() => open("food", { meal: "Breakfast", grams: 100 })}
+                      >
+                        <Plus size={15} />
+                        <span>Add Food</span>
+                      </AnimatedButton>
+                    </StaggerItem>
+
+                    <StaggerItem variant="pop">
+                      <div className="water-stepper-pill" title="Tap + to add 1 glass of water (250 ml)">
+                        {waterFeedback && (
+                          <span className="water-pop-toast" role="status">
+                            {waterFeedback}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          className="water-minus-btn"
+                          onClick={() => addWater(-250)}
+                          disabled={waterMl <= 0}
+                          aria-label="Remove 1 glass of water (250 ml)"
+                          title="Undo 250 ml"
                         >
-                          <btn.icon size={15} />
-                          <span>{btn.label}</span>
-                        </AnimatedButton>
-                      </StaggerItem>
-                    ))}
+                          <Minus size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="water-add-trigger"
+                          onClick={() => addWater(250)}
+                        >
+                          <Droplets size={15} />
+                          <span>Add Water (+250ml)</span>
+                          <span className="water-live-count">
+                            {number(waterMl)} ml
+                          </span>
+                        </button>
+                      </div>
+                    </StaggerItem>
+
                     <StaggerItem variant="pop">
                       <motion.div whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
                         <Link href="/appointments" className="btn-sanctuary secondary">
                           <CalendarDays size={15} />
-                          <span>Book Coach Check-in</span>
+                          <span>Book Appointment</span>
                         </Link>
                       </motion.div>
                     </StaggerItem>
@@ -225,15 +252,14 @@ export default function OverviewScreen() {
                       <motion.div whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
                         <Link href={hasAssessment ? "/health-assessment" : "/assessment?returnTo=/wellness"} className="btn-sanctuary secondary" style={{ borderColor: "#24704d", color: "#24704d", background: "#f0f7f1" }}>
                           <ClipboardCheck size={15} />
-                          <span>{hasAssessment ? "Review Information" : "Fill Information"}</span>
+                          <span>{hasAssessment ? "My Health Form" : "Fill Health Form"}</span>
                         </Link>
                       </motion.div>
                     </StaggerItem>
                     <StaggerItem variant="pop">
                       <motion.div whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
                         <Link href="/discover" className="btn-sanctuary glass">
-                         
-                          <span>Longevity Library</span>
+                          <span>Recipes &amp; Guides</span>
                         </Link>
                       </motion.div>
                     </StaggerItem>
@@ -268,7 +294,7 @@ export default function OverviewScreen() {
                         >
                           {vitalityScore}%
                         </motion.span>
-                        <span className="vitality-lbl">Daily Score</span>
+                        <span className="vitality-lbl">Today&apos;s Score</span>
                       </div>
                     </motion.div>
                   </div>
@@ -279,14 +305,14 @@ export default function OverviewScreen() {
                         icon: Flame,
                         theme: "amber",
                         label: `${number(total)} / ${number(targetGoal)} kcal`,
-                        sub: "Energy Flux Target",
+                        sub: "Daily Calories",
                         badge: `${Math.min(100, Math.round((total / targetGoal) * 100))}%`,
                       },
                       {
                         icon: Droplets,
                         theme: "cyan",
                         label: `${number(waterMl)} / 2,500 ml`,
-                        sub: "Hydration Status",
+                        sub: "Water Drunk Today",
                         badge: `${Math.min(100, Math.round((waterMl / 2500) * 100))}%`,
                       },
                       {
@@ -295,10 +321,10 @@ export default function OverviewScreen() {
                         label: (() => {
                           const loggedDays = progress.filter((p) => Number(p.calories) > 0).length;
                           return loggedDays > 0
-                            ? `${loggedDays}-Day Logged`
+                            ? `${loggedDays} Days Logged`
                             : "Fresh Start";
                         })(),
-                        sub: "Consistent Habit",
+                        sub: "This Week",
                         badge: progress.some((p) => Number(p.calories) > 0) ? "Active" : "Day 1",
                       },
                     ].map((item) => (
@@ -330,11 +356,11 @@ export default function OverviewScreen() {
               >
                 <div className="sanctuary-footer-tag">
                   <ShieldCheck size={14} />
-                  <span>Dedicated Clinician Supervised Protocol</span>
+                  <span>Guided by Coach Sujitha C.</span>
                 </div>
                 <div className="sanctuary-footer-tag">
                   <Leaf size={14} />
-                  <span>Circadian Optimization & Whole Food Nutrition</span>
+                  <span>Simple Daily Meals &amp; Healthy Habits</span>
                 </div>
               </motion.div>
             </motion.section>
@@ -352,21 +378,21 @@ export default function OverviewScreen() {
                   <div className="sanctuary-intake-body">
                     <div className="sanctuary-intake-tags">
                       <span className={`sanctuary-intake-badge ${hasAssessment ? "active" : ""}`}>
-                        {hasAssessment ? "✓ Intake Active & Synchronized" : "New Client Protocol"}
+                        {hasAssessment ? "✓ Health Form Saved" : "New Client"}
                       </span>
                       <span className="sanctuary-intake-meta">
-                        {hasAssessment ? `Protocol for ${assessment?.fullName || user?.name || "Client"}` : "13-Point Clinical Assessment"}
+                        {hasAssessment ? `For ${assessment?.fullName || user?.name || "Member"}` : "Quick Health Form"}
                       </span>
                     </div>
                     <h3 className="sanctuary-intake-title">
                       {hasAssessment
-                        ? `Clinical Baseline: ${assessment?.fullName || user?.name || "Member"}`
-                        : "Health, Lifestyle & Diet Assessment"}
+                        ? `Health Profile: ${assessment?.fullName || user?.name || "Member"}`
+                        : "Your Health & Diet Form"}
                     </h3>
                     <p className="sanctuary-intake-desc">
                       {hasAssessment
-                        ? `Primary Goal: "${assessment?.mainGoal || "Personalized Whole-Food Nutrition"}". Synchronized directly with Founder Sujitha C. for your weekly protocol calibrations.`
-                        : "Share your baseline body measurements, daily routine, sleep patterns and food preferences so Sujitha can craft your bespoke whole-food diet chart."}
+                        ? `Your Goal: "${assessment?.mainGoal || "Healthy Whole-Food Diet"}". Shared with Coach Sujitha C. for your weekly diet plan.`
+                        : "Share your height, weight, sleep, and food choices so Coach Sujitha can create your personal meal plan."}
                     </p>
 
                     {/* Dynamic Vitals Pill Rail based on user's assessment queries */}
@@ -414,7 +440,7 @@ export default function OverviewScreen() {
 
                 <div className="sanctuary-intake-action">
                   <Link href={hasAssessment ? "/health-assessment" : "/assessment?returnTo=/wellness"} className="sanctuary-intake-btn">
-                    <span>{hasAssessment ? "View Assessment" : "Fill Information"}</span>
+                    <span>{hasAssessment ? "View Health Form" : "Fill Health Form"}</span>
                     <ArrowRight size={16} />
                   </Link>
                 </div>
@@ -428,12 +454,12 @@ export default function OverviewScreen() {
               <div>
                 <div className="section-heading compact">
                   <div>
-                    <span className="eyebrow">YOUR DAILY NUTRITION</span>
-                    <h2>Today&apos;s Nutritional Balance</h2>
+                    <span className="eyebrow">TODAY&apos;S SUMMARY</span>
+                    <h2>Calories &amp; Nutrients Today</h2>
                   </div>
                   <motion.div whileHover={{ x: 3 }}>
                     <Link href="/diary" className="text-link">
-                      Open full food diary
+                      Open Food Diary
                       <ArrowRight size={15} />
                     </Link>
                   </motion.div>
@@ -444,7 +470,7 @@ export default function OverviewScreen() {
                   <StaggerItem>
                     <AnimatedCard className="stat-card luxury-card calorie-card">
                       <div className="stat-top">
-                        <span className="stat-title">Daily energy</span>
+                        <span className="stat-title">Today&apos;s Calories</span>
                         <motion.span
                           className="stat-badge-icon amber"
                           animate={{ rotate: [0, 10, -8, 0] }}
@@ -503,7 +529,7 @@ export default function OverviewScreen() {
                     const targetMax = [100, 220, 65][i];
                     const percent = Math.min(100, Math.round((n.value / targetMax) * 100));
                     const themes = ["indigo", "amber", "emerald"];
-                    const labels = ["Protein", "Carbs", "Beneficial Fats"];
+                    const labels = ["Protein", "Carbs", "Healthy Fats"];
                     const icons = [Zap, Flame, Leaf];
                     const IconComponent = icons[i];
 
@@ -563,13 +589,13 @@ export default function OverviewScreen() {
                   </motion.div>
                   <div className="hydration-text">
                     <div className="hydration-title-row">
-                      <h3>Daily Cellular Hydration</h3>
+                      <h3>Today&apos;s Water Intake</h3>
                       <FloatingBadge className="hydration-status-tag">
-                        {Math.round((waterMl / 2500) * 100)}% Reached
+                        {Math.round(waterMl / 250)} / 10 glasses ({Math.round((waterMl / 2500) * 100)}%)
                       </FloatingBadge>
                     </div>
                     <p>
-                      Adequate water intake accelerates metabolic clearance, enhances cognitive focus, and supports digestion.
+                      Tap <strong>+1 Glass (250 ml)</strong> or <strong>+1 Bottle (500 ml)</strong> each time you drink water today.
                     </p>
                     <div className="hydration-progress-bar">
                       <ProgressBar
@@ -593,16 +619,27 @@ export default function OverviewScreen() {
                     <span>/ 2,500 ml</span>
                   </div>
                   <div className="hydration-buttons">
+                    <AnimatedButton
+                      className="btn-water-reset"
+                      onClick={() => addWater(-250)}
+                      disabled={waterMl <= 0}
+                    >
+                      <span title="Remove 250 ml" style={{ display: "inline-flex" }}>
+                        <Minus size={13} />
+                      </span>
+                    </AnimatedButton>
                     <AnimatedButton className="btn-water-quick" onClick={() => addWater(250)}>
                       <Plus size={14} />
-                      <span>+250 ml</span>
+                      <span>1 Glass (250 ml)</span>
                     </AnimatedButton>
                     <AnimatedButton className="btn-water-quick" onClick={() => addWater(500)}>
                       <Plus size={14} />
-                      <span>+500 ml</span>
+                      <span>1 Bottle (500 ml)</span>
                     </AnimatedButton>
                     <AnimatedButton className="btn-water-reset" onClick={resetWater}>
-                      <RotateCcw size={13} />
+                      <span title="Reset today's water" style={{ display: "inline-flex" }}>
+                        <RotateCcw size={13} />
+                      </span>
                     </AnimatedButton>
                   </div>
                 </div>
@@ -618,8 +655,8 @@ export default function OverviewScreen() {
                 <AnimatedCard className="panel chart-panel luxury-panel" delay={0}>
                   <div className="section-heading">
                     <div>
-                      <span className="eyebrow">METABOLIC ADHERENCE</span>
-                      <h2>7-Day Balance & Consistency</h2>
+                      <span className="eyebrow">WEEKLY SUMMARY</span>
+                      <h2>Last 7 Days Calories</h2>
                     </div>
                     <FloatingBadge className="pill gold-pill">
                       Goal: {number(targetGoal)} kcal / day
@@ -631,11 +668,11 @@ export default function OverviewScreen() {
                   <div className="chart-legend-luxury">
                     <div className="legend-item">
                       <span className="legend-indicator fill" />
-                      <span>Logged Daily Intake</span>
+                      <span>Food Logged</span>
                     </div>
                     <div className="legend-item">
                       <span className="legend-indicator line" />
-                      <span>Personalized Target ({number(targetGoal)} kcal)</span>
+                      <span>Daily Goal ({number(targetGoal)} kcal)</span>
                     </div>
                   </div>
                 </AnimatedCard>
@@ -643,14 +680,14 @@ export default function OverviewScreen() {
                 {/* Coach Concierge Suite */}
                 <AnimatedCard className="next-session panel luxury-panel concierge-card" delay={0.06}>
                   <div className="concierge-card-badge">
-                    <span className="eyebrow">PERSONAL CONCIERGE</span>
+                    <span className="eyebrow">YOUR COACH</span>
                     <FloatingBadge className="verified-shield">
                       <ShieldCheck size={14} />
                       <span>Verified Coach</span>
                     </FloatingBadge>
                   </div>
 
-                  <h2>Your Next Coaching Touchpoint</h2>
+                  <h2>Next Video Session</h2>
 
                   {nextAppointment ? (
                     <div className="coach-booking-luxury">
@@ -667,9 +704,9 @@ export default function OverviewScreen() {
                           <Leaf size={24} />
                         </motion.span>
                         <div className="coach-info">
-                          <b>Clinical Wellness Coach</b>
-                          <small>1-on-1 Personalized Telehealth Session</small>
-                          <span className="coach-tag">High Definition Video Consult</span>
+                          <b>Coach Sujitha C.</b>
+                          <small>1-on-1 Video Consultation</small>
+                          <span className="coach-tag">Private Video Call</span>
                         </div>
                       </motion.div>
 
@@ -688,14 +725,14 @@ export default function OverviewScreen() {
                           <motion.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                             <Link className="btn primary luxury-btn wide" href="/sessions">
                               <Video size={16} />
-                              <span>Join Private Telehealth Suite</span>
+                              <span>Join Video Call</span>
                             </Link>
                           </motion.div>
                         </StaggerItem>
                         <StaggerItem>
                           <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                             <Link className="btn secondary luxury-btn-outline wide" href="/appointments">
-                              <span>Reschedule or View Agenda</span>
+                              <span>Change Time / View Details</span>
                               <ArrowUpRight size={14} />
                             </Link>
                           </motion.div>
@@ -712,12 +749,12 @@ export default function OverviewScreen() {
                         <CalendarDays size={32} />
                       </motion.div>
                       <p>
-                        Have questions about micronutrients, intermittent fasting, or exercise synergy?
-                        Book an exclusive 30-minute check-in with your clinical coach.
+                        Have questions about your diet, meals, or workouts?
+                        Book a 30-minute video call with Coach Sujitha.
                       </p>
                       <motion.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                         <Link href="/appointments" className="btn primary luxury-btn wide">
-                          <span>Schedule Coaching Consultation</span>
+                          <span>Book Appointment</span>
                           <ArrowRight size={15} />
                         </Link>
                       </motion.div>
@@ -726,7 +763,7 @@ export default function OverviewScreen() {
 
                   <p className="concierge-fine-print">
                     <ShieldCheck size={13} />
-                    <span>End-to-end encrypted private telehealth consultations.</span>
+                    <span>Your video call is private and secure.</span>
                   </p>
                 </AnimatedCard>
               </div>
@@ -739,12 +776,12 @@ export default function OverviewScreen() {
               <section className="recommendations panel luxury-panel">
                 <div className="section-heading">
                   <div>
-                    <span className="eyebrow">CURATED LONGEVITY WISDOM</span>
-                    <h2>Handpicked for Your Journey</h2>
+                    <span className="eyebrow">FOR YOU</span>
+                    <h2>Recommended Recipes &amp; Guides</h2>
                   </div>
                   <motion.div whileHover={{ x: 4 }}>
                     <Link href="/discover" className="text-link">
-                      Explore entire wellness library
+                      See All Recipes &amp; Guides
                       <ArrowRight size={16} />
                     </Link>
                   </motion.div>
@@ -769,11 +806,11 @@ export default function OverviewScreen() {
                   <Sparkles size={22} strokeWidth={2.2} />
                 </motion.div>
                 <div className="wisdom-text">
-                  <span className="wisdom-kicker">DAILY LONGEVITY RITUAL</span>
+                  <span className="wisdom-kicker">DAILY TIP</span>
                   <blockquote>
-                    &ldquo;Small, mindful choices repeated each day quietly compound into extraordinary health, vitality, and peace of mind.&rdquo;
+                    &ldquo;Small healthy choices repeated each day quietly build lasting health, energy, and peace of mind.&rdquo;
                   </blockquote>
-                  <cite>— ChatHeal Clinical Health Philosophy</cite>
+                  <cite>— Chat Heal Wellness</cite>
                 </div>
               </motion.div>
             </FadeUp>
