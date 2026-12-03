@@ -410,8 +410,8 @@ export default function HealthAssessmentEditor({
       style={{
         minHeight: "100%",
         background:
-          "radial-gradient(circle at top center, #edf5ee 0%, #f6f9f6 65%, #f9fbf9 100%)",
-        padding: "14px 10px 36px",
+          "radial-gradient(circle at top center, #edf6ef 0%, #f6faf7 58%, #fafcfa 100%)",
+        padding: "16px 14px 44px",
         boxSizing: "border-box",
       }}
     >
@@ -422,7 +422,9 @@ export default function HealthAssessmentEditor({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: "22px",
+            flexWrap: "wrap",
+            gap: "10px",
+            marginBottom: "24px",
           }}
         >
           <button
@@ -433,21 +435,30 @@ export default function HealthAssessmentEditor({
               border: "1px solid #d5e2d8",
               color: "#16302b",
               borderRadius: "999px",
-              padding: "9px 16px",
-              fontSize: "13px",
-              fontWeight: 600,
+              height: "38px",
+              padding: "0 15px",
+              fontSize: "12.5px",
+              fontWeight: 650,
               display: "inline-flex",
               alignItems: "center",
               gap: "7px",
+              whiteSpace: "nowrap",
               cursor: "pointer",
-              boxShadow: "0 2px 8px rgba(22, 48, 43, 0.04)",
+              boxShadow: "0 2px 8px rgba(22, 48, 43, 0.05)",
             }}
           >
             <ArrowLeft size={14} />
-            Return to Profile
+            <span>Return to Profile</span>
           </button>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
             <button
               type="button"
               onClick={() =>
@@ -460,81 +471,94 @@ export default function HealthAssessmentEditor({
                 border: "1px solid #d5e2d8",
                 color: "#16302b",
                 borderRadius: "999px",
-                padding: "7px 14px",
+                height: "36px",
+                padding: "0 14px",
                 fontSize: "12px",
                 fontWeight: 700,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
+                whiteSpace: "nowrap",
                 cursor: "pointer",
+                boxShadow: "0 2px 6px rgba(22, 48, 43, 0.04)",
               }}
               title="Download / Save filled assessment fields as PDF"
             >
               <Printer size={13} />
-              Save PDF
+              <span>Save PDF</span>
             </button>
             <span
               style={{
-                background: "#e4f3e8",
-                border: "1px solid #c5e4cd",
-                color: "#0d7261",
+                background: "linear-gradient(135deg, #e5f5ea 0%, #dcf2e6 100%)",
+                border: "1px solid #bfe3cc",
+                color: "#0b6653",
                 borderRadius: "999px",
-                padding: "7px 14px",
+                height: "36px",
+                padding: "0 14px",
                 fontSize: "12px",
                 fontWeight: 700,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
+                whiteSpace: "nowrap",
               }}
             >
               <Sparkles size={13} />
-              13-Section Intake Form
+              <span>13-Section Intake</span>
             </span>
           </div>
         </div>
 
         {/* Centered Editorial Header */}
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
+        <div
+          style={{
+            textAlign: "center",
+            marginBottom: "24px",
+            padding: "4px 6px",
+          }}
+        >
           <span
             style={{
               display: "inline-flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: "6px",
               background: "#e4f3e8",
-              color: "#0d7261",
+              border: "1px solid #cce6d5",
+              color: "#0b6653",
               padding: "6px 14px",
               borderRadius: "999px",
-              fontSize: "11px",
+              fontSize: "10.5px",
               fontWeight: 800,
-              letterSpacing: "0.08em",
+              letterSpacing: "0.09em",
               textTransform: "uppercase",
+              whiteSpace: "nowrap",
               marginBottom: "14px",
             }}
           >
             <ShieldCheck size={13} />
-            HEALTH, LIFESTYLE &amp; DIET ASSESSMENT FORM
+            <span>CLINICAL HEALTH &amp; DIET INTAKE</span>
           </span>
           <h1
             style={{
-              margin: 0,
-              fontSize: "clamp(28px, 4vw, 40px)",
+              margin: "0 auto",
+              maxWidth: "620px",
+              fontSize: "clamp(25px, 4.4vw, 38px)",
               fontWeight: 800,
-              color: "#16302b",
-              lineHeight: 1.12,
-              letterSpacing: "-0.02em",
+              color: "#133c2e",
+              lineHeight: 1.15,
+              letterSpacing: "-0.022em",
             }}
           >
-            Health, Lifestyle &amp; Diet
-            <br />
-            Assessment
+            Health, Lifestyle &amp; Diet Assessment
           </h1>
           <p
             style={{
-              margin: "12px auto 0",
-              maxWidth: "580px",
-              fontSize: "14px",
+              margin: "10px auto 0",
+              maxWidth: "560px",
+              fontSize: "13.5px",
               color: "#526862",
-              lineHeight: 1.55,
+              lineHeight: 1.6,
             }}
           >
             Complete all 13 clinical assessment sections &amp; declaration below.
@@ -548,16 +572,16 @@ export default function HealthAssessmentEditor({
           style={{
             background: "#ffffff",
             borderRadius: "20px",
-            border: "1px solid #e1ebe3",
+            border: "1px solid #dfeae2",
             boxShadow: "0 12px 32px rgba(22, 48, 43, 0.05)",
-            padding: "16px 20px",
-            marginBottom: "20px",
+            padding: "clamp(14px, 2.5vw, 20px)",
+            marginBottom: "18px",
           }}
         >
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
               gap: "8px",
               marginBottom: "14px",
             }}
