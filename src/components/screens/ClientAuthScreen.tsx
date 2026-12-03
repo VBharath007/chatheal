@@ -17,6 +17,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { api, demoUser } from "@/lib/api";
+import {
+  evaluatePasswordStrength,
+  generateStrongPassword,
+} from "@/lib/passwordStrength";
 import SubscriptionModal from "@/components/store/SubscriptionModal";
 import styles from "@/components/store/ClientAuth.module.css";
 
@@ -85,8 +89,8 @@ export default function ClientAuthScreen({
   const [successMsg, setSuccessMsg] = useState("");
 
   const defaultEmail = admin ? "coach@chatheal.local" : "client@chatheal.local";
-  const defaultPassword = "ChatHeal@2026";
   const defaultPhone = "+91 98765 43210";
+  const signupStrength = evaluatePasswordStrength(form.password || "");
 
   // Clear stale error/credentials cleanly on mode switches instead of auto-filling prior/demo user
   useEffect(() => {
@@ -100,14 +104,11 @@ export default function ClientAuthScreen({
     setError("");
   };
 
-  const handleFillDemo = (overrideTab?: "email" | "mobile") => {
-    const tab = overrideTab || activeTab;
-    const targetVal = tab === "mobile" ? defaultPhone : defaultEmail;
-    update("email", targetVal);
-    update("password", defaultPassword);
-    setDemoFilledToast(true);
+  const handleSuggestStrongPassword = () => {
+    const generated = generateStrongPassword(16);
+    update("password", generated);
+    setShowPassword(true);
     setError("");
-    setTimeout(() => setDemoFilledToast(false), 2400);
   };
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
@@ -148,18 +149,8 @@ export default function ClientAuthScreen({
         msg,
       );
       if (isOffline) {
-        const lower = emailValue.toLowerCase();
-        if (
-          lower === "client@chatheal.local" &&
-          passwordValue === "ChatHeal@2026"
-        ) {
-          sessionStorage.setItem(sessionKey, "demo");
-          setDemo(true);
-          setUser(demoUser(admin));
-          return;
-        }
         setError(
-          "Invalid email or password. Default: client@chatheal.local / ChatHeal@2026",
+          "Unable to reach login server right now. Please try again or enter the Demo Workspace.",
         );
       } else {
         setError(msg);
@@ -181,8 +172,13 @@ export default function ClientAuthScreen({
       setError("Please enter your full name (at least 2 characters).");
       return;
     }
-    if (rawPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+    const pwEval = evaluatePasswordStrength(rawPassword);
+    if (!pwEval.isStrong) {
+      setError(
+        pwEval.isBlockedWeak
+          ? "That password is too common and flagged by Chrome. Click 'Suggest Strong Password' or enter a unique 10+ char password."
+          : "Use at least 10 characters with uppercase, lowercase, a number, and a special character (e.g. @, #, !).",
+      );
       return;
     }
 
@@ -415,26 +411,22 @@ export default function ClientAuthScreen({
                       </button>
                     </div>
 
-                    {/* Meta Row: Demo Fill & Forgot Password */}
+                    {/* Meta Row: Instant Demo Preview & Forgot Password */}
                     <div className={styles.metaRow}>
                       <button
                         type="button"
-                        onClick={() => handleFillDemo()}
+                        onClick={handleLaunchDemo}
                         className={styles.demoFillHint}
                       >
-                        {demoFilledToast ? (
-                          <>
-                            <Check size={11} />
-                            <span>Filled (ChatHeal@2026)</span>
-                          </>
-                        ) : (
-                          <span>Quick Fill (ChatHeal@2026)</span>
-                        )}
+                        <Sparkles size={11} />
+                        <span>Try Demo Workspace</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={handleLaunchDemo}
+                        onClick={() =>
+                          setError("Use Settings -> Change Password inside your portal, or contact Coach Sujitha to reset your password.")
+                        }
                         className={styles.forgotLink}
                       >
                         Forgot password?
@@ -618,7 +610,7 @@ export default function ClientAuthScreen({
                       <input
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
-                        placeholder="Create Password"
+                        placeholder="Create Strong Password (10+ chars)"
                         value={form.password ?? ""}
                         onChange={(e) => update("password", e.target.value)}
                         className={styles.textInput}
@@ -633,6 +625,35 @@ export default function ClientAuthScreen({
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
+
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, margin: "-2px 0 8px" }}>
+                      <button
+                        type="button"
+                        onClick={handleSuggestStrongPassword}
+                        className={styles.demoFillHint}
+                      >
+                        <Sparkles size={11} />
+                        <span>Suggest Strong Password</span>
+                      </button>
+                      {form.password && (
+                        <span style={{ fontSize: 11.5, fontWeight: 700, color: signupStrength.color }}>
+                          {signupStrength.isBlockedWeak ? "Weak / Breached" : signupStrength.label}
+                        </span>
+                      )}
+                    </div>
+
+                    {form.password && (
+                      <div style={{ height: 5, borderRadius: 999, background: "#e2e8f0", overflow: "hidden", marginBottom: 8 }}>
+                        <div
+                          style={{
+                            width: `${(signupStrength.score / 5) * 100}%`,
+                            height: "100%",
+                            background: signupStrength.color,
+                            transition: "width 0.2s ease",
+                          }}
+                        />
+                      </div>
+                    )}
 
                     {/* Error Alert */}
                     {error && <p className={styles.errorMsg}>{error}</p>}
