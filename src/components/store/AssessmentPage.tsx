@@ -3,7 +3,8 @@
 import { useState, useId, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { api, assessmentStorageKey } from "@/lib/api";
 import { computeLocalPlanRecommendation, type PlanRecommendation } from "@/lib/planRecommendation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -84,7 +85,15 @@ const WELLNESS_GOALS: GoalOption[] = [
 ];
 
 export default function AssessmentPage() {
+  const router = useRouter();
   const otherConditionId = useId();
+  const [sessionUser, setSessionUser] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+  } | null>(null);
+  const [returnTarget, setReturnTarget] = useState("/wellness");
   // Form State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -113,6 +122,28 @@ export default function AssessmentPage() {
   const [assessmentRecord, setAssessmentRecord] = useState<any | null>(null);
   const [lookupEmail, setLookupEmail] = useState("");
   const [lookupBusy, setLookupBusy] = useState(false);
+
+  useEffect(() => {
+    try {
+      const rawReturn = new URLSearchParams(window.location.search).get("returnTo") || "";
+      if (rawReturn.startsWith("/") && !rawReturn.startsWith("//")) {
+        setReturnTarget(rawReturn);
+      }
+    } catch {}
+
+    let active = true;
+    api("/auth/session")
+      .then((res) => {
+        if (!active || !res?.user || res.user.role !== "client") return;
+        setSessionUser(res.user);
+        setFullName((prev) => (prev.trim() ? prev : res.user.name || ""));
+        setEmail((prev) => (prev.trim() ? prev : res.user.email || ""));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [selectedPayPkg, setSelectedPayPkg] = useState("3-Month Metabolic Reset");
   const [payBusy, setPayBusy] = useState(false);
   const [liveRec, setLiveRec] = useState<PlanRecommendation>(() =>
@@ -295,6 +326,14 @@ export default function AssessmentPage() {
     }
 
     setIsSubmitting(true);
+    // Open WhatsApp target synchronously inside click gesture so popup blockers do not block auto-send
+    let waWindow: Window | null = null;
+    try {
+      waWindow = window.open("about:blank", "_blank");
+      if (waWindow) waWindow.opener = null;
+    } catch {
+      waWindow = null;
+    }
 
     const submissionData = {
       fullName: fullName.trim(),
@@ -348,8 +387,33 @@ export default function AssessmentPage() {
           `✨ Recommended Plan: ${finalPlan}\n\n` +
           `Looking forward to our personalized consultation call.`,
       )}`;
-      window.location.assign(finalWaUrl);
+
+      if (sessionUser?.id) {
+        try {
+          const linkedPayload = created?.data || submissionData;
+          localStorage.setItem(
+            assessmentStorageKey(sessionUser.id),
+            JSON.stringify(linkedPayload),
+          );
+          window.dispatchEvent(new Event("chatheal-assessment-linked"));
+        } catch {}
+
+        if (waWindow && !waWindow.closed) {
+          waWindow.location.href = finalWaUrl;
+        } else {
+          window.open(finalWaUrl, "_blank", "noopener,noreferrer");
+        }
+        router.replace(returnTarget);
+      } else {
+        if (waWindow && !waWindow.closed) {
+          waWindow.close();
+        }
+        window.location.assign(finalWaUrl);
+      }
     } catch (err) {
+      try {
+        if (waWindow && !waWindow.closed) waWindow.close();
+      } catch {}
       setErrorMsg((err as Error)?.message || "Could not submit assessment. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -404,7 +468,7 @@ export default function AssessmentPage() {
             <span className={styles.badgePill}>
               <Sparkles size={13} /> Quick Intake
             </span>
-            <Link href="/contact" className={styles.returnBtn}>
+            <Link href={sessionUser ? returnTarget : "/contact"} className={styles.returnBtn}>
               <ArrowLeft size={14} />
               <span className={styles.returnBtnTextFull}>Return to Portal</span>
               <span className={styles.returnBtnTextShort}>Portal</span>
@@ -952,10 +1016,23 @@ export default function AssessmentPage() {
             </p>
 
             <div style={{ display: "flex", justifyContent: "center", gap: "10px", flexWrap: "wrap", marginBottom: "18px" }}>
-              <Link href="/wellness" className={styles.whatsappCta} style={{ background: "#0d7261" }}>
-                <span>Sign Up / Login to Portal</span>
+              <Link
+                href={sessionUser ? returnTarget : "/wellness"}
+                className={styles.whatsappCta}
+                style={{ background: "#0d7261" }}
+              >
+                <span>{sessionUser ? "Return to Your Portal" : "Sign Up / Login to Portal"}</span>
                 <ArrowRight size={16} />
               </Link>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryReturnBtn}
+              >
+                <MessageCircle size={15} />
+                <span>Send to Admin WhatsApp</span>
+              </a>
               <button
                 type="button"
                 className={styles.secondaryReturnBtn}

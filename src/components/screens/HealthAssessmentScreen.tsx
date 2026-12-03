@@ -416,7 +416,7 @@ I confirm that the information provided above is accurate to the best of my know
               <Edit3 size={16} />
               <span>Fill Complete 13-Section Form Here</span>
             </button>
-            <Link href="/assessment" className={styles.btnActionSecondary}>
+            <Link href="/assessment?returnTo=/health-assessment" className={styles.btnActionSecondary}>
               <Sparkles size={16} />
               <span>Quick Intake Form</span>
               <ChevronRight size={16} />

@@ -223,7 +223,7 @@ export default function OverviewScreen() {
                     </StaggerItem>
                     <StaggerItem variant="pop">
                       <motion.div whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
-                        <Link href={hasAssessment ? "/health-assessment" : "/assessment"} className="btn-sanctuary secondary" style={{ borderColor: "#24704d", color: "#24704d", background: "#f0f7f1" }}>
+                        <Link href={hasAssessment ? "/health-assessment" : "/assessment?returnTo=/wellness"} className="btn-sanctuary secondary" style={{ borderColor: "#24704d", color: "#24704d", background: "#f0f7f1" }}>
                           <ClipboardCheck size={15} />
                           <span>{hasAssessment ? "Review Information" : "Fill Information"}</span>
                         </Link>
@@ -413,7 +413,7 @@ export default function OverviewScreen() {
                 </div>
 
                 <div className="sanctuary-intake-action">
-                  <Link href={hasAssessment ? "/health-assessment" : "/assessment"} className="sanctuary-intake-btn">
+                  <Link href={hasAssessment ? "/health-assessment" : "/assessment?returnTo=/wellness"} className="sanctuary-intake-btn">
                     <span>{hasAssessment ? "View Assessment" : "Fill Information"}</span>
                     <ArrowRight size={16} />
                   </Link>
