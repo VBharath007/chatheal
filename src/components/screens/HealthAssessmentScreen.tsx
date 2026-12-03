@@ -354,9 +354,9 @@ I confirm that the information provided above is accurate to the best of my know
           <div className={styles.emptyIconCircle}>
             <ClipboardCheck size={36} />
           </div>
-          <h2 className={styles.emptyHeading}>Your Health Assessment is Pending</h2>
+          <h2 className={styles.emptyHeading}>Please Complete Your Health Form</h2>
           <p className={styles.emptyText}>
-            You haven&apos;t completed your 13-point clinical health intake yet. Complete it once to calibrate your personalized BMR calories, nutrient distribution, and sync directly with Dietitian Sujitha C.
+            You have not filled out your health form yet. Complete it once so Dietitian Sujitha C. can check your calorie needs and make your personal diet plan.
           </p>
 
           <form
@@ -556,19 +556,19 @@ I confirm that the information provided above is accurate to the best of my know
             <div className={styles.heroTitles}>
               <span className={styles.heroKicker}>
                 <Award size={12} />
-                CLINICAL HEALTH PROFILE &amp; ASSESSMENT
+                MY HEALTH &amp; DIET PROFILE
               </span>
               <h1 className={styles.heroHeading}>
-                {user?.name || data.fullName || "Client"}&rsquo;s Assessment Baseline
+                {user?.name || data.fullName || "Client"}&rsquo;s Health Profile
               </h1>
               <p className={styles.heroSubtitle}>
-                Your complete 13-point anthropometric measurements, circadian sleep rhythm, digestive health history, and nutrition schedule recorded and verified with Dietitian Sujitha C.
+                Your body measurements, sleep timing, health history, and food habits saved and reviewed with Dietitian Sujitha C.
               </p>
 
               <div className={styles.heroMetaRow}>
                 <span className={styles.syncBadge}>
                   <span className={styles.pulseDot} />
-                  Synchronized with Coach Sujitha C.
+                  Shared with Coach Sujitha C.
                 </span>
                 {data.bloodGroup && (
                   <span className={styles.metaPill}>
@@ -621,10 +621,10 @@ I confirm that the information provided above is accurate to the best of my know
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.btnActionWhatsApp}
-                title="Send full clinical assessment to Sujitha on WhatsApp"
+                title="Send your health form to Sujitha on WhatsApp"
               >
                 <Send size={15} />
-                <span>Transmit to Sujitha</span>
+                <span>Send to Sujitha</span>
               </a>
 
               <button
@@ -692,9 +692,9 @@ I confirm that the information provided above is accurate to the best of my know
                 <Utensils size={20} />
               </div>
               <div className={styles.kpiBody}>
-                <span className={styles.kpiLabel}>Dietary Protocol</span>
+                <span className={styles.kpiLabel}>Food Style</span>
                 <span className={styles.kpiValue}>
-                  {data.dietType || "Whole-Food"}
+                  {data.dietType || "Balanced"}
                 </span>
                 <span className={styles.kpiSub}>
                   {data.foodAllergies === "Yes" ? `Allergies: ${data.allergiesDetails || "Yes"}` : "No Food Allergies"}
@@ -707,12 +707,12 @@ I confirm that the information provided above is accurate to the best of my know
                 <Flame size={20} />
               </div>
               <div className={styles.kpiBody}>
-                <span className={styles.kpiLabel}>Primary Health Goal</span>
+                <span className={styles.kpiLabel}>Main Health Goal</span>
                 <span className={styles.kpiValue} style={{ fontSize: "15px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "160px" }}>
-                  {data.mainGoal || "Metabolic Wellness"}
+                  {data.mainGoal || "Stay Healthy"}
                 </span>
                 <span className={styles.kpiSub}>
-                  {data.planDuration ? `${data.planDuration} Plan` : "Coaching Track"}
+                  {data.planDuration ? `${data.planDuration} Plan` : "Personal Plan"}
                 </span>
               </div>
             </div>
@@ -723,12 +723,12 @@ I confirm that the information provided above is accurate to the best of my know
         <div className={styles.navRail}>
           {[
             ["all", "All Sections", ClipboardCheck],
-            ["vitals", "1–2. Biometrics & BMI", Scale],
+            ["vitals", "1–2. Body & BMI", Scale],
             ["sleep", "3–4. Work & Sleep", Moon],
-            ["clinical", "5. Clinical Health", Heart],
+            ["clinical", "5. Health History", Heart],
             ["fitness", "6–7. Exercise & Yoga", Dumbbell],
-            ["nutrition", "8–10. Diet & Meals", Utensils],
-            ["goals", "11–13. Plan & Declaration", Award],
+            ["nutrition", "8–10. Food & Meals", Utensils],
+            ["goals", "11–13. Plan & Confirm", Award],
           ].map(([id, label, IconComponent]: any) => (
             <button
               key={id}
@@ -979,7 +979,7 @@ I confirm that the information provided above is accurate to the best of my know
                 </div>
                 <div className={styles.panelTitleWrap}>
                   <span className={styles.panelEyebrow}>SECTIONS 05 – 06 · HEALTH &amp; MEDITATION</span>
-                  <h2 className={styles.panelTitle}>Clinical &amp; Digestion History</h2>
+                  <h2 className={styles.panelTitle}>Health &amp; Digestion History</h2>
                 </div>
                 {renderUpdatePill(2)}
               </div>

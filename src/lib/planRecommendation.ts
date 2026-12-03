@@ -86,9 +86,9 @@ export function computeLocalPlanRecommendation(data: Record<string, any> = {}): 
   ) {
     return {
       recommendedPlan: "Complete Wellness Plan",
-      rationale: `Recommended for multi-condition & multi-goal care (${conditions.map((c) => CONDITION_LABELS[c] || c).join(", ") || "holistic health"}) with a ${dietLabel} protocol.`,
-      focusHighlights: ["Multi-System Care", `${dietLabel} Anti-Inflammatory Meals`, "Hormone & Gut Synergy"],
-      source: "Clinical Rule Matrix",
+      rationale: `Recommended for your selected health goals and concerns (${conditions.map((c) => CONDITION_LABELS[c] || c).join(", ") || "overall health"}) with a ${dietLabel} meal plan.`,
+      focusHighlights: ["Complete Care", `${dietLabel} Healthy Meals`, "Hormone & Gut Support"],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (
@@ -97,63 +97,63 @@ export function computeLocalPlanRecommendation(data: Record<string, any> = {}): 
   ) {
     return {
       recommendedPlan: "Therapeutic Nutrition Plan",
-      rationale: `Clinically focused ${dietLabel} protocol designed for biomarker reversal and liver/metabolic marker stabilization.`,
-      focusHighlights: ["Biomarker Reversal", "Low-Glycemic Hepatic Care", `${dietLabel} Whole Foods`],
-      source: "Clinical Rule Matrix",
+      rationale: `Focused ${dietLabel} meal plan made to support blood sugar, liver health, cholesterol, and blood pressure.`,
+      focusHighlights: ["Heart & Sugar Care", "Liver-Friendly Foods", `${dietLabel} Home Meals`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (has(conditions, "pcod", "thyroid") || (has(goals, "hormone_balance") && !hasWeight && !hasGut)) {
     return {
       recommendedPlan: "Hormone Balance Plan",
-      rationale: `Targeted endocrine-supportive ${dietLabel} nutrition to regulate cycles, insulin sensitivity, and thyroid metabolism.`,
-      focusHighlights: ["Endocrine & Cycle Support", "Insulin-Balancing Meals", `${dietLabel} Micronutrients`],
-      source: "Clinical Rule Matrix",
+      rationale: `Targeted ${dietLabel} diet plan to help balance hormones, support regular periods, and improve thyroid energy.`,
+      focusHighlights: ["Hormone & Cycle Support", "Balanced Blood Sugar", `${dietLabel} Nutrients`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (hasWeight && hasGut && !hasTherapeuticCond && !has(conditions, "pcod", "thyroid")) {
     return {
       recommendedPlan: "Weight Loss + Gut Health Plan",
-      rationale: `Dual-action ${dietLabel} plan pairing gentle gut microbiome healing and bloat relief with sustainable fat loss.`,
-      focusHighlights: ["De-Bloating Gut Protocol", "Sustainable Calorie Deficit", `${dietLabel} Fiber & Protein`],
-      source: "Clinical Rule Matrix",
+      rationale: `A balanced ${dietLabel} plan that relieves bloating and improves digestion while helping you lose weight steadily.`,
+      focusHighlights: ["Light Digestion", "Healthy Weight Loss", `${dietLabel} Fiber & Protein`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (hasGut && !hasWeight && !hasTherapeuticCond) {
     return {
       recommendedPlan: "Gut Health Plan",
-      rationale: `Microbiome-restorative ${dietLabel} nutrition crafted to calm acidity, IBS, and bloating while boosting absorption.`,
-      focusHighlights: ["Microbiome Restoration", "Bloat & Acidity Relief", `${dietLabel} Gut-Friendly Meals`],
-      source: "Clinical Rule Matrix",
+      rationale: `Gentle ${dietLabel} meals designed to calm acidity, gas, and bloating while improving digestion.`,
+      focusHighlights: ["Better Digestion", "Acidity & Bloat Relief", `${dietLabel} Gut-Friendly Meals`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (hasWeight && !hasMuscle) {
     return {
       recommendedPlan: "Weight Loss Plan",
-      rationale: `Structured calorie-calibrated ${dietLabel} fat-loss protocol built for stubborn fat and inch reduction without starvation.`,
-      focusHighlights: ["Sustainable Fat Loss", "Satiety & High Fiber", `${dietLabel} Portion Calibration`],
-      source: "Clinical Rule Matrix",
+      rationale: `A practical, filling ${dietLabel} meal plan built for steady fat loss and inch loss without skipping meals.`,
+      focusHighlights: ["Steady Weight Loss", "Filling High-Fiber Meals", `${dietLabel} Portion Control`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (hasMuscle && !hasTherapeuticCond) {
     return {
       recommendedPlan: "Muscle Gain Plan",
-      rationale: `Protein-prioritized ${dietLabel} strength and lean toning nutrition supporting muscle recovery and metabolic rate.`,
-      focusHighlights: ["High-Bioavailability Protein", "Lean Muscle Recovery", `${dietLabel} Strength Fuel`],
-      source: "Clinical Rule Matrix",
+      rationale: `Protein-rich ${dietLabel} nutrition to build strength, tone your body, and recover faster after workouts.`,
+      focusHighlights: ["Rich Protein Meals", "Strength & Recovery", `${dietLabel} Fitness Fuel`],
+      source: "Chat Heal Plan Guide",
     };
   }
   if (goals.length >= 2 || conditions.length >= 2) {
     return {
       recommendedPlan: "Complete Wellness Plan",
-      rationale: `Integrated ${dietLabel} wellness chart addressing all selected health concerns and vitality goals together.`,
-      focusHighlights: ["Holistic Wellness", `${dietLabel} Daily Nutrition`, "Root-Cause Balance"],
-      source: "Clinical Rule Matrix",
+      rationale: `A complete ${dietLabel} daily meal plan designed around all the health goals and concerns you picked.`,
+      focusHighlights: ["All-in-One Care", `${dietLabel} Daily Meals`, "Long-Term Health"],
+      source: "Chat Heal Plan Guide",
     };
   }
   return {
     recommendedPlan: "Custom Diet & Nutrition Plan",
-    rationale: `Tailored ${dietLabel} nutrition protocol aligned with your health profile and lifestyle goals.`,
-    focusHighlights: [`${dietLabel} Meal Structure`, "Personalized Macro Balance"],
-    source: "Clinical Rule Matrix",
+    rationale: `A personal ${dietLabel} meal plan matched to your health details and daily routine.`,
+    focusHighlights: [`${dietLabel} Meal Plan`, "Balanced Nutrition"],
+    source: "Chat Heal Plan Guide",
   };
 }

@@ -539,7 +539,7 @@ export default function HealthAssessmentEditor({
             }}
           >
             <ShieldCheck size={13} />
-            <span>CLINICAL HEALTH &amp; DIET INTAKE</span>
+            <span>HEALTH &amp; DIET FORM</span>
           </span>
           <h1
             style={{
@@ -552,7 +552,7 @@ export default function HealthAssessmentEditor({
               letterSpacing: "-0.022em",
             }}
           >
-            Health, Lifestyle &amp; Diet Assessment
+            Your Health, Lifestyle &amp; Diet Form
           </h1>
           <p
             style={{
@@ -563,9 +563,7 @@ export default function HealthAssessmentEditor({
               lineHeight: 1.6,
             }}
           >
-            Complete all 13 clinical assessment sections &amp; declaration below.
-            Dietitian Sujitha C. uses these exact details to craft your bespoke
-            diet chart.
+            Please fill in all 13 short sections below. Dietitian Sujitha C. uses these details to make your personal diet chart.
           </p>
         </div>
 

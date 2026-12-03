@@ -53,30 +53,30 @@ export default function Team() {
           </Reveal>
 
           <Reveal className="gl-coach-story">
-            <span className="gl-kicker">PERSONALIZED NUTRITION PHILOSOPHY</span>
+            <span className="gl-kicker">OUR APPROACH TO FOOD</span>
             <h2>
-              "One Body.<br />
-              <span>One Unique Health Plan."</span>
+              &ldquo;One Body.<br />
+              <span>One Unique Health Plan.&rdquo;</span>
             </h2>
             <p className="gl-copy">
-              Sujitha founded Chat Heal with the conviction that no two individuals have the same nutritional requirements. While standard diet charts treat people as numbers, her approach centers around understanding your personal daily life, food culture, stress patterns and internal biochemical signals.
+              Sujitha started Chat Heal with one clear belief: no two people need the exact same diet. Instead of treating people like numbers, she learns about your daily life, home food habits, stress levels, and health history first.
             </p>
             <p className="gl-copy">
-              Combining clinical nutrition principles (PGND) with systematic analytical rigor (MCA, MBA, MPhil), Sujitha evaluates the complete picture — from gut health and cellular hydration to natural detox routines and mindful eating.
+              With her training in Nutrition &amp; Dietetics (PGND) and strong analytical background (MCA, MBA, MPhil), Sujitha looks at the whole picture — digestion, water intake, natural detox drinks, sleep, and gentle movement.
             </p>
 
             <div className="gl-glass gl-coach-note" style={{ margin: "24px 0", padding: "20px", borderRadius: "16px" }}>
               <IconTile icon={Heart} tone="rose" />
               <div>
-                <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 6px" }}>Core Commitment</h3>
+                <h3 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 6px" }}>Our Promise</h3>
                 <p style={{ fontSize: "14px", margin: 0, color: "var(--gl-muted)" }}>
-                  "We don't give everyone the same diet plan. We listen first, understand your unique body, and craft a sustainable natural pathway to wellness."
+                  &ldquo;We do not give everyone the same diet chart. We listen first, understand your body, and build a natural plan you can comfortably follow.&rdquo;
                 </p>
               </div>
             </div>
 
             <p className="gl-copy">
-              Through compassionate 1-on-1 mentorship, Sujitha empowers clients to reverse detrimental habits, manage chronic metabolic challenges, and experience lasting cellular energy through the power of unadulterated food.
+              Through caring 1-on-1 support, Sujitha helps clients let go of unhealthy habits, manage sugar, thyroid, or weight issues, and feel energetic with real home food.
             </p>
           </Reveal>
         </div>
@@ -86,9 +86,9 @@ export default function Team() {
       <section className="gl-soft-band">
         <div className="gl-container gl-section">
           <SectionHeading
-            eyebrow="NUTRITION & WELLNESS GUIDANCE"
-            title={<>Specialized Areas of Focus<br /><span>Guided Personally by Sujitha.</span></>}
-            text="Evidence-informed, easy-to-follow whole-food nutrition and mindful lifestyle guidance designed for every stage of your life."
+            eyebrow="HEALTH &amp; DIET SUPPORT"
+            title={<>Health Areas We Focus On<br /><span>Guided Personally by Sujitha.</span></>}
+            text="Practical, easy-to-follow food and lifestyle support tailored for every stage of life."
             centered
           />
           <div className="gl-guidance-grid">
@@ -110,9 +110,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">🩺 Steady Glucose</span>
                     <span className="gl-guidance-chip">⚡ No Energy Crash</span>
                   </div>
-                  <h3>Metabolic Health & Diabetes</h3>
+                  <h3>Blood Sugar &amp; Diabetes Care</h3>
                   <p>
-                    Say goodbye to sudden sugar spikes and afternoon fatigue. Enjoy balanced home meals with complex fiber and smart timings that naturally stabilize insulin without starvation.
+                    Avoid sudden sugar spikes and afternoon tiredness. Enjoy balanced home meals with plenty of fiber and smart meal timings without starving.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">
@@ -139,9 +139,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">💧 Anti-Bloating</span>
                     <span className="gl-guidance-chip">🍋 Kitchen Elixirs</span>
                   </div>
-                  <h3>Detox & Cellular Renewal</h3>
+                  <h3>Natural Body Cleanse</h3>
                   <p>
-                    No extreme juice fasts or synthetic powders. We use natural kitchen botanicals (ginger, mint, lemon, turmeric) to support your body's natural liver and kidney cleanse.
+                    No harsh juice fasts or powders. We use simple kitchen ingredients like ginger, mint, lemon, and turmeric to help your body feel light and refreshed.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">
@@ -168,9 +168,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">🫀 Clean Arteries</span>
                     <span className="gl-guidance-chip">🥑 Omega-3 Rich</span>
                   </div>
-                  <h3>Lipid & Cardiovascular Care</h3>
+                  <h3>Heart &amp; Cholesterol Care</h3>
                   <p>
-                    Protect your heart naturally with anti-inflammatory foods, garlic, seeds, and soluble fiber that keep bad cholesterol (LDL) and triglycerides in healthy check.
+                    Care for your heart naturally with healthy home foods, garlic, seeds, and fiber that help keep cholesterol and triglycerides in a healthy range.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">
@@ -197,9 +197,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">🦋 Thyroid Boost</span>
                     <span className="gl-guidance-chip">💆‍♀️ Hair & Skin Vitality</span>
                   </div>
-                  <h3>Thyroid, PCOD & Hormones</h3>
+                  <h3>Thyroid, PCOD &amp; Hormones</h3>
                   <p>
-                    End sluggish metabolism, unexplained weight gain, and fatigue. Targeted zinc, selenium, and gut-nourishing whole foods that restore natural endocrine harmony.
+                    Say goodbye to slow energy, sudden weight gain, and tiredness. Eating the right mineral-rich home foods helps bring back natural hormone balance.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">
@@ -226,9 +226,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">🥗 Never Starve</span>
                     <span className="gl-guidance-chip">🎯 Lifelong Results</span>
                   </div>
-                  <h3>Sustainable Weight Management</h3>
+                  <h3>Healthy Weight Loss</h3>
                   <p>
-                    Tackle visceral fat through appetizing, nutrient-packed plates designed around your family cooking. Keep the weight off permanently without crash dieting.
+                    Lose belly fat with tasty, filling meals cooked in your own kitchen. Keep the weight off long term without crash dieting.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">
@@ -255,9 +255,9 @@ export default function Team() {
                     <span className="gl-guidance-chip">🧘‍♀️ Stress Release</span>
                     <span className="gl-guidance-chip">🌅 Wake Up Energized</span>
                   </div>
-                  <h3>Sleep, Yoga & Daily Stamina</h3>
+                  <h3>Sleep, Yoga &amp; Daily Stamina</h3>
                   <p>
-                    Circadian rhythm alignment, calming evening wind-downs, and gentle joint-mobility yoga stretches so you fall asleep peacefully and wake up revitalized every morning.
+                    Better bedtime habits, evening relaxation, and gentle yoga stretches so you sleep deeply and wake up fresh every morning.
                   </p>
                 </div>
                 <Link href="/assessment" className="gl-guidance-link">

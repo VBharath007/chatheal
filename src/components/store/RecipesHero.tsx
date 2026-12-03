@@ -130,24 +130,24 @@ export default function RecipesHero({ onScrollToExplore }: RecipesHeroProps) {
               <div className={styles.pillarItem}>
                 <div className={styles.pillarBullet}>01</div>
                 <div className={styles.pillarText}>
-                  <h4>100% Whole Foods</h4>
-                  <p>Sun-ripened fruits & heirloom botanicals direct from sustainable organic groves.</p>
+                  <h4>100% Fresh Foods</h4>
+                  <p>Fresh seasonal fruits, greens, and simple everyday ingredients.</p>
                 </div>
               </div>
 
               <div className={styles.pillarItem}>
                 <div className={styles.pillarBullet}>02</div>
                 <div className={styles.pillarText}>
-                  <h4>Zero Preservatives</h4>
-                  <p>Small-batch preparations crafted fresh every day with zero refined additives.</p>
+                  <h4>No Artificial Additives</h4>
+                  <p>Fresh home-style recipes made every day with zero preservatives.</p>
                 </div>
               </div>
 
               <div className={styles.pillarItem}>
                 <div className={styles.pillarBullet}>03</div>
                 <div className={styles.pillarText}>
-                  <h4>Coach Calibrated</h4>
-                  <p>Every recipe formulated for balanced energy flux & gut microbiome vitality.</p>
+                  <h4>Coach Approved</h4>
+                  <p>Every recipe is balanced for steady energy and easy digestion.</p>
                 </div>
               </div>
             </div>

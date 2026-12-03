@@ -309,13 +309,13 @@ export default function ClientAuthScreen({
             <div className={styles.headingGroup}>
               <h1 className={styles.headingTitle}>
                 {authMode === "signin"
-                  ? "Login your account!"
-                  : "Create your account!"}
+                  ? "Sign in to your account"
+                  : "Create your account"}
               </h1>
               <p className={styles.headingSubtitle}>
                 {authMode === "signin"
-                  ? "Access your personalized wellness journey & health logs."
-                  : "Join our holistic health community & connect with coaches."}
+                  ? "View your meal plan, daily food diary, and health progress."
+                  : "Join Chat Heal and start your personal health plan."}
               </p>
             </div>
 

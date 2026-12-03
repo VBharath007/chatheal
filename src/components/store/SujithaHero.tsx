@@ -30,7 +30,7 @@ export default function SujithaHero({ onScrollToStory }: SujithaHeroProps) {
           </h1>
 
           <p className={styles.subtitle}>
-            Meet the person behind ChatHeal, and the personal approach at the heart of your wellness journey. Evidence-based natural nutrition and thoughtful routines crafted for your everyday vitality.
+            Meet the founder of Chat Heal, and see the personal care behind your plan. Simple, natural food and healthy habits made for your daily life.
           </p>
 
           {/* Action Buttons Row: Solid #5ADE96 Pill + Transparent Outline Pill */}

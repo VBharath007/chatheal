@@ -184,7 +184,7 @@ export default function ProgressScreen() {
                       }}
                     >
                       <Link className="btn primary wide" href="/sessions">
-                        <Video size={15} /> Join Live Telehealth Room
+                        <Video size={15} /> Join Video Call
                       </Link>
                       <Link className="btn secondary wide" href="/appointments">
                         View Appointment
@@ -201,12 +201,10 @@ export default function ProgressScreen() {
                         lineHeight: "1.7",
                       }}
                     >
-                      Have questions about your nutritional progress or daily
-                      energy? Book a dedicated 30-minute check-in with your
-                      wellness coach.
+                      Have questions about your diet or daily energy? Book a 30-minute video call with your coach.
                     </p>
                     <Link href="/appointments" className="btn primary wide">
-                      Book a Check-in
+                      Book Appointment
                       <ArrowRight size={16} />
                     </Link>
                   </>
@@ -215,22 +213,22 @@ export default function ProgressScreen() {
                   className="fine-print"
                   style={{ textAlign: "center", marginTop: "16px" }}
                 >
-                  One conversation. Greater clarity and sustainable motivation.
+                  One quick conversation can keep you clear and motivated.
                 </p>
               </FadeUp>
             </div>
 
-            {/* Clinical Assessment Baseline Card */}
+            {/* Health Form Summary Card */}
             {assessment && (
               <FadeUp delay={0.3} as="section" className="panel">
                 <div className="section-heading" style={{ marginBottom: "16px" }}>
                   <div>
-                    <span className="eyebrow">YOUR CLINICAL ASSESSMENT BASELINE</span>
-                    <h2>Initial Body Measurements &amp; Targets</h2>
+                    <span className="eyebrow">YOUR HEALTH FORM SUMMARY</span>
+                    <h2>Saved Body Details &amp; Goals</h2>
                   </div>
                   <Link href="/health-assessment" className="pill" style={{ textDecoration: "none" }}>
                     <ClipboardCheck size={14} style={{ marginRight: "4px" }} />
-                    Full Assessment Profile
+                    View Full Health Form
                   </Link>
                 </div>
 

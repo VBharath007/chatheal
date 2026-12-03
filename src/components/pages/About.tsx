@@ -20,23 +20,23 @@ export default function About() {
                 alt="Sujitha C. - Founder & Clinical Nutritionist at ChatHeal"
               />
               <span className="gl-founder-floating-badge">
-                <Leaf size={14} style={{ color: "#1d684f" }} /> FOUNDER · CHATHEAL
+                <Leaf size={14} style={{ color: "#1d684f" }} /> FOUNDER · CHAT HEAL
               </span>
             </div>
           </div>
 
           {/* Right: Content & Credentials */}
           <div className="gl-founder-content">
-            <span className="gl-kicker">MEET SUJITHA · CHIEF CLINICAL NUTRITIONIST</span>
+            <span className="gl-kicker">MEET SUJITHA · FOUNDER &amp; NUTRITIONIST</span>
             <h2 className="gl-founder-title">
               Care begins with<br />
               <span>understanding you.</span>
             </h2>
             <p className="gl-founder-lead">
-              A personal approach to clinical nutrition, with your individual biochemistry, lifestyle, and goals at its heart.
+              Personal diet guidance built around your body, daily routine, and health goals.
             </p>
             <p className="gl-founder-desc">
-              Sujitha founded ChatHeal to help people build lifelong vitality through natural, unadulterated whole-food nutrition. Guided by clinical science and empathetic mentorship, she listens to your personal story first — your health history, family kitchen culture, and the goals that matter most to you.
+              Sujitha started Chat Heal to help people stay healthy using natural, home-cooked food. She listens to your story first — your health history, what your family cooks at home, and the goals that matter most to you.
             </p>
 
             {/* Verified Academic Credentials */}
@@ -67,7 +67,7 @@ export default function About() {
               To Empower Healthier Lives
             </h3>
             <p style={{ fontSize: "16px", lineHeight: "1.8", color: "var(--gl-muted)" }}>
-              "To empower healthier lives through natural, whole-food nutrition that supports cellular health, the body's natural renewal processes, and lifelong well-being."
+              &ldquo;To help people live healthier lives through simple, natural food and healthy daily habits.&rdquo;
             </p>
           </Reveal>
 
@@ -79,7 +79,7 @@ export default function About() {
               To Build a Healthier World
             </h3>
             <p style={{ fontSize: "16px", lineHeight: "1.8", color: "var(--gl-muted)" }}>
-              "To build a healthier world by making natural nutrition the foundation of cellular wellness, vitality, and healthy aging."
+              &ldquo;To build a healthier world where real, nourishing food is part of everyone&apos;s daily life.&rdquo;
             </p>
           </Reveal>
         </div>
@@ -100,10 +100,10 @@ export default function About() {
               Chat Heal was founded by Sujitha with a singular belief: <strong>"ONE BODY. ONE UNIQUE HEALTH PLAN."</strong>
             </p>
             <p className="gl-copy">
-              We are not an ordinary diet-plan company. We reject mass-produced, one-size-fits-all diets because we know that every individual has a unique metabolic signature, daily rhythm, food culture, and lifestyle challenge.
+              We are not a generic diet-plan company. We do not give everyone the same diet sheet because every person has a different body, work schedule, and food taste.
             </p>
             <p className="gl-copy">
-              Our philosophy combines whole-food nourishment, cellular hydration, natural detox drinks, and mindful eating practices alongside restorative sleep and yoga to create sustainable lifelong vitality.
+              Our method brings together healthy meals, proper water intake, natural herbal drinks, good sleep, and simple yoga for lasting results.
             </p>
           </Reveal>
         </div>

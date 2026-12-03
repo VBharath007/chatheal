@@ -369,58 +369,58 @@ export default function Portal({
               <div>
                 <span className="eyebrow">
                   {section === "overview"
-                    ? "FEEL GOOD EVERY DAY"
+                    ? "WELCOME BACK"
                     : section === "health-assessment"
-                      ? "CLINICAL INTAKE PROFILE"
+                      ? "MY HEALTH PROFILE"
                       : section === "diary"
-                        ? "DAILY NOURISHMENT"
+                        ? "FOOD DIARY"
                         : section === "discover"
-                          ? "CURATED RITUALS"
+                          ? "RECIPES & GUIDES"
                           : section === "appointments"
-                            ? "HUMAN CONNECTION"
+                            ? "APPOINTMENTS"
                             : section === "sessions"
-                              ? "TELEHEALTH SESSIONS"
+                              ? "VIDEO SESSIONS"
                               : section === "progress"
-                                ? "CONSISTENCY OVER PERFECTION"
-                                : "PREFERENCES"}
+                                ? "YOUR PROGRESS"
+                                : "SETTINGS"}
                 </span>
                 <h1>
                   {section === "overview"
                     ? `Feeling good starts here, ${user.name.split(" ")[0]}.`
                     : (
                       {
-                        "health-assessment": "Your Clinical Health & Intake Profile.",
-                        diary: "A little awareness. Better nourishment.",
-                        discover: "Find your next feel-good habit.",
-                        appointments: "Make time for yourself.",
-                        sessions: "Your coach, a little closer.",
-                        progress: "Look how far you’ve come.",
-                        diet: "Your plan. One day at a time.",
-                        settings: "Make this space your own.",
+                        "health-assessment": "Your Health & Diet Profile",
+                        diary: "Track your daily meals.",
+                        discover: "Simple recipes & healthy habits.",
+                        appointments: "Book a call with your coach.",
+                        sessions: "Join your live video session.",
+                        progress: "Look how far you have come.",
+                        diet: "Your daily diet plan.",
+                        settings: "Account & security settings.",
                       } as Record<string, string>
                     )[section] || "Page not found"}
                 </h1>
                 <p>
                   {section === "overview"
-                    ? "Good food, mindful moments, and personalized coaching support. All in one calm space."
+                    ? "Simple meals, daily water tracking, and personal coaching support in one place."
                     : (
                       {
                         "health-assessment":
-                          "Complete anthropometric baseline measurements, circadian sleep rhythm, digestive health history, and nutrition protocol verified with Dietitian Sujitha C.",
+                          "Your body measurements, sleep routine, health history, and food choices reviewed with Dietitian Sujitha C.",
                         diary:
-                          "Log your daily meals, track macronutrients, and maintain your coach-approved calorie target.",
+                          "Log what you eat each day and keep track of your calories and nutrition.",
                         discover:
-                          "Explore delicious nourishing recipes, gentle movement rituals, and mindful pauses.",
+                          "Explore healthy home recipes, simple exercises, and relaxing daily tips.",
                         appointments:
-                          "Book a 1-on-1 check-in with your wellness coach at a time that fits your day.",
+                          "Book a 1-on-1 video call with your coach at a time that suits you.",
                         sessions:
-                          "Join your private encrypted telehealth video room for personalized coaching.",
+                          "Join your private video call room for your session with Coach Sujitha.",
                         progress:
-                          "Celebrate your weekly consistency, calorie balance, and mindful lifestyle habits.",
+                          "See your weekly food logs, calorie balance, and healthy habits.",
                         settings:
-                          "Manage your profile name, account security, and coaching privacy preferences.",
+                          "Update your profile name, password, and account preferences.",
                       } as Record<string, string>
-                    )[section] || "Your wellness journey, at your own pace."}
+                    )[section] || "Your health journey, step by step."}
                 </p>
               </div>
               <div style={{ display: "flex", gap: "10px" }}>

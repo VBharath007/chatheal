@@ -447,12 +447,12 @@ export default function DietScreen() {
         <div className="diet-hero-top">
           <span className="pill">
             <Leaf size={12} />
-            <span>Your Daily Nourishment</span>
+            <span>Your Daily Meal Plan</span>
           </span>
           <h2>One meal at a time, {firstName}.</h2>
           <p className="hint">
-            Follow your coach’s tailored clinical plan. Ate outside or at a
-            hotel? Upload your meal photo and enter grams &amp; macros below.
+            Follow your coach’s daily meal plan. Ate outside or at a restaurant?
+            Upload a meal photo and enter the grams or nutrition details below.
           </p>
         </div>
 

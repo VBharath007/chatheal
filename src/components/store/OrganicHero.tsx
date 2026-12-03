@@ -111,8 +111,8 @@ export default function OrganicHero() {
               <a
                 href="tel:+918248862343"
                 className={styles.callCircleBtn}
-                title="Call Wellness Concierge"
-                aria-label="Call Wellness Concierge"
+                title="Call Chat Heal Support"
+                aria-label="Call Chat Heal Support"
               >
                 <Phone size={17} fill="currentColor" />
               </a>
@@ -239,7 +239,7 @@ export default function OrganicHero() {
               </div>
             </div>
             <p style={{ marginTop: "14px", fontSize: "13px", color: "#b9edd0", lineHeight: 1.45 }}>
-              A thoughtful look into our farm-to-table nutrition philosophy and mindful living principles.
+              A quick look at our natural, home-food approach to everyday healthy living.
             </p>
           </div>
         </div>

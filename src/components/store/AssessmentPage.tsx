@@ -43,18 +43,18 @@ interface HealthConditionOption {
 }
 
 const HEALTH_CONDITIONS: HealthConditionOption[] = [
-  { id: "pcod", title: "PCOD / PCOS", desc: "Hormonal balance & cycle health", icon: "🌸" },
-  { id: "thyroid", title: "Thyroid Imbalance", desc: "Hypo / Hyperthyroid or metabolic sluggishness", icon: "🦋" },
-  { id: "diabetes", title: "Diabetes / Blood Sugar", desc: "Insulin resistance, pre-diabetes, HbA1c", icon: "🩸" },
-  { id: "cholesterol", title: "Cholesterol / Heart", desc: "Lipid profile optimization & cardiac wellness", icon: "🫀" },
-  { id: "fatty_liver", title: "Fatty Liver", desc: "Grade 1/2 reversal & metabolic reset", icon: "🌿" },
-  { id: "weight", title: "Weight & Stubborn Fat", desc: "Sustainable fat loss & inch reduction", icon: "⚖️" },
-  { id: "gut", title: "Gut Health & Bloating", desc: "Acidity, IBS, constipation, indigestion", icon: "🥣" },
-  { id: "fatigue", title: "Fatigue / Low Energy", desc: "Cellular vitality & stamina boost", icon: "⚡" },
-  { id: "hair_skin", title: "Hair Fall & Skin Concerns", desc: "Nutrient absorption & hormonal glow", icon: "✨" },
-  { id: "hypertension", title: "Hypertension / BP", desc: "Blood pressure regulation & heart calm", icon: "💓" },
-  { id: "general", title: "None / General Vitality", desc: "Preventative wellness & optimal living", icon: "🌱" },
-  { id: "other", title: "Other Condition", desc: "Specific medical history or other concerns", icon: "📝" },
+  { id: "pcod", title: "PCOD / PCOS", desc: "Hormone balance & regular periods", icon: "🌸" },
+  { id: "thyroid", title: "Thyroid Imbalance", desc: "Low / High thyroid or slow energy", icon: "🦋" },
+  { id: "diabetes", title: "Diabetes / Blood Sugar", desc: "Blood sugar & HbA1c control", icon: "🩸" },
+  { id: "cholesterol", title: "Cholesterol / Heart", desc: "Cholesterol control & heart care", icon: "🫀" },
+  { id: "fatty_liver", title: "Fatty Liver", desc: "Liver health & clean eating", icon: "🌿" },
+  { id: "weight", title: "Weight & Stubborn Fat", desc: "Healthy weight & inch loss", icon: "⚖️" },
+  { id: "gut", title: "Gut Health & Bloating", desc: "Acidity, gas, constipation, indigestion", icon: "🥣" },
+  { id: "fatigue", title: "Tiredness / Low Energy", desc: "Better daily stamina & energy", icon: "⚡" },
+  { id: "hair_skin", title: "Hair Fall & Skin Concerns", desc: "Better nutrients & healthy glow", icon: "✨" },
+  { id: "hypertension", title: "High Blood Pressure (BP)", desc: "Keeping blood pressure steady", icon: "💓" },
+  { id: "general", title: "None / Stay Healthy", desc: "General fitness & healthy habits", icon: "🌱" },
+  { id: "other", title: "Other Health Concern", desc: "Any other medical issue or note", icon: "📝" },
 ];
 
 interface FoodPreferenceOption {
@@ -66,11 +66,11 @@ interface FoodPreferenceOption {
 }
 
 const FOOD_PREFERENCES: FoodPreferenceOption[] = [
-  { id: "veg", title: "Vegetarian", desc: "Pure plant & wholesome dairy meals", icon: "🥗" },
-  { id: "non_veg", title: "Non-Vegetarian", desc: "Includes poultry, fish, meat & eggs", icon: "🍗" },
-  { id: "eggetarian", title: "Eggetarian", desc: "Plant-based & dairy meals enriched with eggs", icon: "🥚", hint: "Vegetarian + eggs" },
-  { id: "vegan", title: "Vegan", desc: "100% plant-derived, zero animal/dairy products", icon: "🥑" },
-  { id: "jain", title: "Jain / Sattvic", desc: "Vegetarian without root vegetables, onion or garlic", icon: "🌿" },
+  { id: "veg", title: "Vegetarian", desc: "Plant foods & dairy (milk, curd, paneer)", icon: "🥗" },
+  { id: "non_veg", title: "Non-Vegetarian", desc: "Includes chicken, fish, meat & eggs", icon: "🍗" },
+  { id: "eggetarian", title: "Eggetarian", desc: "Vegetarian meals plus eggs", icon: "🥚", hint: "Vegetarian + eggs" },
+  { id: "vegan", title: "Vegan", desc: "100% plant-based (no dairy or meat)", icon: "🥑" },
+  { id: "jain", title: "Jain / Sattvic", desc: "Vegetarian without onion, garlic or root veggies", icon: "🌿" },
 ];
 
 interface GoalOption {
@@ -81,13 +81,13 @@ interface GoalOption {
 }
 
 const WELLNESS_GOALS: GoalOption[] = [
-  { id: "fat_loss", title: "Targeted Weight & Fat Loss", desc: "Sustainable calorie balance without starvation", icon: "🎯" },
-  { id: "muscle_tone", title: "Lean Toning & Strength", desc: "Muscle definition, core strength & vitality", icon: "💪" },
-  { id: "hormone_balance", title: "Hormonal Balance & Peace", desc: "Cycle regularity & endocrine restoration", icon: "🌸" },
-  { id: "gut_reset", title: "Gut Reset & Bloat Relief", desc: "Effortless digestion & microbiome health", icon: "🥣" },
-  { id: "restorative_sleep", title: "Restorative Sleep & Rejuvenation", desc: "Deep sleep, low cortisol & stress relief", icon: "🌙" },
-  { id: "disease_reversal", title: "Metabolic Disease Reversal", desc: "Clinically guided biomarker correction", icon: "🩺" },
-  { id: "glowing_skin", title: "Glowing Skin & Vitality", desc: "Biochemical nutrient nourishment from within", icon: "✨" },
+  { id: "fat_loss", title: "Weight & Fat Loss", desc: "Steady fat loss without starving", icon: "🎯" },
+  { id: "muscle_tone", title: "Strength & Toning", desc: "Build muscle, strength & fitness", icon: "💪" },
+  { id: "hormone_balance", title: "Hormone Balance", desc: "Regular periods & calmer moods", icon: "🌸" },
+  { id: "gut_reset", title: "Better Digestion", desc: "Stop bloating, gas & acidity", icon: "🥣" },
+  { id: "restorative_sleep", title: "Deep Sleep & Less Stress", desc: "Sleep well & feel rested", icon: "🌙" },
+  { id: "disease_reversal", title: "Improve Health Reports", desc: "Lower sugar, BP, or liver markers naturally", icon: "🩺" },
+  { id: "glowing_skin", title: "Glowing Skin & Hair", desc: "Healthy skin & hair through good food", icon: "✨" },
 ];
 
 export default function AssessmentPage() {
@@ -193,9 +193,9 @@ export default function AssessmentPage() {
   }, [selectedConditions, otherConditionText, selectedFoodPref, selectedGoals, age, gender, heightCm, weightKg]);
 
   const PACKAGE_OPTIONS = [
-    { name: "1-Month Kickstart", amount: 2999, desc: "Personalized meal plan & weekly check-in" },
+    { name: "1-Month Kickstart", amount: 2999, desc: "Personal meal plan & weekly calls" },
     { name: "3-Month Metabolic Reset", amount: 7999, desc: "Full 12-week coaching, daily tracking & calls" },
-    { name: "6-Month Transformation", amount: 14999, desc: "Complete clinical reversal & priority support" },
+    { name: "6-Month Transformation", amount: 14999, desc: "Full health recovery & priority support" },
   ];
 
   async function checkStatusByEmail(targetEmail: string) {
@@ -472,7 +472,7 @@ export default function AssessmentPage() {
           </Link>
           <div className={styles.headerActions}>
             <span className={styles.badgePill}>
-              <Leaf size={13} /> Quick Intake
+              <Leaf size={13} /> Quick Health Form
             </span>
             <Link href={sessionUser ? returnTarget : "/contact"} className={styles.returnBtn}>
               <ArrowLeft size={14} />
@@ -500,23 +500,23 @@ export default function AssessmentPage() {
                 transition={{ duration: 0.4 }}
               >
                 <span className={styles.introKicker}>
-                  <HeartPulse size={14} /> Complimentary Intake Studio
+                  <HeartPulse size={14} /> Free 2-Minute Health Form
                 </span>
                 <h1 className={styles.mainTitle}>
-                  Personalized Nutrition & <span>Wellness Assessment</span>
+                  Personal Diet &amp; <span>Health Check</span>
                 </h1>
                 <p className={styles.mainDesc}>
-                  Share your metabolic baseline with Sujitha in 2 minutes. We will review your goals and formulate your bespoke nutrition protocol.
+                  Share your basic health details and food preferences with Sujitha in 2 minutes. We will review your goals and suggest a meal plan made for you.
                 </p>
                 <div className={styles.guaranteeRow}>
                   <span className={styles.guaranteeChip}>
-                    <Clock size={13} /> 2-Minute Quick Intake
+                    <Clock size={13} /> Takes Only 2 Minutes
                   </span>
                   <span className={styles.guaranteeChip}>
-                    <ShieldCheck size={13} /> 100% Confidential
+                    <ShieldCheck size={13} /> 100% Private
                   </span>
                   <span className={styles.guaranteeChip}>
-                    <CheckCircle2 size={13} /> Certified Clinical Dietetics
+                    <CheckCircle2 size={13} /> Qualified Dietitian Care
                   </span>
                 </div>
               </motion.div>
@@ -635,8 +635,8 @@ export default function AssessmentPage() {
                   <div className={styles.sectionHeader}>
                     <span className={styles.sectionNumber}>02</span>
                     <div className={styles.sectionHeaderText}>
-                      <h3>Body Information</h3>
-                      <p>Essential metrics to assess metabolic baseline and nutritional requirements.</p>
+                      <h3>Body Details</h3>
+                      <p>Your height and weight help us understand your daily calorie needs.</p>
                     </div>
                   </div>
 
@@ -731,8 +731,8 @@ export default function AssessmentPage() {
                   <div className={styles.sectionHeader}>
                     <span className={styles.sectionNumber}>03</span>
                     <div className={styles.sectionHeaderText}>
-                      <h3>Health Background</h3>
-                      <p>Select any diagnosed conditions or metabolic concerns (multi-select):</p>
+                      <h3>Health Concerns</h3>
+                      <p>Select any health concerns you want help with (you can pick more than one):</p>
                     </div>
                   </div>
 
@@ -921,7 +921,7 @@ export default function AssessmentPage() {
                         borderRadius: "999px",
                       }}
                     >
-                      {recLoading ? "Analyzing with Gemini AI..." : liveRec.source}
+                      {recLoading ? "Checking best plan for you..." : liveRec.source}
                     </span>
                   </div>
                   <h4 style={{ margin: "2px 0 6px", fontSize: "20px", fontWeight: 800, color: "#133c2e" }}>
@@ -961,7 +961,7 @@ export default function AssessmentPage() {
                     className={styles.consentCheckbox}
                   />
                   <span className={styles.consentText}>
-                    I agree to the <Link href="/privacy" target="_blank">Privacy Policy</Link> and consent to ChatHeal & Sujitha contacting me via WhatsApp/Phone with my personalized metabolic intake evaluation.
+                    I agree to the <Link href="/privacy" target="_blank">Privacy Policy</Link> and allow Chat Heal &amp; Sujitha to contact me on WhatsApp or phone with my personal diet plan.
                   </span>
                 </label>
 

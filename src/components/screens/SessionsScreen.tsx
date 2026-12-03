@@ -482,7 +482,7 @@ export default function SessionsScreen() {
                               color: "#a7f3d0",
                             }}
                           >
-                            TELEHEALTH ROOM ACCESS
+                            LIVE VIDEO ROOM
                           </div>
                           <h3
                             id="session-popup-title"
@@ -493,7 +493,7 @@ export default function SessionsScreen() {
                               color: "#ffffff",
                             }}
                           >
-                            {s?.title || "Live Coaching Session"}
+                            {s?.title || "Live Coaching Call"}
                           </h3>
                         </div>
                       </div>

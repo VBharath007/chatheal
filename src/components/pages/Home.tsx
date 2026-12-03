@@ -34,20 +34,20 @@ export default function Home() {
   const steps = [
     {
       num: "01",
-      title: "Initial Assessment",
-      desc: "Gather relevant information about your current health, nutrition, lifestyle habits and daily routine.",
+      title: "Quick Health Check",
+      desc: "Share basic details about your health, current food habits, sleep, and daily schedule.",
       image: "/images/stage1_assessment_clean.jpg"
     },
     {
       num: "02",
-      title: "Understanding Client Needs",
-      desc: "Understand your personal wellness goals, individual food culture, schedule and dietary preferences.",
+      title: "Understanding Your Needs",
+      desc: "We learn your health goals, favorite home foods, work timing, and what works for you.",
       image: "/images/stage2_client_needs_clean.jpg"
     },
     {
       num: "03",
-      title: "Health & Nutrition Review",
-      desc: "Review your available health background, biomarkers and nutritional indicators thoroughly.",
+      title: "Health & Diet Review",
+      desc: "We carefully review your health history, recent blood reports, and eating habits.",
       image: "/images/stage3_health_review_clean.jpg"
     },
     
@@ -56,7 +56,7 @@ export default function Home() {
   return (
     <main className="gl-page">
       {/* SECTION 1: HERO */}
-      <section className="gl-home-hero gl-container"><Reveal className="gl-home-copy"><span className="gl-pill"><Leaf size={15} /> NUTRITION, WITH A PERSONAL TOUCH</span><h1>A healthier life.<br />A happier you.<br /><span>One little step.</span></h1><p>Real food. Thoughtful guidance. A wellness journey that feels like you — with someone in your corner, every step of the way.</p><div className="gl-actions"><Action href="/assessment">Start your journey</Action><Action href="/packages" secondary>Care Packages</Action></div><div className="gl-coach-mini"><span className="gl-avatar">SC</span><div><strong>Personal guidance by Sujitha C.</strong><small>Nutrition & Dietetics · Founder, ChatHeal</small></div><span className="gl-mini-check"><Check size={17} /></span></div></Reveal>
+      <section className="gl-home-hero gl-container"><Reveal className="gl-home-copy"><span className="gl-pill"><Leaf size={15} /> PERSONAL DIET CARE</span><h1>A healthier life.<br />A happier you.<br /><span>One little step.</span></h1><p>Simple home food. Caring support. A health plan made for your daily life — with a coach right beside you.</p><div className="gl-actions"><Action href="/assessment">Start your journey</Action><Action href="/packages" secondary>Care Packages</Action></div><div className="gl-coach-mini"><span className="gl-avatar">SC</span><div><strong>Personal guidance by Sujitha C.</strong><small>Nutrition &amp; Dietetics · Founder, Chat Heal</small></div><span className="gl-mini-check"><Check size={17} /></span></div></Reveal>
             <Reveal className="gl-home-art"><div className="gl-hero-orbit" /><img className="gl-home-photo" src="/images/hero.jpg" alt="A colourful plate of wholesome food" /><div className="gl-float-card gl-float-top"><IconTile icon={Heart} tone="rose" small /><div><strong>Care that feels personal</strong><small>Built around your everyday.</small></div></div><div className="gl-float-card gl-float-bottom"><IconTile icon={Leaf} small /><div><strong>Real food. Real balance.</strong><small>Nourishment, made simple.</small></div><span className="gl-spark"><Sprout size={21} /></span></div><span className="gl-photo-edge">GOOD FOOD. BETTER DAYS.</span></Reveal></section>
 
       {/* SECTION 2: NUTRITION & WELLNESS GUIDANCE */}
@@ -289,22 +289,22 @@ export default function Home() {
               <div className="gl-matcha-details" style={{ padding: "18px 16px 16px" }}>
                 <div className="gl-matcha-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                   <h3 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#163a2c" }}>ICED MATCHA DETOX</h3>
-                  <span className="gl-pill" style={{ background: "#e8f6ec", color: "#1d684f", fontSize: "10px", padding: "4px 10px" }}>CELLULAR RESET</span>
+                  <span className="gl-pill" style={{ background: "#e8f6ec", color: "#1d684f", fontSize: "10px", padding: "4px 10px" }}>FRESH ENERGY</span>
                 </div>
                 
                 {/* 3 Core Benefits */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#425e51" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#1d684f", fontWeight: 700 }}>✓</span>
-                    <span>Flushes metabolic waste & free radicals</span>
+                    <span>Helps clean and refresh your body naturally</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#1d684f", fontWeight: 700 }}>✓</span>
-                    <span>Steady daily energy without caffeine jitters</span>
+                    <span>Steady energy all day without feeling jittery</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#1d684f", fontWeight: 700 }}>✓</span>
-                    <span>Supports liver bile flow & natural detox</span>
+                    <span>Supports healthy liver function and digestion</span>
                   </div>
                 </div>
               </div>
@@ -328,15 +328,15 @@ export default function Home() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#425e51" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#b45309", fontWeight: 700 }}>✓</span>
-                    <span>Soothes deep gut inflammation & acidity</span>
+                    <span>Calms stomach acidity and discomfort</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#b45309", fontWeight: 700 }}>✓</span>
-                    <span>Ignites digestion and relieves bloating</span>
+                    <span>Improves digestion and reduces bloating</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#b45309", fontWeight: 700 }}>✓</span>
-                    <span>Boosts natural seasonal immunity & warmth</span>
+                    <span>Boosts natural everyday immunity</span>
                   </div>
                 </div>
               </div>
@@ -353,22 +353,22 @@ export default function Home() {
               <div className="gl-matcha-details" style={{ padding: "18px 16px 16px" }}>
                 <div className="gl-matcha-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                   <h3 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#163a2c" }}>CUCUMBER MINT COOLER</h3>
-                  <span className="gl-pill" style={{ background: "#e0f2fe", color: "#0369a1", fontSize: "10px", padding: "4px 10px" }}>DEEP HYDRATE</span>
+                  <span className="gl-pill" style={{ background: "#e0f2fe", color: "#0369a1", fontSize: "10px", padding: "4px 10px" }}>COOL &amp; HYDRATING</span>
                 </div>
 
                 {/* 3 Core Benefits */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#425e51" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#0284c7", fontWeight: 700 }}>✓</span>
-                    <span>Replenishes vital cellular electrolytes</span>
+                    <span>Keeps you hydrated and refreshes minerals</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#0284c7", fontWeight: 700 }}>✓</span>
-                    <span>Cools internal heat & eases reflux</span>
+                    <span>Cools body heat and calms acid reflux</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ color: "#0284c7", fontWeight: 700 }}>✓</span>
-                    <span>Supports kidney filtration & skin radiance</span>
+                    <span>Supports kidney health and clear glowing skin</span>
                   </div>
                 </div>
               </div>
@@ -388,14 +388,14 @@ export default function Home() {
 
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "12px", maxWidth: "980px", margin: "0 auto" }}>
           {[
-            { label: "Diabetes & Insulin Resistance", icon: Activity, tone: "#1d684f", bg: "#e6f4ea" },
-            { label: "Thyroid & Hormonal Optimization", icon: Zap, tone: "#1d4ed8", bg: "#eff6ff" },
-            { label: "Healthy Visceral Weight Loss", icon: Flame, tone: "#b45309", bg: "#fffbeb" },
-            { label: "Gut Microbiome & Acidity Relief", icon: ShieldCheck, tone: "#047857", bg: "#ecfdf5" },
-            { label: "Lipid Profile & Cholesterol Care", icon: Heart, tone: "#be185d", bg: "#fdf2f8" },
-            { label: "Chronic Fatigue & Cellular Energy", icon: Dna, tone: "#7c3aed", bg: "#f5f3ff" },
-            { label: "PCOS / PCOD Natural Nutrition", icon: Sprout, tone: "#db2777", bg: "#fdf2f8" },
-            { label: "Post-Illness Vitality & Immunity", icon: UserCheck, tone: "#0f766e", bg: "#f0fdfa" }
+            { label: "Diabetes & Blood Sugar Care", icon: Activity, tone: "#1d684f", bg: "#e6f4ea" },
+            { label: "Thyroid & Hormone Balance", icon: Zap, tone: "#1d4ed8", bg: "#eff6ff" },
+            { label: "Healthy Weight Loss", icon: Flame, tone: "#b45309", bg: "#fffbeb" },
+            { label: "Gut Health & Acidity Relief", icon: ShieldCheck, tone: "#047857", bg: "#ecfdf5" },
+            { label: "Cholesterol & Heart Care", icon: Heart, tone: "#be185d", bg: "#fdf2f8" },
+            { label: "Low Energy & Tiredness", icon: Dna, tone: "#7c3aed", bg: "#f5f3ff" },
+            { label: "PCOS / PCOD Diet Support", icon: Sprout, tone: "#db2777", bg: "#fdf2f8" },
+            { label: "Better Immunity & Recovery", icon: UserCheck, tone: "#0f766e", bg: "#f0fdfa" }
           ].map((item) => {
             const Icon = item.icon;
             return (

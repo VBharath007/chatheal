@@ -37,13 +37,13 @@ export default function PackagesPage() {
           <p>Choose based on your immediate health goal:</p>
           <ul className={styles.faqShortList}>
             <li>
-              <strong>1 Month (₹3,000)</strong> — Quick reset &amp; trial to jumpstart clean food habits.
+              <strong>1 Month (₹3,000)</strong> — A quick 1-month start to build clean eating habits.
             </li>
             <li>
-              <strong>6 Months (₹12,000)</strong> — Best for weight balance, PCOS, thyroid &amp; sustained metabolic healing.
+              <strong>6 Months (₹12,000)</strong> — Best for weight loss, PCOS, thyroid &amp; steady health results.
             </li>
             <li>
-              <strong>1 Year VIP (₹20,000)</strong> — Deepest lifestyle transformation with 24/7 dedicated coach line.
+              <strong>1 Year VIP (₹20,000)</strong> — Full-year personal coaching with priority WhatsApp support.
             </li>
           </ul>
         </div>
@@ -54,7 +54,7 @@ export default function PackagesPage() {
       q: "What happens right after I choose a plan?",
       a: (
         <p>
-          You will complete a quick 5-minute health assessment form. Dietitian Sujitha reviews your routine and conducts your <strong>1-on-1 video onboarding consultation</strong> within 24 hours.
+          You fill out a quick 5-minute health form. Dietitian Sujitha reviews your details and takes your <strong>1-on-1 starter video call</strong> within 24 hours.
         </p>
       ),
     },
@@ -102,14 +102,14 @@ export default function PackagesPage() {
             </div>
 
             <h1 className={styles.heroTitle}>
-              Personalized Wellness Programs.
+              Personal Diet &amp; Health Plans.
               <br />
-              <em>Crafted for Your Life.</em>
+              <em>Made for Your Life.</em>
             </h1>
 
             <p className={styles.heroSubtitle}>
-              1-on-1 personalized nutrition &amp; holistic wellness guidance with Founder Sujitha C.
-              We don&apos;t give everyone the same diet plan — tailored whole-food protocols, natural detox routines, and zero shortcuts.
+              1-on-1 diet guidance and healthy living support with Founder Sujitha C.
+              We do not give everyone the same diet sheet — you get simple home-food plans, natural detox drinks, and personal care.
             </p>
 
             {/* Founder Verification Bar */}
@@ -129,7 +129,7 @@ export default function PackagesPage() {
                     <ShieldCheck size={12} /> Verified
                   </span>
                 </div>
-                <span>Founder &amp; Clinical Nutritionist · ChatHeal</span>
+                <span>Founder &amp; Nutritionist · Chat Heal</span>
               </div>
             </div>
 
@@ -137,19 +137,19 @@ export default function PackagesPage() {
             <div className={styles.trustPillarsGrid}>
               <div className={styles.trustPillarCard}>
                 <Leaf size={15} className={styles.pillarIconGreen} />
-                <span>100% Whole Foods</span>
+                <span>100% Home Food</span>
               </div>
               <div className={styles.trustPillarCard}>
                 <Award size={15} className={styles.pillarIconGold} />
-                <span>Detox &amp; Hydration</span>
+                <span>Detox &amp; Water Care</span>
               </div>
               <div className={styles.trustPillarCard}>
                 <Video size={15} className={styles.pillarIconBlue} />
-                <span>1-on-1 Consultations</span>
+                <span>1-on-1 Video Calls</span>
               </div>
               <div className={styles.trustPillarCard}>
                 <MessageCircle size={15} className={styles.pillarIconEmerald} />
-                <span>Direct WhatsApp Mentorship</span>
+                <span>Direct WhatsApp Support</span>
               </div>
             </div>
 
@@ -377,43 +377,43 @@ export default function PackagesPage() {
               <tbody>
                 {[
                   {
-                    title: "Complete Body & Lifestyle Assessment",
-                    desc: "Biometrics, daily routine, sleep rhythm & digestive health baseline review",
+                    title: "Full Health & Lifestyle Check",
+                    desc: "Body measurements, daily routine, sleep time & digestion review",
                     monthly: "Included (Day 01)",
                     sixMonth: "Included (Day 01)",
                     yearly: "Included (Day 01)",
                   },
                   {
-                    title: "Clinical Blood Test & Biomarker Review",
-                    desc: "Doctor & dietitian analysis of recent lab reports and metabolic markers",
-                    monthly: "Included (Intake)",
-                    sixMonth: "Included (Bi-Annual)",
-                    yearly: "Included (Quarterly VIP)",
+                    title: "Blood Test & Health Report Review",
+                    desc: "Clear review of your lab reports and health markers",
+                    monthly: "Included (Start)",
+                    sixMonth: "Included (Twice)",
+                    yearly: "Included (4 Times/Yr)",
                   },
                   {
-                    title: "Personalized Weekly Whole-Food Plan",
-                    desc: "Custom recipes, portion guidance, pantry swaps and kitchen integration",
+                    title: "Weekly Personal Meal Plan",
+                    desc: "Easy recipes, portion sizes, and healthy kitchen swaps",
                     monthly: "Included (Weekly)",
                     sixMonth: "Included (Weekly)",
                     yearly: "Included (Priority Weekly)",
                   },
                   {
-                    title: "Hydration & Botanical Detox Guidance",
-                    desc: "Targeted botanical infusions and cellular cleansing water routines",
-                    monthly: "Included (Daily Routine)",
-                    sixMonth: "Included (Daily Routine)",
-                    yearly: "Included (Daily VIP Support)",
+                    title: "Water & Herbal Drink Guide",
+                    desc: "Simple natural drinks and daily water routines",
+                    monthly: "Included (Daily)",
+                    sixMonth: "Included (Daily)",
+                    yearly: "Included (Daily VIP)",
                   },
                   {
-                    title: "Suitable Workout & Mindful Yoga",
-                    desc: "Low-impact physical movements harmonized with your daily energy",
+                    title: "Easy Workouts & Yoga",
+                    desc: "Simple exercises matched to your energy and routine",
                     monthly: "Included",
                     sixMonth: "Included",
-                    yearly: "Included (Personalized)",
+                    yearly: "Included (Personal)",
                   },
                   {
-                    title: "Weekly Check-Ins & Plan Adjustments",
-                    desc: "Continuous progress monitoring, routine feedback and gentle calibrations",
+                    title: "Weekly Check-Ins & Plan Updates",
+                    desc: "Regular progress checks and gentle updates to your plan",
                     monthly: "Included (Every 7 Days)",
                     sixMonth: "Included (Every 7 Days)",
                     yearly: "Included (Every 7 Days VIP)",
@@ -449,7 +449,7 @@ export default function PackagesPage() {
           <div className={styles.tableGuaranteeFooter}>
             <ShieldCheck size={16} className={styles.guaranteeShieldIcon} />
             <span>
-              Zero Hidden Charges · Transparent pricing · All 6 foundational pillars 100% guaranteed across every plan duration.
+              No Hidden Fees · Clear pricing · All 6 core features included in every plan.
             </span>
           </div>
         </div>
@@ -486,10 +486,10 @@ export default function PackagesPage() {
         <div className={styles.faqHeading}>
           <div className={styles.faqEyebrowPill}>
             <Award size={13} className={styles.sparkleGold} />
-            <span>TRANSPARENT ANSWERS</span>
+            <span>CLEAR ANSWERS</span>
           </div>
           <h2>Common Questions</h2>
-          <p>Everything you need to know about our packages and clinical process.</p>
+          <p>Everything you need to know about our plans and how we work.</p>
         </div>
 
         <div className={styles.faqAccordionList}>

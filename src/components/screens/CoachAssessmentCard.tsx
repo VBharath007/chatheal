@@ -19,9 +19,9 @@ type AssessmentStatus = {
 };
 
 const PACKAGE_OPTIONS = [
-  { name: "1-Month Kickstart", amount: 2999, desc: "Personalized meal plan & weekly check-in" },
+  { name: "1-Month Kickstart", amount: 2999, desc: "Personal meal plan & weekly calls" },
   { name: "3-Month Metabolic Reset", amount: 7999, desc: "Full 12-week coaching, daily tracking & calls" },
-  { name: "6-Month Transformation", amount: 14999, desc: "Complete clinical reversal & priority support" },
+  { name: "6-Month Transformation", amount: 14999, desc: "Full health recovery & priority support" },
 ];
 
 export default function CoachAssessmentCard() {

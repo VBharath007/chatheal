@@ -32,56 +32,56 @@ export default function Approach() {
     {
       step: "STEP 01",
       num: "01",
-      title: "Initial Assessment",
+      title: "Quick Health Check",
       icon: ClipboardCheck,
       tone: "green" as const,
       image: "/images/stage1_assessment_clean.jpg",
-      desc: "We gather relevant, comprehensive information about your current health status, everyday dietary patterns, metabolic background, stress levels, and daily routine."
+      desc: "We collect basic details about your health, everyday food habits, sleep timing, stress, and daily routine."
     },
     {
       step: "STEP 02",
       num: "02",
-      title: "Understanding Client Needs",
+      title: "Understanding Your Needs",
       icon: UserCheck,
       tone: "rose" as const,
       image: "/images/stage2_client_needs_clean.jpg",
-      desc: "We take the time to understand your personal wellness goals, individual food culture, family kitchen habits, working hours, and specific dietary needs."
+      desc: "We learn your health goals, family food style, work hours, and everyday preferences."
     },
     {
       step: "STEP 03",
       num: "03",
-      title: "Health and Nutrition Review",
+      title: "Health & Diet Review",
       icon: FileSearch,
       tone: "blue" as const,
       image: "/images/stage3_health_review_clean.jpg",
-      desc: "Careful review of your available health information, recent metabolic reports and biomarker trends to identify underlying nutritional and digestive imbalances."
+      desc: "We carefully check your health history and recent blood reports to spot what needs care."
     },
     {
       step: "STEP 04",
       num: "04",
-      title: "Customized Nutrition Plans",
+      title: "Your Custom Diet Plan",
       icon: Compass,
       tone: "amber" as const,
       image: "/images/stage4_custom_plan_clean.jpg",
-      desc: "Creation of bespoke whole-food nutrition recommendations crafted specifically for your unique biochemistry — because we don't give everyone the same diet plan."
+      desc: "We create a simple whole-food diet plan made for your body — because one diet does not fit everyone."
     },
     {
       step: "STEP 05",
       num: "05",
-      title: "Holistic Wellness Guidance",
+      title: "Complete Care Support",
       icon: Sun,
       tone: "violet" as const,
       image: "/images/stage5_holistic_wellness_clean.jpg",
-      desc: "Integration of complete lifestyle guidance: natural whole-food selections, deep hydration practices, natural detox drinks, yoga, physical workouts, and restorative sleep."
+      desc: "Easy guidance combining home food, daily water, natural herbal drinks, yoga, exercise, and good sleep."
     },
     {
       step: "STEP 06",
       num: "06",
-      title: "Progress Monitoring",
+      title: "Weekly Progress Checks",
       icon: RefreshCw,
       tone: "green" as const,
       image: "/images/stage6_progress_monitoring_clean.jpg",
-      desc: "Regular progress tracking, continuous feedback, and thoughtful plan calibrations to ensure your health transformation is gentle, enjoyable and lifelong."
+      desc: "Regular follow-ups, helpful feedback, and gentle plan updates so your health keeps improving."
     }
   ];
 
@@ -285,9 +285,9 @@ export default function Approach() {
       <section id="pillars" className="gl-soft-band">
         <div className="gl-container gl-section">
           <SectionHeading
-            eyebrow="HOLISTIC WELLNESS FOUNDATION"
-            title={<>A Whole-Person Wellness Approach.<br /><span>Beyond Restrictive Diets.</span></>}
-            text="Natural food achieves its highest cellular efficacy when harmonized with clean hydration, physical resilience, restorative sleep, and mindful living."
+            eyebrow="OUR 4 HEALTH PILLARS"
+            title={<>A Whole-Body Approach.<br /><span>No Strict Crash Diets.</span></>}
+            text="Healthy home food works best when paired with enough water, simple movement, good sleep, and a calm mind."
           />
           <div className="gl-pillar-grid">
             <Reveal className="gl-pillar-card">
@@ -302,9 +302,9 @@ export default function Approach() {
                 </div>
               </div>
               <div className="gl-pillar-body">
-                <h3>Whole Foods & Mindful Eating</h3>
+                <h3>Real Food &amp; Mindful Eating</h3>
                 <p>
-                  Unprocessed, colourful, nutrient-dense whole ingredients prepared with traditional awareness. Conscious chewing and mindful meal timing to support digestive ease and cellular replenishment.
+                  Fresh, colourful, home-style ingredients cooked simply. Eating calmly and on time helps digestion and gives you steady energy.
                 </p>
               </div>
             </Reveal>
@@ -321,9 +321,9 @@ export default function Approach() {
                 </div>
               </div>
               <div className="gl-pillar-body">
-                <h3>Hydration & Detox Drinks</h3>
+                <h3>Water &amp; Natural Drinks</h3>
                 <p>
-                  Strategic daily fluid intake paired with natural botanical detox drinks (ginger, lemon, mint, turmeric) that support the body's innate liver and kidney functions, flush cellular waste, and refresh vitality.
+                  Drinking enough water every day along with simple homemade drinks (ginger, lemon, mint, turmeric) keeps your digestion light and refreshes your body.
                 </p>
               </div>
             </Reveal>
@@ -340,9 +340,9 @@ export default function Approach() {
                 </div>
               </div>
               <div className="gl-pillar-body">
-                <h3>Yoga & Strengthening Workouts</h3>
+                <h3>Yoga &amp; Light Workouts</h3>
                 <p>
-                  Restorative yoga poses for joint mobility and mind-body harmony, combined with progressive strengthening exercises to build endurance, muscle stamina, insulin sensitivity, and bone density.
+                  Gentle yoga stretches for better flexibility and simple strength exercises to build stamina, balance blood sugar, and keep joints healthy.
                 </p>
               </div>
             </Reveal>
@@ -359,9 +359,9 @@ export default function Approach() {
                 </div>
               </div>
               <div className="gl-pillar-body">
-                <h3>Restorative Sleep & Stamina</h3>
+                <h3>Good Sleep &amp; Energy</h3>
                 <p>
-                  Aligning circadian rhythms, winding down without screen exposure, and prioritizing 7-8 hours of sound sleep for cellular regeneration, metabolic repair, hormonal rebalance, and lasting daily energy.
+                  Regular sleep timings, less screen time at night, and 7–8 hours of peaceful rest help your body recover and wake up fresh every morning.
                 </p>
               </div>
             </Reveal>

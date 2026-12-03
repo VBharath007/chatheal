@@ -300,12 +300,12 @@ export function CheckoutPage() {
               <span>{name || "Prospective Client"}</span>
             </div>
             <div className={styles.receiptItem}>
-              <span>Care Consultation</span>
-              <span>Dedicated Intake</span>
+              <span>Consultation</span>
+              <span>Personal Starter Call</span>
             </div>
             <div className={styles.receiptItem}>
-              <span>Care Enrolment</span>
-              <span>Personalised Protocol</span>
+              <span>Plan Type</span>
+              <span>Personal Diet Plan</span>
             </div>
           </div>
 
@@ -361,7 +361,7 @@ export function CheckoutPage() {
               <span className={styles.stepNumberTag}>01 / YOUR CONTACT DETAILS</span>
               <h2 className={styles.sectionTitle}>Let’s get to know you.</h2>
               <p className={styles.sectionSubtitle}>
-                Your coach will use these details to coordinate your personal onboarding.
+                Your coach will use these details to get your plan started.
               </p>
             </div>
 
