@@ -23,6 +23,7 @@ import { api, demoUser } from "@/lib/api";
 import {
   evaluatePasswordStrength,
   generateStrongPassword,
+  checkPasswordBreached,
 } from "@/lib/passwordStrength";
 import styles from "@/components/store/ClientAuth.module.css";
 
@@ -183,6 +184,13 @@ export default function ClientAuthScreen({
 
     setBusy(true);
     try {
+      const breached = await checkPasswordBreached(rawPassword);
+      if (breached) {
+        setError(
+          "This password was found in a known data breach and will trigger Chrome's warning. Click 'Suggest Strong Password' to generate a safe one.",
+        );
+        return;
+      }
       const user = await api("/auth/register", "POST", {
         name: trimmedName,
         email: trimmedEmail,

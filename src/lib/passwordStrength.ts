@@ -83,3 +83,31 @@ export function generateStrongPassword(length = 16): string {
   }
   return chars.join("");
 }
+
+/**
+ * Privacy-preserving k-anonymity check against Have I Been Pwned.
+ * Sends only the first 5 hex characters of SHA-1(password); never sends the password.
+ */
+export async function checkPasswordBreached(password: string): Promise<boolean> {
+  if (typeof crypto === "undefined" || !crypto.subtle) return false;
+  try {
+    const encoded = new TextEncoder().encode(String(password || ""));
+    const digest = await crypto.subtle.digest("SHA-1", encoded);
+    const hex = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+    const prefix = hex.slice(0, 5);
+    const suffix = hex.slice(5);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
+    if (!res.ok) return false;
+    const body = await res.text();
+    return body.split(/\r?\n/).some((line) => line.startsWith(suffix + ":"));
+  } catch {
+    return false;
+  }
+}
