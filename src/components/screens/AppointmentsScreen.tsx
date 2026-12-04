@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
+  AlertCircle,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -9,6 +11,7 @@ import {
   ShieldCheck,
   Video,
 } from "lucide-react";
+import { api } from "@/lib/api";
 import {
   PageTransition,
   FadeUp,
@@ -33,7 +36,20 @@ const fmt = (s: string) =>
   });
 
 export default function AppointmentsScreen() {
-  const { admin, section, appointments, slots, open } = usePortal();
+  const { admin, section, appointments, slots, open, demo } = usePortal();
+  const [coachLeaves, setCoachLeaves] = useState<{ date: string; message: string }[]>([]);
+
+  useEffect(() => {
+    api("/coach-leaves", "GET", undefined, demo)
+      .then((res) => {
+        if (Array.isArray(res)) setCoachLeaves(res);
+      })
+      .catch(() => {});
+  }, [demo]);
+
+  const todayIST = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
 
   const confirmedAppointments = appointments.filter(
     (a) => a.status === "confirmed",
@@ -88,6 +104,33 @@ export default function AppointmentsScreen() {
             </FadeUp>
 
             <FadeUp delay={0.1}>
+              {coachLeaves.length > 0 && (
+                <div
+                  style={{
+                    marginBottom: "18px",
+                    padding: "16px 20px",
+                    borderRadius: "16px",
+                    background: "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
+                    border: "1px solid #fcd34d",
+                    color: "#92400e",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                  role="status"
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "14px" }}>
+                    <AlertCircle size={18} />
+                    <span>Coach Schedule Notice</span>
+                  </div>
+                  {coachLeaves.map((l) => (
+                    <p key={l.date} style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.5 }}>
+                      <strong>{l.date === todayIST ? "Today" : l.date}:</strong> {l.message}
+                    </p>
+                  ))}
+                </div>
+              )}
+
               <div className="booking-layout">
                 {/* Left: Available Slots to Book */}
                 <section className="panel">

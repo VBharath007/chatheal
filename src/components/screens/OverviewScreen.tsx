@@ -24,7 +24,7 @@ import {
 import { usePortal } from "../portal-context";
 import CoachAssessmentCard from "./CoachAssessmentCard";
 import { Chart } from "../ui";
-import { clearLegacyAssessmentCache, loadUserAssessment } from "@/lib/api";
+import { clearLegacyAssessmentCache, loadUserAssessment, api } from "@/lib/api";
 import {
   FadeUp,
   StaggerWrap,
@@ -152,11 +152,50 @@ export default function OverviewScreen() {
   const timeGreeting =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
+  const [todayLeave, setTodayLeave] = useState<{ date: string; message: string } | null>(null);
+
+  useEffect(() => {
+    const todayIST = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    api("/coach-leaves")
+      .then((res) => {
+        if (Array.isArray(res)) {
+          const match = res.find((l: { date: string }) => l.date === todayIST);
+          setTodayLeave(match || null);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <>
       {section === "overview" && (
         <PageTransition>
           <div className="overview-container">
+            {todayLeave && (
+              <div
+                role="status"
+                style={{
+                  marginBottom: "18px",
+                  padding: "14px 18px",
+                  borderRadius: "16px",
+                  background: "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
+                  border: "1px solid #fcd34d",
+                  color: "#92400e",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                }}
+              >
+                <CalendarDays size={18} style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Coach Leave Today ({todayLeave.date}):</strong> {todayLeave.message}
+                </span>
+              </div>
+            )}
             {/* =========================================================
                 1. EXECUTIVE SANCTUARY LOUNGE HERO
                 ========================================================= */}
