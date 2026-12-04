@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NotificationBell from "./NotificationBell";
 import {
   Field,
   Modal } from "./ui";
@@ -311,6 +312,7 @@ export default function Portal({
               <b>{nav.find((n) => n[1] === path)?.[0] || "Settings"}</b>
             </div>
             <div className="topbar-right">
+              <NotificationBell demo={demo} />
               <div className="ch-member-tools">
                 <Link href="/settings" title="Account settings">
                   <Settings size={14} />
