@@ -1213,64 +1213,8 @@ export default function HealthAssessmentEditor({
                 <SectionHeading
                   number="12"
                   title="DIET CHART"
-                  subtitle="Auto-matched from your assessment selections"
+                  subtitle="Your coach will review and confirm your personal plan"
                 />
-                <div
-                  style={{
-                    gridColumn: "1 / -1",
-                    background: "linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%)",
-                    border: "1.5px solid #a7f3d0",
-                    borderRadius: "14px",
-                    padding: "14px 16px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: "10px",
-                  }}
-                >
-                  <div style={{ flex: "1 1 260px" }}>
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        color: "#065f46",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px",
-                      }}
-                    >
-                      <Leaf size={12} /> Recommended Plan
-                      {form.recommendationSource ? ` · ${form.recommendationSource}` : ""}
-                    </div>
-                    <div style={{ fontSize: "17px", fontWeight: 800, color: "#133c2e", marginTop: "3px" }}>
-                      {activeRecommendedPlan}
-                    </div>
-                    <div style={{ fontSize: "12.5px", color: "#334155", marginTop: "3px", lineHeight: 1.45 }}>
-                      {activeRecommendedReason}
-                    </div>
-                  </div>
-                  {form.planRequired !== activeRecommendedPlan && (
-                    <button
-                      type="button"
-                      onClick={() => set("planRequired", activeRecommendedPlan)}
-                      style={{
-                        padding: "8px 14px",
-                        borderRadius: "999px",
-                        border: "none",
-                        background: "#133c2e",
-                        color: "#ffffff",
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Use Recommended Plan
-                    </button>
-                  )}
-                </div>
                 <SelectBox
                   label="Plan required"
                   value={form.planRequired}

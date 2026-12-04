@@ -876,15 +876,15 @@ export default function AssessmentPage() {
                   </div>
                 </section>
 
-                {/* Recommended Plan Preview Card (Derived from Sections 03, 04, 05 + Gemini AI) */}
+                {/* Coach Plan Review Notice (Admin assigns personal plan after review) */}
                 <div
                   style={{
                     marginBottom: "22px",
-                    padding: "18px 20px",
+                    padding: "16px 20px",
                     borderRadius: "16px",
-                    background: "linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%)",
-                    border: "1.5px solid #a7f3d0",
-                    boxShadow: "0 8px 22px rgba(13, 114, 97, 0.06)",
+                    background: "linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%)",
+                    border: "1.5px solid #bbf7d0",
+                    boxShadow: "0 6px 18px rgba(13, 114, 97, 0.05)",
                   }}
                 >
                   <div
@@ -909,7 +909,7 @@ export default function AssessmentPage() {
                         gap: "6px",
                       }}
                     >
-                      <Leaf size={13} /> Recommended Plan
+                      <Leaf size={13} /> Coach Plan Review
                     </span>
                     <span
                       style={{
@@ -921,35 +921,12 @@ export default function AssessmentPage() {
                         borderRadius: "999px",
                       }}
                     >
-                      {recLoading ? "Checking best plan for you..." : liveRec.source}
+                      Assigned by Coach
                     </span>
                   </div>
-                  <h4 style={{ margin: "2px 0 6px", fontSize: "20px", fontWeight: 800, color: "#133c2e" }}>
-                    {liveRec.recommendedPlan}
-                  </h4>
-                  <p style={{ margin: "0 0 10px", fontSize: "13px", color: "#334155", lineHeight: 1.5 }}>
-                    {liveRec.rationale}
+                  <p style={{ margin: 0, fontSize: "13.5px", color: "#334155", lineHeight: 1.5 }}>
+                    Once you submit your health form, your wellness coach will personally review your details and set the right plan and package for you.
                   </p>
-                  {liveRec.focusHighlights?.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                      {liveRec.focusHighlights.map((tag) => (
-                        <span
-                          key={tag}
-                          style={{
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            color: "#065f46",
-                            background: "#ffffff",
-                            border: "1px solid #bbf7d0",
-                            padding: "4px 10px",
-                            borderRadius: "999px",
-                          }}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {/* 8. Privacy & Consent Checkbox */}
