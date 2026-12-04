@@ -4602,3 +4602,144 @@ footer {
     align-self: flex-start !important;
   }
 }
+
+/* =========================================================
+   LUXURY MEMBER TOPBAR POLISH
+   ========================================================= */
+.gl-app.gl-member-app .main-shell > .topbar {
+  background: rgba(248, 252, 246, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(13, 114, 97, 0.1);
+  box-shadow: 0 4px 20px rgba(15, 43, 37, 0.03);
+}
+
+.gl-app.gl-member-app .topbar .breadcrumb b {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f2b25;
+  letter-spacing: -0.015em;
+}
+
+.gl-app.gl-member-app .topbar .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools a,
+.gl-app.gl-member-app .topbar .ch-member-tools button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools a {
+  background: #ffffff;
+  color: #133d2c;
+  border: 1px solid #d5e5dd;
+  box-shadow: 0 1px 3px rgba(15, 43, 37, 0.04);
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools a:hover {
+  background: #eff7f3;
+  border-color: #0d7261;
+  color: #0d7261;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(13, 114, 97, 0.1);
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools button {
+  background: rgba(255, 255, 255, 0.82);
+  color: #475e56;
+  border: 1px solid #dce6e1;
+  box-shadow: 0 1px 3px rgba(15, 43, 37, 0.03);
+}
+
+.gl-app.gl-member-app .topbar .ch-member-tools button:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(185, 28, 28, 0.08);
+}
+
+.gl-app.gl-member-app .topbar .today {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffffff, #f2f8f5);
+  border: 1px solid #d5e5dd;
+  color: #133d2c;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 43, 37, 0.04);
+}
+
+.gl-app.gl-member-app .topbar .top-sync-pill {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.gl-app.gl-member-app .topbar .top-sync-pill .status-dot {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.gl-app.gl-member-app .topbar .top-sync-pill .top-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #065f46;
+  letter-spacing: 0.01em;
+}
+
+.gl-app.gl-member-app .topbar .avatar.small {
+  width: 36px;
+  height: 36px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #0d7261, #134e4a);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(13, 114, 97, 0.24);
+}
+
+@media (max-width: 768px) {
+  .gl-app.gl-member-app .topbar .top-sync-pill {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .gl-app.gl-member-app .topbar .ch-member-tools a,
+  .gl-app.gl-member-app .topbar .ch-member-tools button {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+}

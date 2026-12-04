@@ -334,10 +334,9 @@ export default function Portal({
                   year: "numeric",
                 })}
               </span>
-              <span className="top-divider" />
-              <span className="status-dot" />
-              <span className="top-status">
-                Sync Active
+              <span className="top-sync-pill" title="Cloud sync active">
+                <span className="status-dot" />
+                <span className="top-status">Sync Active</span>
               </span>
               <span className="avatar small" title={user.name}>
                 {user.name.slice(0, 1)}
