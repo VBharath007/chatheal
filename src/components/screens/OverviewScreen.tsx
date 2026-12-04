@@ -16,6 +16,7 @@ import {
   Plus,
   RotateCcw,
   ShieldCheck,
+  Utensils,
   Video,
   Zap,
   Sun,
@@ -241,13 +242,15 @@ export default function OverviewScreen() {
                   {/* Quick Action Dock */}
                   <StaggerWrap className="sanctuary-actions" style={{ marginTop: "24px" }}>
                     <StaggerItem variant="pop">
-                      <AnimatedButton
-                        className="btn-sanctuary primary"
-                        onClick={() => open("food", { meal: "Breakfast", grams: 100 })}
+                      <motion.div
+                        whileHover={{ y: -2, scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
                       >
-                        <Plus size={15} />
-                        <span>Add Food</span>
-                      </AnimatedButton>
+                        <Link href="/diet" className="btn-sanctuary primary">
+                          <Utensils size={15} />
+                          <span>My Diet Plan</span>
+                        </Link>
+                      </motion.div>
                     </StaggerItem>
 
                     <StaggerItem variant="pop">
