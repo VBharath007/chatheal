@@ -8,10 +8,20 @@ import {
   OAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
+import { api } from "./api";
 
 export type SocialProvider = "google" | "facebook" | "apple";
 
-const firebaseConfig = {
+type FirebaseWebConfig = {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  appId?: string;
+};
+
+const envConfig: FirebaseWebConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "",
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "",
@@ -20,22 +30,29 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "",
 };
 
-export function isSocialAuthConfigured(): boolean {
-  return Boolean(
-    firebaseConfig.apiKey &&
-      firebaseConfig.authDomain &&
-      firebaseConfig.projectId,
+let cachedConfig: FirebaseWebConfig | null =
+  envConfig.apiKey && envConfig.authDomain && envConfig.projectId
+    ? envConfig
+    : null;
+
+async function resolveFirebaseConfig(): Promise<FirebaseWebConfig> {
+  if (cachedConfig) return cachedConfig;
+  try {
+    const remote = await api("/auth/social/config");
+    if (remote?.apiKey && remote?.authDomain && remote?.projectId) {
+      cachedConfig = remote;
+      return remote;
+    }
+  } catch {}
+  throw new Error(
+    "Google, Facebook & Apple Sign-In requires Firebase Web configuration (NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID).",
   );
 }
 
 export async function signInWithSocialProvider(
   providerName: SocialProvider,
 ): Promise<{ idToken: string; provider: SocialProvider }> {
-  if (!isSocialAuthConfigured()) {
-    throw new Error(
-      "Google, Facebook & Apple Sign-In requires Firebase Web configuration (NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID).",
-    );
-  }
+  const firebaseConfig = await resolveFirebaseConfig();
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
