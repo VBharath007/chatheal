@@ -29,6 +29,7 @@ type Food = Record<Nutrient, number | null> & {
 type Profile = {
   version: number;
   joined: string | null;
+  report_due_date?: string | null;
   private_notes?: string;
   targets: Targets;
   fields: { id: string; label: string }[];
@@ -1219,11 +1220,66 @@ export default function CareWorkspace({
                       </details>
                     </>
                   )}
-                  <h4>Baseline blood-test checklist</h4>
+                  <h4>Lab &amp; diagnostic test checklist</h4>
                   <p className="care-muted">
                     Your supplied ChatHeal checklist, tracked per client.
                     Completion is marked by the coach.
                   </p>
+                  {!admin && profile.report_due_date && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "12px",
+                        flexWrap: "wrap",
+                        padding: "12px 14px",
+                        borderRadius: "12px",
+                        background:
+                          profile.report_due_date < today()
+                            ? "#fef2f2"
+                            : "#ecfdf5",
+                        border:
+                          profile.report_due_date < today()
+                            ? "1px solid #fecaca"
+                            : "1px solid #a7f3d0",
+                        color:
+                          profile.report_due_date < today()
+                            ? "#991b1b"
+                            : "#065f46",
+                      }}
+                    >
+                      <span style={{ fontSize: "13px", fontWeight: 600 }}>
+                        {profile.report_due_date < today()
+                          ? `Report submission deadline passed (${new Date(
+                              profile.report_due_date + "T00:00:00",
+                            ).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}). Please upload your test report as soon as possible.`
+                          : `Please submit your lab test report by ${new Date(
+                              profile.report_due_date + "T00:00:00",
+                            ).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}.`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSection("documents")}
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          padding: "6px 12px",
+                          minHeight: "32px",
+                        }}
+                      >
+                        Upload report →
+                      </button>
+                    </div>
+                  )}
                   <div className="care-checklist">
                     {profile.tests.map((t) => (
                       <label className="care-check" key={t.id}>
