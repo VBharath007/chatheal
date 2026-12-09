@@ -181,11 +181,7 @@ export function Chart({
       <div
         className="chart-goal"
         style={{ bottom: `${Math.min(95, (goal / max) * 100)}%` }}
-      >
-        <span>
-          Daily Target: <strong>{number(goal)} kcal</strong>
-        </span>
-      </div>
+      />
       {days.map((d, i) => {
         const isCurrent = i === 6;
         const heightPercent = Math.max(4, Math.min(100, (d.value / max) * 100));

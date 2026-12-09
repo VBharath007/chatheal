@@ -20,6 +20,7 @@ import {
   Leaf,
 } from "lucide-react";
 import { api, demoUser } from "@/lib/api";
+import { signInWithSocialProvider, SocialProvider } from "@/lib/firebaseAuth";
 import {
   evaluatePasswordStrength,
   generateStrongPassword,
@@ -76,8 +77,13 @@ export default function ClientAuthScreen({
   setDemo,
   setUser,
 }: ClientAuthProps) {
-  // Mode: Sign In vs Sign Up
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  // Mode: Sign In vs Sign Up vs Forgot Password
+  const [authMode, setAuthMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [resetStep, setResetStep] = useState<"request" | "verify">("request");
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [showResetPassword, setShowResetPassword] = useState(false);
   // Tab within Sign In: Email vs Mobile Number
   const [activeTab, setActiveTab] = useState<"email" | "mobile">("email");
 
@@ -109,6 +115,75 @@ export default function ClientAuthScreen({
     update("password", generated);
     setShowPassword(true);
     setError("");
+  };
+
+  const handleSocialLogin = async (provider: SocialProvider) => {
+    setBusy(true);
+    setError("");
+    setSuccessMsg("");
+    try {
+      const { idToken } = await signInWithSocialProvider(provider);
+      const u = await api("/auth/social", "POST", { idToken, provider });
+      sessionStorage.removeItem(sessionKey);
+      setDemo(false);
+      setUser(u);
+    } catch (err: any) {
+      const msg = String(err?.message || "Social sign-in failed.");
+      if (msg.includes("auth/popup-closed-by-user")) {
+        setError("Sign-in popup was closed before completing.");
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleForgotRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setSuccessMsg("");
+    try {
+      const res = await api("/auth/forgot-password", "POST", {
+        email: resetEmail.trim(),
+      });
+      setResetStep("verify");
+      setSuccessMsg(
+        res?.devCode
+          ? `Reset code: ${res.devCode} (valid for 15 minutes)`
+          : res?.message || "Reset code sent. Check your email or ask Coach Sujitha.",
+      );
+    } catch (err: any) {
+      setError(err?.message || "Could not request password reset.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleForgotConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setSuccessMsg("");
+    try {
+      await api("/auth/reset-password", "POST", {
+        email: resetEmail.trim(),
+        code: resetCode.trim(),
+        newPassword: resetNewPassword,
+      });
+      update("email", resetEmail.trim());
+      update("password", "");
+      setResetCode("");
+      setResetNewPassword("");
+      setResetStep("request");
+      setAuthMode("signin");
+      setSuccessMsg("Password updated! Sign in with your new password.");
+    } catch (err: any) {
+      setError(err?.message || "Could not reset password.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
@@ -421,9 +496,15 @@ export default function ClientAuthScreen({
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setError("Use Settings -> Change Password inside your portal, or contact Coach Sujitha to reset your password.")
-                        }
+                        onClick={() => {
+                          setResetEmail((form.email || "").trim());
+                          setResetStep("request");
+                          setResetCode("");
+                          setResetNewPassword("");
+                          setSuccessMsg("");
+                          setError("");
+                          setAuthMode("forgot");
+                        }}
                         className={styles.forgotLink}
                       >
                         Forgot password?
@@ -462,9 +543,10 @@ export default function ClientAuthScreen({
                       {/* Facebook */}
                       <button
                         type="button"
-                        onClick={handleLaunchDemo}
+                        disabled={busy}
+                        onClick={() => void handleSocialLogin("facebook")}
                         className={`${styles.socialBtn} ${styles.fbBtn}`}
-                        title="Demo Sign In with Facebook"
+                        title="Sign in with Facebook"
                         aria-label="Sign in with Facebook"
                       >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -475,9 +557,10 @@ export default function ClientAuthScreen({
                       {/* Google */}
                       <button
                         type="button"
-                        onClick={handleLaunchDemo}
+                        disabled={busy}
+                        onClick={() => void handleSocialLogin("google")}
                         className={`${styles.socialBtn} ${styles.googleBtn}`}
-                        title="Instant Client Demo with Google"
+                        title="Sign in with Google"
                         aria-label="Sign in with Google"
                       >
                         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -503,9 +586,10 @@ export default function ClientAuthScreen({
                       {/* Apple */}
                       <button
                         type="button"
-                        onClick={handleLaunchDemo}
+                        disabled={busy}
+                        onClick={() => void handleSocialLogin("apple")}
                         className={`${styles.socialBtn} ${styles.appleBtn}`}
-                        title="Demo Sign In with Apple"
+                        title="Sign in with Apple"
                         aria-label="Sign in with Apple"
                       >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -524,6 +608,136 @@ export default function ClientAuthScreen({
                       className={styles.signUpBtn}
                     >
                       Sign up
+                    </button>
+                  </div>
+                </motion.div>
+              ) : authMode === "forgot" ? (
+                <motion.div
+                  key="forgot-view"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className={styles.viewWrap}
+                >
+                  <div style={{ marginBottom: "10px" }}>
+                    <h2 style={{ margin: 0, fontSize: "20px", color: "#0f2b25" }}>
+                      Reset your password
+                    </h2>
+                    <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748b" }}>
+                      {resetStep === "request"
+                        ? "Enter your registered email to receive a 6-digit reset code."
+                        : `Enter the 6-digit code and your new password for ${resetEmail}.`}
+                    </p>
+                  </div>
+
+                  {resetStep === "request" ? (
+                    <form onSubmit={handleForgotRequest} className={styles.authForm}>
+                      <div className={styles.inputWrap}>
+                        <Mail size={17} className={styles.inputIcon} />
+                        <input
+                          type="email"
+                          placeholder="Registered email address"
+                          value={resetEmail}
+                          onChange={(e) => setResetEmail(e.target.value)}
+                          className={styles.textInput}
+                          required
+                        />
+                      </div>
+
+                      {successMsg && (
+                        <p
+                          className={styles.errorMsg}
+                          style={{
+                            background: "#ecfdf5",
+                            borderColor: "#a7f3d0",
+                            color: "#065f46",
+                          }}
+                        >
+                          {successMsg}
+                        </p>
+                      )}
+                      {error && <p className={styles.errorMsg}>{error}</p>}
+
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className={styles.continueBtn}
+                      >
+                        {busy ? "Sending code…" : "Send Reset Code"}
+                      </button>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleForgotConfirm} className={styles.authForm}>
+                      <div className={styles.inputWrap}>
+                        <ShieldCheck size={17} className={styles.inputIcon} />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          placeholder="6-digit reset code"
+                          value={resetCode}
+                          onChange={(e) => setResetCode(e.target.value)}
+                          className={styles.textInput}
+                          required
+                        />
+                      </div>
+                      <div className={styles.inputWrap}>
+                        <Lock size={17} className={styles.inputIcon} />
+                        <input
+                          type={showResetPassword ? "text" : "password"}
+                          placeholder="New strong password (10+ chars)"
+                          value={resetNewPassword}
+                          onChange={(e) => setResetNewPassword(e.target.value)}
+                          className={styles.textInput}
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowResetPassword(!showResetPassword)}
+                          className={styles.eyeBtn}
+                          aria-label={showResetPassword ? "Hide password" : "Show password"}
+                        >
+                          {showResetPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                      </div>
+
+                      {successMsg && (
+                        <p
+                          className={styles.errorMsg}
+                          style={{
+                            background: "#ecfdf5",
+                            borderColor: "#a7f3d0",
+                            color: "#065f46",
+                          }}
+                        >
+                          {successMsg}
+                        </p>
+                      )}
+                      {error && <p className={styles.errorMsg}>{error}</p>}
+
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className={styles.continueBtn}
+                      >
+                        {busy ? "Updating…" : "Update Password"}
+                      </button>
+                    </form>
+                  )}
+
+                  <div className={styles.bottomSignUp}>
+                    <span>Remember your password? </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError("");
+                        setSuccessMsg("");
+                        setAuthMode("signin");
+                      }}
+                      className={styles.signUpBtn}
+                    >
+                      Back to Sign in
                     </button>
                   </div>
                 </motion.div>

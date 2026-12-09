@@ -673,13 +673,37 @@ export default function DietScreen() {
                                 key={v}
                                 type="button"
                                 aria-pressed={e?.status === v}
-                                onClick={() =>
-                                  edit(i.id, {
-                                    status: v as Entry["status"],
-                                    quantity:
-                                      v === "changed" ? e?.quantity ?? null : null,
-                                  })
-                                }
+                                onClick={() => {
+                                  const nextStatus = v as Entry["status"];
+                                  const leavingChanged =
+                                    e?.status === "changed" &&
+                                    nextStatus !== "changed";
+                                  if (leavingChanged || nextStatus === "skipped") {
+                                    edit(i.id, {
+                                      status: nextStatus,
+                                      quantity: null,
+                                      replacement_food: "",
+                                      calories: null,
+                                      protein: null,
+                                      carbs: null,
+                                      fat: null,
+                                      fiber: null,
+                                      image: "",
+                                    });
+                                    setExpandedNutrition((prev) => ({
+                                      ...prev,
+                                      [i.id]: false,
+                                    }));
+                                  } else {
+                                    edit(i.id, {
+                                      status: nextStatus,
+                                      quantity:
+                                        nextStatus === "changed"
+                                          ? (e?.quantity ?? null)
+                                          : null,
+                                    });
+                                  }
+                                }}
                               >
                                 {l}
                               </button>
@@ -747,19 +771,45 @@ export default function DietScreen() {
                                   <Flame size={14} />
                                   <span>Meal Photo &amp; Nutrition Details</span>
                                 </span>
-                                {e.status !== "changed" && !hasNutritionData && (
+                                {hasNutritionData ? (
                                   <button
                                     type="button"
                                     className="diet-photo-toggle-btn"
-                                    onClick={() =>
-                                      setExpandedNutrition((prev) => ({
-                                        ...prev,
-                                        [i.id]: false,
-                                      }))
-                                    }
+                                    onClick={() => {
+                                      edit(i.id, {
+                                        replacement_food: "",
+                                        calories: null,
+                                        protein: null,
+                                        carbs: null,
+                                        fat: null,
+                                        fiber: null,
+                                        image: "",
+                                      });
+                                      if (e.status !== "changed") {
+                                        setExpandedNutrition((prev) => ({
+                                          ...prev,
+                                          [i.id]: false,
+                                        }));
+                                      }
+                                    }}
                                   >
-                                    Hide
+                                    Clear details
                                   </button>
+                                ) : (
+                                  e.status !== "changed" && (
+                                    <button
+                                      type="button"
+                                      className="diet-photo-toggle-btn"
+                                      onClick={() =>
+                                        setExpandedNutrition((prev) => ({
+                                          ...prev,
+                                          [i.id]: false,
+                                        }))
+                                      }
+                                    >
+                                      Hide
+                                    </button>
+                                  )
                                 )}
                               </div>
 

@@ -68,6 +68,7 @@ export default function OverviewScreen() {
   const nextAppointment = appointments.find((a) => a.status === "confirmed");
 
   const [waterMl, setWaterMl] = useState<number>(0);
+  const [waterGoalMl, setWaterGoalMl] = useState<number>(2500);
   const [waterFeedback, setWaterFeedback] = useState<string>("");
   const [hasAssessment, setHasAssessment] = useState<boolean>(false);
   const [assessment, setAssessment] = useState<any>(null);
@@ -96,6 +97,25 @@ export default function OverviewScreen() {
     }
 
     let active = true;
+    if (!demo) {
+      api("/diet/today")
+        .then((res) => {
+          if (active && res?.water_target_ml) {
+            setWaterGoalMl(Number(res.water_target_ml) || 2500);
+          }
+        })
+        .catch(() => {});
+      api("/diet/care/hydration")
+        .then((res) => {
+          if (!active || res?.water_ml == null) return;
+          const serverMl = Number(res.water_ml);
+          if (!Number.isNaN(serverMl) && serverMl > 0) {
+            setWaterMl(serverMl);
+            if (wKey) localStorage.setItem(wKey, String(serverMl));
+          }
+        })
+        .catch(() => {});
+    }
     const syncAssessment = () => {
       loadUserAssessment(user.id, demo).then((parsed) => {
         if (!active) return;
@@ -117,13 +137,23 @@ export default function OverviewScreen() {
     };
   }, [user?.id, demo]);
 
+  const syncHydrationToBackend = (ml: number) => {
+    if (demo) return;
+    const todayIST = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    api("/diet/care/hydration", "PUT", { date: todayIST, ml }).catch(() => {});
+  };
+
   const addWater = (amount: number = 250) => {
+    const maxWater = Math.max(4000, waterGoalMl + 1000);
     setWaterMl((prev) => {
-      const next = Math.max(0, Math.min(3500, prev + amount));
+      const next = Math.max(0, Math.min(maxWater, prev + amount));
       const wKey = waterStorageKey(user?.id);
       if (typeof window !== "undefined" && wKey) {
         localStorage.setItem(wKey, String(next));
       }
+      syncHydrationToBackend(next);
       return next;
     });
     setWaterFeedback(amount > 0 ? `+${amount} ml added!` : `${amount} ml`);
@@ -142,11 +172,12 @@ export default function OverviewScreen() {
     if (typeof window !== "undefined" && wKey) {
       localStorage.setItem(wKey, "0");
     }
+    syncHydrationToBackend(0);
   };
 
   const targetGoal = goal || 2000;
   const calorieRatio = Math.min(1, total / targetGoal);
-  const waterRatio = Math.min(1, waterMl / 2500);
+  const waterRatio = Math.min(1, waterMl / (waterGoalMl || 2500));
   const vitalityScore = Math.round(calorieRatio * 55 + waterRatio * 45);
 
   const hour = new Date().getHours();
@@ -403,9 +434,9 @@ export default function OverviewScreen() {
                       {
                         icon: Droplets,
                         theme: "cyan",
-                        label: `${number(waterMl)} / 2,500 ml`,
+                        label: `${number(waterMl)} / ${number(waterGoalMl)} ml`,
                         sub: "Water Drunk Today",
-                        badge: `${Math.min(100, Math.round((waterMl / 2500) * 100))}%`,
+                        badge: `${Math.min(100, Math.round((waterMl / (waterGoalMl || 2500)) * 100))}%`,
                       },
                       {
                         icon: Zap,
@@ -683,7 +714,7 @@ export default function OverviewScreen() {
                     <div className="hydration-title-row">
                       <h3>Today&apos;s Water Intake</h3>
                       <FloatingBadge className="hydration-status-tag">
-                        {Math.round(waterMl / 250)} / 10 glasses ({Math.round((waterMl / 2500) * 100)}%)
+                        {Math.round(waterMl / 250)} / {Math.max(1, Math.round(waterGoalMl / 250))} glasses ({Math.round((waterMl / (waterGoalMl || 2500)) * 100)}%)
                       </FloatingBadge>
                     </div>
                     <p>
@@ -691,7 +722,7 @@ export default function OverviewScreen() {
                     </p>
                     <div className="hydration-progress-bar">
                       <ProgressBar
-                        percent={Math.min(100, Math.round((waterMl / 2500) * 100))}
+                        percent={Math.min(100, Math.round((waterMl / (waterGoalMl || 2500)) * 100))}
                         className="hydration-progress-fill"
                       />
                     </div>
@@ -708,7 +739,7 @@ export default function OverviewScreen() {
                     >
                       {number(waterMl)}
                     </motion.b>
-                    <span>/ 2,500 ml</span>
+                    <span>/ {number(waterGoalMl)} ml</span>
                   </div>
                   <div className="hydration-buttons">
                     <AnimatedButton
