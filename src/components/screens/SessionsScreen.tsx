@@ -317,7 +317,9 @@ export default function SessionsScreen() {
                         onClick={() => {
                           const link =
                             s.meeting_url ||
-                            `${window.location.origin}/sessions?session=${s.id}`;
+                            (s.room
+                              ? `${window.location.origin}/meet?room=${s.room}`
+                              : `${window.location.origin}/sessions?session=${s.id}`);
                           navigator.clipboard.writeText(link);
                           setCopiedId(s.id);
                           setTimeout(() => setCopiedId(""), 2000);
@@ -400,9 +402,11 @@ export default function SessionsScreen() {
               const remainingMs = opensAtMs ? opensAtMs - nowMs : 0;
               const shareLink =
                 s?.meeting_url ||
-                (typeof window !== "undefined" && s?.id
-                  ? `${window.location.origin}/sessions?session=${s.id}`
-                  : "");
+                (s?.room && typeof window !== "undefined"
+                  ? `${window.location.origin}/meet?room=${s.room}`
+                  : typeof window !== "undefined" && s?.id
+                    ? `${window.location.origin}/sessions?session=${s.id}`
+                    : "");
 
               return (
                 <motion.div

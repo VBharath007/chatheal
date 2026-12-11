@@ -74,6 +74,8 @@ export default function LiveMeetingRoom({
   session,
   userName,
   isAdmin = false,
+  initialMicOn = true,
+  initialCamOn = true,
   onLeave,
 }: {
   session: {
@@ -81,9 +83,12 @@ export default function LiveMeetingRoom({
     title?: string;
     category_name?: string;
     minutes?: number;
+    room?: string;
   } | null;
   userName: string;
   isAdmin?: boolean;
+  initialMicOn?: boolean;
+  initialCamOn?: boolean;
   onLeave: () => void;
 }) {
   const roomRef = useRef<HTMLDivElement>(null);
@@ -392,6 +397,12 @@ export default function LiveMeetingRoom({
         });
         setMicOn(false);
       }
+      stream.getVideoTracks().forEach((t) => {
+        t.enabled = initialCamOn;
+      });
+      stream.getAudioTracks().forEach((t) => {
+        t.enabled = initialMicOn;
+      });
       localStreamRef.current = stream;
       setLocalStream(stream);
       setCamOn(stream.getVideoTracks().some((t) => t.enabled));
@@ -633,7 +644,7 @@ export default function LiveMeetingRoom({
                 ? `${session.category_name} • `
                 : ""}
               {isAdmin
-                ? `Host View (${userName}) • ${liveClients.length} client${liveClients.length === 1 ? "" : "s"} live`
+                ? `Host: ${userName} • ${liveClients.length} client${liveClients.length === 1 ? "" : "s"} live`
                 : `Host: ${coachName}`}
             </div>
           </div>
@@ -673,7 +684,9 @@ export default function LiveMeetingRoom({
             onClick={() => {
               const origin =
                 typeof window !== "undefined" ? window.location.origin : "";
-              const inviteUrl = `${origin}/sessions?session=${roomId}`;
+              const inviteUrl = session?.room
+                ? `${origin}/meet?room=${session.room}`
+                : `${origin}/sessions?session=${roomId}`;
               navigator.clipboard?.writeText(inviteUrl);
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);

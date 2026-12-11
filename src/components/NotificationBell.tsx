@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, CheckCheck, Sparkles, CalendarDays, Utensils, ClipboardCheck, MessageSquare } from "lucide-react";
+import { Bell, CheckCheck, Sparkles, CalendarDays, Utensils, ClipboardCheck, MessageSquare, Video } from "lucide-react";
 import { api } from "@/lib/api";
 
 export type ClientNotification = {
   id: string;
   scope: "all" | "client";
-  type: "coach_message" | "diet_plan" | "coach_leave" | "appointment" | "assessment";
+  type: "coach_message" | "diet_plan" | "coach_leave" | "appointment" | "assessment" | "live_session";
   title: string;
   message: string;
   created_at: string;
@@ -18,6 +18,7 @@ function typeIcon(type: ClientNotification["type"]) {
   if (type === "diet_plan") return <Utensils size={14} />;
   if (type === "coach_leave" || type === "appointment") return <CalendarDays size={14} />;
   if (type === "assessment") return <ClipboardCheck size={14} />;
+  if (type === "live_session") return <Video size={14} />;
   return <MessageSquare size={14} />;
 }
 
