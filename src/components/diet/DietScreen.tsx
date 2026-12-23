@@ -20,6 +20,8 @@ import {
 import { usePortal } from "../portal-context";
 import { apiBase } from "@/lib/api";
 import { request, download, today, Item, units } from "./shared";
+import { useNutrition } from "@/hooks/useNutrition";
+import { searchFoods } from "@/services/firebase/foodService";
 import "./diet.css";
 import CareWorkspace from "../care/CareWorkspace";
 
@@ -122,6 +124,7 @@ function numOrNull(v: string): number | null {
 
 export default function DietScreen() {
   const { demo, user } = usePortal();
+  const { computeFoodNutrition } = useNutrition();
   const [date, setDate] = useState(today());
   const [data, setData] = useState<Daily | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -177,23 +180,127 @@ export default function DietScreen() {
   const future = date > today();
   const past = date < today();
 
+  async function resolveIndbNutrition(
+    foodText: string,
+    quantity: number | null | undefined,
+    unit: string,
+  ): Promise<{
+    calories: number | null;
+    protein: number | null;
+    carbs: number | null;
+    fat: number | null;
+    fiber: number | null;
+  } | null> {
+    const clean = String(foodText || "").trim();
+    if (!clean) return null;
+    const qty = quantity != null && quantity > 0 ? quantity : null;
+
+    if (!demo) {
+      try {
+        const res = await fetch(apiBase() + "/nutrition/resolve-meal", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "X-Portal": "client" },
+          body: JSON.stringify({ foodText: clean, quantity: qty, unit: unit || "g" }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.matched && payload?.nutrition) {
+            return {
+              calories: payload.nutrition.calories ?? null,
+              protein: payload.nutrition.protein ?? null,
+              carbs: payload.nutrition.carbs ?? null,
+              fat: payload.nutrition.fat ?? null,
+              fiber: payload.nutrition.fiber ?? null,
+            };
+          }
+        }
+      } catch {
+        // Fallback to local INDB client calculation
+      }
+    }
+
+    try {
+      const searchRes = await searchFoods({ searchQuery: clean, pageSize: 3 });
+      const food = searchRes.items[0];
+      if (!food || qty === null) return null;
+      const { calculation } = computeFoodNutrition(food, qty, unit || "g");
+      if (!calculation) return null;
+      const round2 = (v: number | null) =>
+        v == null ? null : Math.round(v * 100) / 100;
+      return {
+        calories: round2(calculation.nutrients.energy_kcal),
+        protein: round2(calculation.nutrients.protein_g),
+        carbs: round2(calculation.nutrients.carb_g),
+        fat: round2(calculation.nutrients.fat_g),
+        fiber: round2(calculation.nutrients.fibre_g),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async function enrichEntriesAndExtrasWithIndb(
+    rawEntries: Entry[],
+    rawExtras: Extra[],
+  ): Promise<{ entries: Entry[]; extras: Extra[] }> {
+    const nextEntries = await Promise.all(
+      rawEntries.map(async (en) => {
+        if (en.status === "skipped") return en;
+        const hasAnyMacro =
+          en.calories != null ||
+          en.protein != null ||
+          en.carbs != null ||
+          en.fat != null ||
+          en.fiber != null;
+        if (hasAnyMacro) return en;
+        const planItem = items.find((i) => i.id === en.id);
+        const targetFood =
+          en.status === "changed" && (en.replacement_food || en.note)
+            ? en.replacement_food || en.note
+            : `${planItem?.food || ""} ${planItem?.planned || ""}`;
+        const calc = await resolveIndbNutrition(targetFood, en.quantity, en.unit);
+        if (!calc) return en;
+        return { ...en, ...calc };
+      }),
+    );
+
+    const nextExtras = await Promise.all(
+      rawExtras.map(async (ex) => {
+        const hasAnyMacro =
+          ex.calories != null ||
+          ex.protein != null ||
+          ex.carbs != null ||
+          ex.fat != null ||
+          ex.fiber != null;
+        if (hasAnyMacro || !ex.food || !(ex.quantity > 0)) return ex;
+        const calc = await resolveIndbNutrition(ex.food, ex.quantity, ex.unit);
+        if (!calc) return ex;
+        return { ...ex, ...calc };
+      }),
+    );
+
+    return { entries: nextEntries, extras: nextExtras };
+  }
+
   useEffect(() => {
     if (!changed || locked || future || !data?.plan?.id) return;
     const planId = data.plan.id;
-    const timer = window.setTimeout(() => {
-      request("/report", "PUT", {
-        date,
-        plan_id: planId,
-        entries,
-        extras,
-        submit: false,
-      })
-        .then(() => {
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("chatheal-diet-updated"));
-          }
-        })
-        .catch(() => {});
+    const timer = window.setTimeout(async () => {
+      try {
+        const enriched = await enrichEntriesAndExtrasWithIndb(entries, extras);
+        await request("/report", "PUT", {
+          date,
+          plan_id: planId,
+          entries: enriched.entries,
+          extras: enriched.extras,
+          submit: false,
+        });
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("chatheal-diet-updated"));
+        }
+      } catch {}
     }, 700);
     return () => window.clearTimeout(timer);
   }, [changed, locked, future, data?.plan?.id, date, entries, extras]);
@@ -215,6 +322,9 @@ export default function DietScreen() {
   function edit(id: string, patch: Partial<Entry>) {
     setChanged(true);
     setConfirmed(false);
+    const shouldClearMacros =
+      ("quantity" in patch || "unit" in patch || "replacement_food" in patch) &&
+      !("calories" in patch);
     setEntries((old) => {
       const found = old.find((e) => e.id === id) || {
         id,
@@ -223,15 +333,37 @@ export default function DietScreen() {
         unit: "g",
         note: "",
       };
-      return [...old.filter((e) => e.id !== id), { ...found, ...patch }];
+      return [
+        ...old.filter((e) => e.id !== id),
+        {
+          ...found,
+          ...(shouldClearMacros
+            ? { calories: null, protein: null, carbs: null, fat: null, fiber: null }
+            : {}),
+          ...patch,
+        },
+      ];
     });
   }
 
   function updateExtra(index: number, patch: Partial<Extra>) {
     setChanged(true);
     setConfirmed(false);
+    const shouldClearMacros =
+      ("food" in patch || "quantity" in patch || "unit" in patch) &&
+      !("calories" in patch);
     setExtras((old) =>
-      old.map((x, j) => (j === index ? { ...x, ...patch } : x)),
+      old.map((x, j) =>
+        j === index
+          ? {
+              ...x,
+              ...(shouldClearMacros
+                ? { calories: null, protein: null, carbs: null, fat: null, fiber: null }
+                : {}),
+              ...patch,
+            }
+          : x,
+      ),
     );
   }
 
@@ -418,11 +550,12 @@ export default function DietScreen() {
 
   async function save(submit: boolean) {
     if (!data?.plan) return;
+    const enriched = await enrichEntriesAndExtrasWithIndb(entries, extras);
     await request("/report", "PUT", {
       date,
       plan_id: data.plan.id,
-      entries,
-      extras,
+      entries: enriched.entries,
+      extras: enriched.extras,
       submit,
     });
     setChanged(false);
@@ -645,12 +778,7 @@ export default function DietScreen() {
                       const e = entries.find((x) => x.id === i.id);
                       const hasNutritionData =
                         !!e?.image ||
-                        !!e?.replacement_food ||
-                        e?.calories != null ||
-                        e?.protein != null ||
-                        e?.carbs != null ||
-                        e?.fat != null ||
-                        e?.fiber != null;
+                        !!e?.replacement_food;
                       const showNutritionBox =
                         e?.status === "changed" ||
                         !!expandedNutrition[i.id] ||

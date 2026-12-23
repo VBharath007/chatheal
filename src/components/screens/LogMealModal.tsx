@@ -22,6 +22,11 @@ import {
   X,
   Leaf,
 } from "lucide-react";
+import {
+  calculateSingleFoodNutrition,
+  roundNutrientForDisplay,
+} from "@/modules/nutrition/nutritionCalculator";
+import { normalizeFoodRecord } from "@/services/firebase/foodService";
 import styles from "./LogMealModal.module.css";
 
 interface LogMealModalProps {
@@ -33,6 +38,8 @@ interface LogMealModalProps {
   date: string;
   mutate: (endpoint: string, method: string, body?: any) => Promise<any>;
   busy: boolean;
+  foodSearch?: string;
+  onFoodSearchChange?: (q: string) => void;
 }
 
 const photoPresets = [
@@ -95,14 +102,22 @@ export default function LogMealModal({
   date,
   mutate,
   busy,
+  foodSearch,
+  onFoodSearchChange,
 }: LogMealModalProps) {
   const [activeTab, setActiveTab] = useState<"photo" | "search">("photo");
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [detectedFoodTitle, setDetectedFoodTitle] = useState("");
   const [dragActive, setDragActive] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(foodSearch || "");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof foodSearch === "string" && foodSearch !== searchQuery) {
+      setSearchQuery(foodSearch);
+    }
+  }, [foodSearch]);
 
   // Initialize defaults
   useEffect(() => {
@@ -145,11 +160,17 @@ export default function LogMealModal({
       name: "Selected Nourishment",
     };
 
-  const grams = Number(form.grams) || 100;
-  const totalCalories = Math.round(((selectedFood.calories || 0) * grams) / 100);
-  const totalProtein = (((selectedFood.protein || 0) * grams) / 100).toFixed(1);
-  const totalCarbs = (((selectedFood.carbs || 0) * grams) / 100).toFixed(1);
-  const totalFat = (((selectedFood.fat || 0) * grams) / 100).toFixed(1);
+  const grams = Math.max(1, Number(form.grams) || 100);
+  const normalizedSelected = normalizeFoodRecord(selectedFood);
+  const indbCalc = calculateSingleFoodNutrition(normalizedSelected, grams);
+  const calRounded = roundNutrientForDisplay(indbCalc.nutrients.energy_kcal, "kcal");
+  const proRounded = roundNutrientForDisplay(indbCalc.nutrients.protein_g, "g");
+  const carbRounded = roundNutrientForDisplay(indbCalc.nutrients.carb_g, "g");
+  const fatRounded = roundNutrientForDisplay(indbCalc.nutrients.fat_g, "g");
+  const totalCalories = calRounded != null ? Math.round(calRounded) : 0;
+  const totalProtein = proRounded != null ? proRounded.toFixed(1) : "—";
+  const totalCarbs = carbRounded != null ? carbRounded.toFixed(1) : "—";
+  const totalFat = fatRounded != null ? fatRounded.toFixed(1) : "—";
 
   // Handle image file selection
   const handleFileProcess = (file: File) => {
@@ -212,10 +233,13 @@ export default function LogMealModal({
     }
   };
 
-  // Filtered search list
-  const filteredFoods = foods.filter((f) =>
-    (f.name || "").toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  // Filtered search list (matches food name and INDB foodCode)
+  const filteredFoods = foods.filter((f) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const hay = `${f.foodName || f.name || ""} ${f.foodCode || ""} ${f.category || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -387,9 +411,12 @@ export default function LogMealModal({
                 <Search size={16} style={{ color: "#6c8979" }} />
                 <input
                   type="text"
-                  placeholder="Try idli, dosa, oats, banana, rice…"
+                  placeholder="Try idli, dosa, oats, banana, ash gourd, A001…"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    onFoodSearchChange?.(e.target.value);
+                  }}
                   className={styles.searchInput}
                   autoFocus
                 />

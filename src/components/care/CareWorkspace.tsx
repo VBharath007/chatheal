@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   ClipboardList,
@@ -1668,191 +1669,220 @@ export default function CareWorkspace({
           </>
         )
       )}
-      {weeklyPlanPreview && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={weeklyPlanPreview.title}
-          onClick={() => setWeeklyPlanPreview(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.72)",
-            backdropFilter: "blur(6px)",
-            zIndex: 9999,
-            display: "grid",
-            placeItems: "center",
-            padding: "12px",
-          }}
-        >
+      {weeklyPlanPreview &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={weeklyPlanPreview.title}
+            onClick={() => setWeeklyPlanPreview(null)}
             style={{
-              background: "#ffffff",
-              borderRadius: "16px",
-              padding: "16px 20px",
-              width: "calc(100vw - 24px)",
-              height: "calc(100vh - 24px)",
+              position: "fixed",
+              inset: 0,
+              background: "rgba(15, 23, 42, 0.72)",
+              backdropFilter: "blur(6px)",
+              zIndex: 9999,
               display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-              boxShadow: "0 28px 70px rgba(15, 23, 42, 0.35)",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "16px",
+              boxSizing: "border-box",
             }}
           >
             <div
+              onClick={(e) => e.stopPropagation()}
               style={{
+                background: "#ffffff",
+                borderRadius: "16px",
+                padding: "18px 22px",
+                width: "min(1380px, calc(100vw - 32px))",
+                maxWidth: "100%",
+                height: "min(860px, calc(100vh - 32px))",
+                maxHeight: "calc(100vh - 32px)",
+                boxSizing: "border-box",
+                overflow: "hidden",
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "12px",
-                flexWrap: "wrap",
+                flexDirection: "column",
+                gap: "14px",
+                boxShadow: "0 28px 70px rgba(15, 23, 42, 0.35)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <FileSpreadsheet size={20} style={{ color: "#0d7261" }} />
-                <div>
-                  <strong style={{ fontSize: "16px", color: "#0f2a24" }}>
-                    {weeklyPlanPreview.title}
-                  </strong>
-                  <div style={{ fontSize: "12px", color: "#64748b" }}>
-                    Week starting {weeklyPlanPreview.week} · {weeklyPlanPreview.filename}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  flexWrap: "wrap",
+                  flexShrink: 0,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                  <FileSpreadsheet size={20} style={{ color: "#0d7261", flexShrink: 0 }} />
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ fontSize: "16px", color: "#0f2a24", display: "block" }}>
+                      {weeklyPlanPreview.title}
+                    </strong>
+                    <div style={{ fontSize: "12px", color: "#64748b" }}>
+                      Week starting {weeklyPlanPreview.week} · {weeklyPlanPreview.filename}
+                    </div>
                   </div>
                 </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void run(
+                        () =>
+                          download(
+                            `/plans/${encodeURIComponent(weeklyPlanPreview.planId)}/source.xlsx`,
+                            weeklyPlanPreview.filename,
+                          ),
+                        "Downloaded weekly diet Excel.",
+                      )
+                    }
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "7px 14px",
+                      borderRadius: "10px",
+                      background: "#ecfdf5",
+                      border: "1px solid #a7f3d0",
+                      color: "#065f46",
+                      fontWeight: 700,
+                      fontSize: "12.5px",
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <Download size={14} />
+                    <span>Download .xlsx</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Close weekly chart"
+                    onClick={() => setWeeklyPlanPreview(null)}
+                    style={{
+                      width: "34px",
+                      height: "34px",
+                      borderRadius: "999px",
+                      border: "1px solid #e2e8f0",
+                      background: "#f8fafc",
+                      display: "grid",
+                      placeItems: "center",
+                      cursor: "pointer",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void run(
-                      () =>
-                        download(
-                          `/plans/${encodeURIComponent(weeklyPlanPreview.planId)}/source.xlsx`,
-                          weeklyPlanPreview.filename,
-                        ),
-                      "Downloaded weekly diet Excel.",
-                    )
-                  }
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    padding: "7px 14px",
-                    borderRadius: "10px",
-                    background: "#ecfdf5",
-                    border: "1px solid #a7f3d0",
-                    color: "#065f46",
-                    fontWeight: 700,
-                    fontSize: "12.5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <Download size={14} />
-                  <span>Download .xlsx</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Close weekly chart"
-                  onClick={() => setWeeklyPlanPreview(null)}
-                  style={{
-                    width: "34px",
-                    height: "34px",
-                    borderRadius: "999px",
-                    border: "1px solid #e2e8f0",
-                    background: "#f8fafc",
-                    display: "grid",
-                    placeItems: "center",
-                    cursor: "pointer",
-                  }}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
 
-            <div
-              style={{
-                overflow: "auto",
-                border: "1px solid #cbd5e1",
-                borderRadius: "12px",
-                flex: 1,
-              }}
-            >
-              {weeklyPlanPreview.rows.length > 0 ? (
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: "12px",
-                  }}
-                >
-                  <thead>
-                    <tr>
-                      {weeklyPlanPreview.rows[0].map((head, idx) => (
-                        <th
-                          key={idx}
-                          style={{
-                            position: "sticky",
-                            top: 0,
-                            ...(idx === 0 ? { left: 0, zIndex: 3, width: "105px" } : {}),
-                            background: "#0d7261",
-                            color: "#ffffff",
-                            textAlign: "left",
-                            padding: "9px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 700,
-                            borderRight: "1px solid rgba(255,255,255,0.18)",
-                          }}
-                        >
-                          {head}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {weeklyPlanPreview.rows.slice(1).map((row, rIdx) => (
-                      <tr
-                        key={rIdx}
-                        style={{ background: rIdx % 2 === 0 ? "#ffffff" : "#f8fafc" }}
-                      >
-                        {weeklyPlanPreview.rows[0].map((_, cIdx) => (
-                          <td
-                            key={cIdx}
+              <div
+                style={{
+                  overflow: "auto",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "12px",
+                  flex: 1,
+                  minHeight: 0,
+                  minWidth: 0,
+                }}
+              >
+                {weeklyPlanPreview.rows.length > 0 ? (
+                  <table
+                    style={{
+                      width: "100%",
+                      borderCollapse: "separate",
+                      borderSpacing: 0,
+                      fontSize: "12.5px",
+                      tableLayout: "auto",
+                    }}
+                  >
+                    <thead>
+                      <tr>
+                        {weeklyPlanPreview.rows[0].map((head, idx) => (
+                          <th
+                            key={idx}
                             style={{
-                              padding: "8px 10px",
-                              borderTop: "1px solid #e2e8f0",
-                              borderRight: "1px solid #e2e8f0",
-                              verticalAlign: "top",
-                              minWidth: cIdx === 0 ? "95px" : "110px",
-                              fontWeight: cIdx === 0 ? 700 : 400,
-                              color: cIdx === 0 ? "#0f4c3a" : "#1e293b",
-                              background:
-                                cIdx === 0
-                                  ? rIdx % 2 === 0
-                                    ? "#ffffff"
-                                    : "#f8fafc"
-                                  : undefined,
-                              ...(cIdx === 0 ? { position: "sticky", left: 0, zIndex: 1 } : {}),
-                              whiteSpace: "pre-wrap",
-                              overflowWrap: "anywhere",
-                              lineHeight: 1.4,
+                              position: "sticky",
+                              top: 0,
+                              ...(idx === 0
+                                ? { left: 0, zIndex: 4, width: "108px", minWidth: "100px" }
+                                : { zIndex: 2, minWidth: "155px", maxWidth: "260px" }),
+                              background: "#0d7261",
+                              color: "#ffffff",
+                              textAlign: "left",
+                              verticalAlign: "middle",
+                              padding: "11px 14px",
+                              fontSize: "11.5px",
+                              fontWeight: 700,
+                              letterSpacing: "0.02em",
+                              textTransform: "uppercase",
+                              borderRight: "1px solid rgba(255,255,255,0.18)",
+                              borderBottom: "1px solid #09594c",
                             }}
                           >
-                            {row[cIdx] || "—"}
-                          </td>
+                            {head}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <div style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>
-                  No meals found in this weekly plan.
-                </div>
-              )}
+                    </thead>
+                    <tbody>
+                      {weeklyPlanPreview.rows.slice(1).map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          style={{ background: rIdx % 2 === 0 ? "#ffffff" : "#f8fafc" }}
+                        >
+                          {weeklyPlanPreview.rows[0].map((_, cIdx) => (
+                            <td
+                              key={cIdx}
+                              style={{
+                                padding: "11px 14px",
+                                borderBottom: "1px solid #e2e8f0",
+                                borderRight: "1px solid #e2e8f0",
+                                verticalAlign: "top",
+                                ...(cIdx === 0
+                                  ? {
+                                      width: "108px",
+                                      minWidth: "100px",
+                                      fontWeight: 700,
+                                      color: "#0f4c3a",
+                                      position: "sticky",
+                                      left: 0,
+                                      zIndex: 1,
+                                      background: rIdx % 2 === 0 ? "#ffffff" : "#f8fafc",
+                                    }
+                                  : {
+                                      minWidth: "155px",
+                                      maxWidth: "280px",
+                                      fontWeight: 400,
+                                      color: "#1e293b",
+                                    }),
+                                whiteSpace: "pre-wrap",
+                                overflowWrap: "break-word",
+                                lineHeight: 1.5,
+                              }}
+                            >
+                              {row[cIdx] || "—"}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>
+                    No meals found in this weekly plan.
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

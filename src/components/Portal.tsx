@@ -471,6 +471,8 @@ export default function Portal({
           date={date}
           mutate={mutate}
           busy={busy}
+          foodSearch={foodSearch}
+          onFoodSearchChange={setFoodSearch}
         />
 
         {modal && modal !== "food" && modal !== "join" && (
