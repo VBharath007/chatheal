@@ -451,8 +451,9 @@ export default function DietScreen() {
           </span>
           <h2>One meal at a time, {firstName}.</h2>
           <p className="hint">
-            Follow your coach’s daily meal plan. Ate outside or at a restaurant?
-            Upload a meal photo and enter the grams or nutrition details below.
+            Follow your coach’s daily meal plan. Upload a meal photo and enter
+            the grams/quantity you ate — your coach will review and publish your
+            nutrition totals.
           </p>
         </div>
 
@@ -710,7 +711,7 @@ export default function DietScreen() {
                             ))}
                           </div>
 
-                          {e?.status === "changed" && (
+                          {e && e.status !== "skipped" && (
                             <div className="diet-qty-row">
                               <label>
                                 Amount eaten (grams / units)
@@ -759,7 +760,7 @@ export default function DietScreen() {
                                 }
                               >
                                 <Camera size={14} />
-                                <span>Add Photo, Hotel Food &amp; Macros</span>
+                                <span>Add Meal Photo</span>
                               </button>
                             </div>
                           )}
@@ -768,8 +769,8 @@ export default function DietScreen() {
                             <div className="diet-nutrition-box">
                               <div className="diet-nutrition-header">
                                 <span className="diet-nutrition-title">
-                                  <Flame size={14} />
-                                  <span>Meal Photo &amp; Nutrition Details</span>
+                                  <Camera size={14} />
+                                  <span>Meal Photo</span>
                                 </span>
                                 {hasNutritionData ? (
                                   <button
@@ -778,11 +779,6 @@ export default function DietScreen() {
                                     onClick={() => {
                                       edit(i.id, {
                                         replacement_food: "",
-                                        calories: null,
-                                        protein: null,
-                                        carbs: null,
-                                        fat: null,
-                                        fiber: null,
                                         image: "",
                                       });
                                       if (e.status !== "changed") {
@@ -793,7 +789,7 @@ export default function DietScreen() {
                                       }
                                     }}
                                   >
-                                    Clear details
+                                    Clear photo
                                   </button>
                                 ) : (
                                   e.status !== "changed" && (
@@ -816,116 +812,18 @@ export default function DietScreen() {
                               {e.status === "changed" && (
                                 <label>
                                   What food did you eat? (Hotel / Replacement food)
-                                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                                    <input
-                                      maxLength={300}
-                                      placeholder="e.g. idli, sambar, masala dosa, butter chicken"
-                                      value={e.replacement_food || ""}
-                                      onChange={(ev) =>
-                                        edit(i.id, {
-                                          replacement_food: ev.target.value,
-                                        })
-                                      }
-                                    />
-                                    {!!e.replacement_food?.trim() && (
-                                      <button
-                                        type="button"
-                                        className="diet-photo-toggle-btn"
-                                        disabled={scanningEntryId === i.id}
-                                        onClick={() =>
-                                          void lookupEntryFood(
-                                            i.id,
-                                            e.replacement_food || "",
-                                          )
-                                        }
-                                        style={{ whiteSpace: "nowrap" }}
-                                      >
-                                        {scanningEntryId === i.id
-                                          ? "Looking up..."
-                                          : "Auto-fill macros"}
-                                      </button>
-                                    )}
-                                  </div>
+                                  <input
+                                    maxLength={300}
+                                    placeholder="e.g. idli, sambar, masala dosa, butter chicken"
+                                    value={e.replacement_food || ""}
+                                    onChange={(ev) =>
+                                      edit(i.id, {
+                                        replacement_food: ev.target.value,
+                                      })
+                                    }
+                                  />
                                 </label>
                               )}
-
-                              <div className="diet-macros-grid">
-                                <label>
-                                  Calories (kcal)
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="any"
-                                    placeholder="e.g. 380"
-                                    value={e.calories ?? ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        calories: numOrNull(ev.target.value),
-                                      })
-                                    }
-                                  />
-                                </label>
-                                <label>
-                                  Protein (g)
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="any"
-                                    placeholder="e.g. 18"
-                                    value={e.protein ?? ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        protein: numOrNull(ev.target.value),
-                                      })
-                                    }
-                                  />
-                                </label>
-                                <label>
-                                  Carbs (g)
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="any"
-                                    placeholder="e.g. 42"
-                                    value={e.carbs ?? ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        carbs: numOrNull(ev.target.value),
-                                      })
-                                    }
-                                  />
-                                </label>
-                                <label>
-                                  Fat (g)
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="any"
-                                    placeholder="e.g. 12"
-                                    value={e.fat ?? ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        fat: numOrNull(ev.target.value),
-                                      })
-                                    }
-                                  />
-                                </label>
-                                <label>
-                                  Fiber (g)
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    step="any"
-                                    placeholder="e.g. 5"
-                                    value={e.fiber ?? ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        fiber: numOrNull(ev.target.value),
-                                      })
-                                    }
-                                  />
-                                </label>
-                              </div>
 
                               <div className="diet-photo-row">
                                 {!e.image ? (
@@ -944,7 +842,6 @@ export default function DietScreen() {
                                           const compressed =
                                             await compressMealImage(file);
                                           edit(i.id, { image: compressed });
-                                          void scanEntryFood(i.id, compressed);
                                         } catch (err) {
                                           setError((err as Error).message);
                                         }
@@ -971,27 +868,6 @@ export default function DietScreen() {
                                   </div>
                                 )}
                               </div>
-
-                              {!!e.image && (
-                                <button
-                                  type="button"
-                                  className="diet-ai-scan-btn"
-                                  disabled={
-                                    scanningEntryId === i.id ||
-                                    scanningEntryId !== null
-                                  }
-                                  onClick={() =>
-                                    void scanEntryFood(i.id, e.image!)
-                                  }
-                                >
-                                  <Leaf size={15} />
-                                  <span>
-                                    {scanningEntryId === i.id
-                                      ? "AI is analyzing your food..."
-                                      : "Analyze photo with AI"}
-                                  </span>
-                                </button>
-                              )}
                             </div>
                           )}
 
@@ -1021,7 +897,7 @@ export default function DietScreen() {
               <h3>Anything extra? (Hotel / Outside Food)</h3>
               <p className="hint" style={{ marginBottom: "14px" }}>
                 Ate outside at a hotel or had extra snacks? Add the food name,
-                grams/quantity, meal photo, and nutrition details below.
+                grams/quantity, and meal photo below.
               </p>
               <fieldset disabled={busy || locked || future || past}>
                 {extras.map((e, i) => (
@@ -1082,87 +958,9 @@ export default function DietScreen() {
                     <div className="diet-nutrition-box">
                       <div className="diet-nutrition-header">
                         <span className="diet-nutrition-title">
-                          <Flame size={14} />
-                          <span>Nutrition &amp; Photo</span>
+                          <Camera size={14} />
+                          <span>Meal Photo</span>
                         </span>
-                      </div>
-
-                      <div className="diet-macros-grid">
-                        <label>
-                          Calories (kcal)
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="e.g. 420"
-                            value={e.calories ?? ""}
-                            onChange={(ev) =>
-                              updateExtra(i, {
-                                calories: numOrNull(ev.target.value),
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Protein (g)
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="e.g. 22"
-                            value={e.protein ?? ""}
-                            onChange={(ev) =>
-                              updateExtra(i, {
-                                protein: numOrNull(ev.target.value),
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Carbs (g)
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="e.g. 48"
-                            value={e.carbs ?? ""}
-                            onChange={(ev) =>
-                              updateExtra(i, {
-                                carbs: numOrNull(ev.target.value),
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Fat (g)
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="e.g. 14"
-                            value={e.fat ?? ""}
-                            onChange={(ev) =>
-                              updateExtra(i, {
-                                fat: numOrNull(ev.target.value),
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Fiber (g)
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="e.g. 6"
-                            value={e.fiber ?? ""}
-                            onChange={(ev) =>
-                              updateExtra(i, {
-                                fiber: numOrNull(ev.target.value),
-                              })
-                            }
-                          />
-                        </label>
                       </div>
 
                       <div className="diet-photo-row">
@@ -1182,7 +980,6 @@ export default function DietScreen() {
                                   const compressed =
                                     await compressMealImage(file);
                                   updateExtra(i, { image: compressed });
-                                  void scanExtraFood(i, compressed);
                                 } catch (err) {
                                   setError((err as Error).message);
                                 }
@@ -1207,22 +1004,6 @@ export default function DietScreen() {
                           </div>
                         )}
                       </div>
-
-                      {!!e.image && (
-                        <button
-                          type="button"
-                          className="diet-ai-scan-btn"
-                          disabled={scanningExtra === i || scanningExtra !== null}
-                          onClick={() => void scanExtraFood(i, e.image!)}
-                        >
-                          <Leaf size={15} />
-                          <span>
-                            {scanningExtra === i
-                              ? "AI is analyzing your food..."
-                              : "Analyze photo with AI"}
-                          </span>
-                        </button>
-                      )}
 
                       <label>
                         Note (optional)
