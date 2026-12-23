@@ -24,6 +24,7 @@ import { useNutrition } from "@/hooks/useNutrition";
 import { searchFoods } from "@/services/firebase/foodService";
 import "./diet.css";
 import CareWorkspace from "../care/CareWorkspace";
+import IndbFoodAutocomplete from "./IndbFoodAutocomplete";
 
 type Entry = {
   id: string;
@@ -942,19 +943,21 @@ export default function DietScreen() {
                               </div>
 
                               {e.status === "changed" && (
-                                <label>
-                                  What food did you eat? (Hotel / Replacement food)
-                                  <input
-                                    maxLength={300}
-                                    placeholder="e.g. idli, sambar, masala dosa, butter chicken"
-                                    value={e.replacement_food || ""}
-                                    onChange={(ev) =>
-                                      edit(i.id, {
-                                        replacement_food: ev.target.value,
-                                      })
-                                    }
-                                  />
-                                </label>
+                                <IndbFoodAutocomplete
+                                  label="What food did you eat? (Hotel / Replacement food)"
+                                  maxLength={300}
+                                  placeholder="e.g. idli, sambar, masala dosa, butter chicken"
+                                  value={e.replacement_food || ""}
+                                  quantity={e.quantity}
+                                  unit={e.unit || "g"}
+                                  demo={demo}
+                                  disabled={busy || locked || future || past}
+                                  onChange={(nextFood) =>
+                                    edit(i.id, {
+                                      replacement_food: nextFood,
+                                    })
+                                  }
+                                />
                               )}
 
                               <div className="diet-photo-row">
@@ -1035,17 +1038,19 @@ export default function DietScreen() {
                 {extras.map((e, i) => (
                   <div className="item" key={i}>
                     <div className="diet-extra-row">
-                      <label>
-                        Food name (e.g. Hotel Biryani / Idli)
-                        <input
-                          value={e.food}
-                          maxLength={2000}
-                          placeholder="Enter food name"
-                          onChange={(ev) =>
-                            updateExtra(i, { food: ev.target.value })
-                          }
-                        />
-                      </label>
+                      <IndbFoodAutocomplete
+                        label="Food name (e.g. Hotel Biryani / Idli)"
+                        value={e.food}
+                        maxLength={2000}
+                        placeholder="Enter food name"
+                        quantity={e.quantity}
+                        unit={e.unit || "g"}
+                        demo={demo}
+                        disabled={busy || locked || future || past}
+                        onChange={(nextFood) =>
+                          updateExtra(i, { food: nextFood })
+                        }
+                      />
                       <label>
                         Quantity (Grams / Units)
                         <input

@@ -482,7 +482,8 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .diet-extra-row > label:first-child {
+  .diet-extra-row > label:first-child,
+  .diet-extra-row > .diet-autocomplete-field:first-child {
     grid-column: 1 / -1;
   }
 }
@@ -713,4 +714,246 @@
 .diet-ai-scan-btn:disabled {
   opacity: 0.58;
   cursor: wait;
+}
+
+/* =========================================================
+   INDB FOOD / RECIPE AUTOCOMPLETE & DETAILS PANEL
+   ========================================================= */
+.diet-autocomplete-field {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.diet-autocomplete-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diet-autocomplete-label-row label {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.diet-autocomplete-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.diet-indb-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: var(--diet-accent-soft, #e6f6f1) !important;
+  color: var(--diet-accent, #0d7261) !important;
+  border: 1px solid rgba(13, 114, 97, 0.25) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.diet-autocomplete-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 280px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 114, 97, 0.24);
+  box-shadow: 0 16px 36px -8px rgba(15, 43, 37, 0.18);
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+}
+
+.diet-autocomplete-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5b756e;
+  border-bottom: 1px solid #eef5f1;
+}
+
+.diet-autocomplete-menu-head span {
+  flex: 1;
+}
+
+.diet-autocomplete-close {
+  min-height: 24px !important;
+  padding: 2px 6px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #5b756e !important;
+}
+
+.diet-autocomplete-option {
+  display: grid !important;
+  gap: 4px;
+  width: 100%;
+  text-align: left !important;
+  justify-content: stretch !important;
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: #fbfdfc !important;
+  min-height: 0 !important;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.diet-autocomplete-option:hover {
+  background: #e6f6f1 !important;
+  border-color: rgba(13, 114, 97, 0.22) !important;
+}
+
+.diet-autocomplete-opt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diet-autocomplete-opt-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f2b25;
+}
+
+.diet-autocomplete-opt-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0d7261;
+  background: #e6f6f1;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.diet-autocomplete-opt-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #4a665f;
+}
+
+.diet-indb-detail-card {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 114, 97, 0.22);
+  display: grid;
+  gap: 10px;
+}
+
+.diet-indb-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.diet-indb-detail-head strong {
+  font-size: 14px;
+  color: #0f2b25;
+}
+
+.diet-indb-detail-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #5b756e;
+  margin-top: 2px;
+}
+
+.diet-indb-detail-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0d7261;
+}
+
+.diet-indb-nutrient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.diet-indb-nutrient-chip {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #f4faf7;
+  border: 1px solid #e3ece7;
+  display: grid;
+  gap: 2px;
+}
+
+.diet-indb-nutrient-name {
+  font-size: 11px;
+  color: #5b756e;
+  font-weight: 600;
+}
+
+.diet-indb-nutrient-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f2b25;
+}
+
+.diet-indb-nutrient-base {
+  font-size: 10.5px;
+  color: #5b756e;
+}
+
+.diet-indb-ingredients-wrap {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #eef5f1;
+}
+
+.diet-indb-ingredients-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diet-indb-ing-chip {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #f8fbfa;
+  border: 1px solid #dce9e3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.diet-indb-ing-name {
+  font-weight: 650;
+  color: #0f2b25;
+}
+
+.diet-indb-ing-meta {
+  font-size: 11px;
+  color: #0d7261;
+  font-weight: 600;
 }
