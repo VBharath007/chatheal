@@ -957,3 +957,96 @@
   color: #0d7261;
   font-weight: 600;
 }
+
+.diet-side-foods-list {
+  display: grid;
+  gap: 10px;
+}
+
+.diet-side-food-row {
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d4e3dc;
+  display: grid;
+  gap: 10px;
+}
+
+.diet-side-qty-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.diet-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diet-side-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px !important;
+  padding: 7px 14px !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px dashed rgba(13, 114, 97, 0.42) !important;
+  color: #0d7261 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+.diet-side-add-btn:hover:not(:disabled) {
+  background: #e6f6f1 !important;
+  border-color: #0d7261 !important;
+}
+
+.diet-combined-summary {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #e6f6f1;
+  border: 1px solid rgba(13, 114, 97, 0.25);
+  display: grid;
+  gap: 8px;
+}
+
+.diet-combined-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #0f2b25;
+}
+
+.diet-combined-macros {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d7261;
+  margin-left: auto;
+}
+
+.diet-combined-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diet-combined-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cce3da;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #274740;
+}
+
+@media (max-width: 640px) {
+  .diet-side-qty-controls {
+    grid-template-columns: 1fr;
+  }
+}

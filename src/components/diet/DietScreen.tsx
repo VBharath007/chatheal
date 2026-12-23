@@ -26,6 +26,12 @@ import "./diet.css";
 import CareWorkspace from "../care/CareWorkspace";
 import IndbFoodAutocomplete from "./IndbFoodAutocomplete";
 
+type SideFood = {
+  food: string;
+  quantity: number | null;
+  unit: string;
+};
+
 type Entry = {
   id: string;
   status: "planned" | "changed" | "skipped";
@@ -33,12 +39,31 @@ type Entry = {
   unit: string;
   note: string;
   replacement_food?: string;
+  side_foods?: SideFood[];
   calories?: number | null;
   protein?: number | null;
   carbs?: number | null;
   fat?: number | null;
   fiber?: number | null;
   image?: string;
+};
+
+type ResolvedMealSummary = {
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  fiber: number | null;
+  matchedFoods?: Array<{
+    code?: string;
+    name: string;
+    weightGrams?: number;
+    calories?: number | null;
+    protein?: number | null;
+    carbs?: number | null;
+    fat?: number | null;
+    fiber?: number | null;
+  }>;
 };
 
 type Extra = {
@@ -181,17 +206,40 @@ export default function DietScreen() {
   const future = date > today();
   const past = date < today();
 
+  const [mealPreviews, setMealPreviews] = useState<
+    Record<string, ResolvedMealSummary>
+  >({});
+
+  function formatChangedTargetText(en: Entry, planItem?: Item): string {
+    if (en.status !== "changed") {
+      return `${planItem?.food || ""} ${planItem?.planned || ""}`.trim();
+    }
+    const baseFood = String(en.replacement_food || en.note || "").trim();
+    const basePart =
+      baseFood && en.quantity != null && Number(en.quantity) > 0
+        ? `${en.quantity} ${en.unit || "g"} ${baseFood}`.trim()
+        : baseFood;
+    const sides = (en.side_foods || [])
+      .filter((sf) => sf && String(sf.food || "").trim())
+      .map((sf) => {
+        const f = String(sf.food || "").trim();
+        const q =
+          sf.quantity != null && Number(sf.quantity) > 0
+            ? Number(sf.quantity)
+            : null;
+        return q != null ? `${q} ${sf.unit || "g"} ${f}`.trim() : f;
+      });
+    if (sides.length > 0) {
+      return [basePart, ...sides].filter(Boolean).join(" + ");
+    }
+    return baseFood || `${planItem?.food || ""} ${planItem?.planned || ""}`.trim();
+  }
+
   async function resolveIndbNutrition(
     foodText: string,
     quantity: number | null | undefined,
     unit: string,
-  ): Promise<{
-    calories: number | null;
-    protein: number | null;
-    carbs: number | null;
-    fat: number | null;
-    fiber: number | null;
-  } | null> {
+  ): Promise<ResolvedMealSummary | null> {
     const clean = String(foodText || "").trim();
     if (!clean) return null;
     const qty = quantity != null && quantity > 0 ? quantity : null;
@@ -214,6 +262,9 @@ export default function DietScreen() {
               carbs: payload.nutrition.carbs ?? null,
               fat: payload.nutrition.fat ?? null,
               fiber: payload.nutrition.fiber ?? null,
+              matchedFoods: Array.isArray(payload.nutrition.matchedFoods)
+                ? payload.nutrition.matchedFoods
+                : undefined,
             };
           }
         }
@@ -261,13 +312,17 @@ export default function DietScreen() {
           en.fiber != null;
         if (hasAnyMacro) return en;
         const planItem = items.find((i) => i.id === en.id);
-        const targetFood =
-          en.status === "changed" && (en.replacement_food || en.note)
-            ? en.replacement_food || en.note
-            : `${planItem?.food || ""} ${planItem?.planned || ""}`;
+        const targetFood = formatChangedTargetText(en, planItem);
         const calc = await resolveIndbNutrition(targetFood, en.quantity, en.unit);
         if (!calc) return en;
-        return { ...en, ...calc };
+        return {
+          ...en,
+          calories: calc.calories,
+          protein: calc.protein,
+          carbs: calc.carbs,
+          fat: calc.fat,
+          fiber: calc.fiber,
+        };
       }),
     );
 
@@ -288,6 +343,37 @@ export default function DietScreen() {
 
     return { entries: nextEntries, extras: nextExtras };
   }
+
+  useEffect(() => {
+    const changedItems = entries.filter(
+      (en) =>
+        en.status === "changed" &&
+        (String(en.replacement_food || "").trim() ||
+          (en.side_foods || []).some((sf) => String(sf.food || "").trim())),
+    );
+    if (!changedItems.length) {
+      setMealPreviews({});
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      const next: Record<string, ResolvedMealSummary> = {};
+      await Promise.all(
+        changedItems.map(async (en) => {
+          const planItem = items.find((it) => it.id === en.id);
+          const targetFood = formatChangedTargetText(en, planItem);
+          if (!targetFood) return;
+          const res = await resolveIndbNutrition(targetFood, en.quantity, en.unit);
+          if (res) next[en.id] = res;
+        }),
+      );
+      if (!cancelled) setMealPreviews(next);
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [entries, demo]);
 
   useEffect(() => {
     if (!changed || locked || future || !data?.plan?.id) return;
@@ -328,7 +414,10 @@ export default function DietScreen() {
     setChanged(true);
     setConfirmed(false);
     const shouldClearMacros =
-      ("quantity" in patch || "unit" in patch || "replacement_food" in patch) &&
+      ("quantity" in patch ||
+        "unit" in patch ||
+        "replacement_food" in patch ||
+        "side_foods" in patch) &&
       !("calories" in patch);
     setEntries((old) => {
       const found = old.find((e) => e.id === id) || {
@@ -943,21 +1032,174 @@ export default function DietScreen() {
                               </div>
 
                               {e.status === "changed" && (
-                                <IndbFoodAutocomplete
-                                  label="What food did you eat? (Hotel / Replacement food)"
-                                  maxLength={300}
-                                  placeholder="e.g. idli, sambar, masala dosa, butter chicken"
-                                  value={e.replacement_food || ""}
-                                  quantity={e.quantity}
-                                  unit={e.unit || "g"}
-                                  demo={demo}
-                                  disabled={busy || locked || future || past}
-                                  onChange={(nextFood) =>
-                                    edit(i.id, {
-                                      replacement_food: nextFood,
-                                    })
-                                  }
-                                />
+                                <>
+                                  <IndbFoodAutocomplete
+                                    label="What food did you eat? (Hotel / Replacement food)"
+                                    maxLength={300}
+                                    placeholder="e.g. idli, sambar, masala dosa, butter chicken"
+                                    value={e.replacement_food || ""}
+                                    quantity={e.quantity}
+                                    unit={e.unit || "g"}
+                                    demo={demo}
+                                    disabled={busy || locked || future || past}
+                                    onChange={(nextFood) =>
+                                      edit(i.id, {
+                                        replacement_food: nextFood,
+                                      })
+                                    }
+                                  />
+
+                                  {(e.side_foods || []).length > 0 && (
+                                    <div className="diet-side-foods-list">
+                                      {(e.side_foods || []).map((sf, sIdx) => (
+                                        <div key={sIdx} className="diet-side-food-row">
+                                          <IndbFoodAutocomplete
+                                            label={`Side / Extra item #${sIdx + 1}`}
+                                            maxLength={300}
+                                            placeholder="e.g. Sambar, Chutney, Curd"
+                                            value={sf.food || ""}
+                                            quantity={sf.quantity}
+                                            unit={sf.unit || "g"}
+                                            demo={demo}
+                                            disabled={busy || locked || future || past}
+                                            onChange={(nextFood) => {
+                                              const nextSides = (e.side_foods || []).map(
+                                                (row, idx) =>
+                                                  idx === sIdx
+                                                    ? { ...row, food: nextFood }
+                                                    : row,
+                                              );
+                                              edit(i.id, { side_foods: nextSides });
+                                            }}
+                                          />
+                                          <div className="diet-side-qty-controls">
+                                            <label>
+                                              Qty
+                                              <input
+                                                type="number"
+                                                min="0.01"
+                                                step="any"
+                                                placeholder="150"
+                                                value={sf.quantity ?? ""}
+                                                onChange={(ev) => {
+                                                  const num = Number(ev.target.value);
+                                                  const nextSides = (e.side_foods || []).map(
+                                                    (row, idx) =>
+                                                      idx === sIdx
+                                                        ? {
+                                                            ...row,
+                                                            quantity:
+                                                              Number.isFinite(num) && num > 0
+                                                                ? num
+                                                                : null,
+                                                          }
+                                                        : row,
+                                                  );
+                                                  edit(i.id, { side_foods: nextSides });
+                                                }}
+                                              />
+                                            </label>
+                                            <label>
+                                              Unit
+                                              <select
+                                                value={sf.unit || "ml"}
+                                                onChange={(ev) => {
+                                                  const nextSides = (e.side_foods || []).map(
+                                                    (row, idx) =>
+                                                      idx === sIdx
+                                                        ? { ...row, unit: ev.target.value }
+                                                        : row,
+                                                  );
+                                                  edit(i.id, { side_foods: nextSides });
+                                                }}
+                                              >
+                                                {units.map((u) => (
+                                                  <option key={u}>{u}</option>
+                                                ))}
+                                              </select>
+                                            </label>
+                                            <button
+                                              type="button"
+                                              className="diet-photo-remove"
+                                              aria-label="Remove side food"
+                                              onClick={() => {
+                                                const nextSides = (e.side_foods || []).filter(
+                                                  (_, idx) => idx !== sIdx,
+                                                );
+                                                edit(i.id, { side_foods: nextSides });
+                                              }}
+                                            >
+                                              <X size={13} />
+                                              <span>Remove</span>
+                                            </button>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  <div className="diet-side-actions">
+                                    <button
+                                      type="button"
+                                      className="diet-side-add-btn"
+                                      disabled={(e.side_foods || []).length >= 15}
+                                      onClick={() => {
+                                        const nextSides = [
+                                          ...(e.side_foods || []),
+                                          { food: "", quantity: 150, unit: "ml" },
+                                        ];
+                                        edit(i.id, { side_foods: nextSides });
+                                      }}
+                                    >
+                                      <Plus size={14} />
+                                      <span>Add Side / Extra Food (e.g. Sambar, Chutney)</span>
+                                    </button>
+                                  </div>
+
+                                  {(() => {
+                                    const preview = mealPreviews[i.id];
+                                    const cal = preview?.calories ?? e.calories;
+                                    const pro = preview?.protein ?? e.protein;
+                                    const carb = preview?.carbs ?? e.carbs;
+                                    const fat = preview?.fat ?? e.fat;
+                                    const fib = preview?.fiber ?? e.fiber;
+                                    if (cal == null && pro == null && carb == null) return null;
+                                    return (
+                                      <div className="diet-combined-summary">
+                                        <div className="diet-combined-head">
+                                          <Flame size={14} />
+                                          <span>
+                                            Overall Meal Total:{" "}
+                                            <strong>{cal ?? "—"} kcal</strong>
+                                          </span>
+                                          <span className="diet-combined-macros">
+                                            P: {pro ?? "—"}g · C: {carb ?? "—"}g · F:{" "}
+                                            {fat ?? "—"}g · Fib: {fib ?? "—"}g
+                                          </span>
+                                        </div>
+                                        {preview?.matchedFoods &&
+                                          preview.matchedFoods.length > 0 && (
+                                            <div className="diet-combined-items">
+                                              {preview.matchedFoods.map((mf, mIdx) => (
+                                                <span
+                                                  key={`${mf.code || mIdx}-${mIdx}`}
+                                                  className="diet-combined-chip"
+                                                >
+                                                  {mf.name}
+                                                  {mf.weightGrams
+                                                    ? ` (${Math.round(mf.weightGrams * 10) / 10}g)`
+                                                    : ""}
+                                                  {mf.calories != null
+                                                    ? `: ${mf.calories} kcal`
+                                                    : ""}
+                                                </span>
+                                              ))}
+                                            </div>
+                                          )}
+                                      </div>
+                                    );
+                                  })()}
+                                </>
                               )}
 
                               <div className="diet-photo-row">
