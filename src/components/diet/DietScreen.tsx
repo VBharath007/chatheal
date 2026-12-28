@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useRef,
   useState } from "react";
 import {
   AlertCircle,
@@ -8,6 +9,8 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   FileSpreadsheet,
   Flame,
@@ -94,6 +97,19 @@ type Daily = {
   };
 };
 
+function addDaysStr(iso: string, days: number): string {
+  const dt = new Date(iso + "T00:00:00Z");
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function mondayOf(iso: string): string {
+  const dt = new Date(iso + "T00:00:00Z");
+  const monOffset = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - monOffset);
+  return dt.toISOString().slice(0, 10);
+}
+
 async function compressMealImage(file: File): Promise<string> {
   if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name)) {
     throw new Error("Please select a valid image file (JPG, PNG, or WebP).");
@@ -160,6 +176,8 @@ export default function DietScreen() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
+  const changedRef = useRef(false);
+  changedRef.current = changed;
   const [confirmed, setConfirmed] = useState(false);
   const [scanningExtra, setScanningExtra] = useState<number | null>(null);
   const [scanningEntryId, setScanningEntryId] = useState<string | null>(null);
@@ -186,8 +204,22 @@ export default function DietScreen() {
       .finally(() => {
         if (active) setBusy(false);
       });
+    const onFocusRefresh = () => {
+      if (changedRef.current) return;
+      void request("/today?date=" + date)
+        .then((d) => {
+          if (active && !changedRef.current) {
+            setData(d);
+            setEntries(d.report?.entries || []);
+            setExtras(d.report?.extras || []);
+          }
+        })
+        .catch(() => {});
+    };
+    window.addEventListener("focus", onFocusRefresh);
     return () => {
       active = false;
+      window.removeEventListener("focus", onFocusRefresh);
     };
   }, [date, demo]);
 
@@ -724,67 +756,111 @@ export default function DietScreen() {
           )}
         </div>
 
-        {/* 7-Day Week Switcher */}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "8px",
-            marginTop: "14px",
-            paddingTop: "14px",
-            borderTop: "1px solid rgba(13, 114, 97, 0.12)",
-          }}
-        >
-          {Array.from({ length: 7 }, (_, i) => {
-            const t = today();
-            const base = new Date(t + "T00:00:00Z");
-            const monOffset = (base.getUTCDay() + 6) % 7;
-            base.setUTCDate(base.getUTCDate() - monOffset + i);
-            const dStr = base.toISOString().slice(0, 10);
-            const shortDay = base.toLocaleDateString("en-IN", {
-              weekday: "short",
-              timeZone: "UTC",
-            });
-            const isSelected = dStr === date;
-            const isToday = dStr === t;
-            const isFuture = dStr > t;
-            return (
+        {/* 7-Day Week Switcher with Previous / Next Week */}
+        {(() => {
+          const viewMonday = mondayOf(date);
+          const switchDate = (nextD: string) => {
+            if (!changed || window.confirm("Leave unsaved entries?")) setDate(nextD);
+          };
+          const prevWeekMonday = addDaysStr(viewMonday, -7);
+          const nextWeekMonday = addDaysStr(viewMonday, 7);
+          return (
+            <div className="diet-week-bar">
               <button
-                key={dStr}
                 type="button"
-                onClick={() => {
-                  if (!changed || window.confirm("Leave unsaved entries?"))
-                    setDate(dStr);
-                }}
-                style={{
-                  padding: "7px 12px",
-                  borderRadius: "999px",
-                  border: isSelected
-                    ? "1px solid #0d7261"
-                    : "1px solid #d5e2d8",
-                  background: isSelected
-                    ? "#0d7261"
-                    : isToday
-                      ? "#ecfdf5"
-                      : "#ffffff",
-                  color: isSelected
-                    ? "#ffffff"
-                    : isFuture
-                      ? "#94a3b8"
-                      : "#16302b",
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
+                className="diet-week-arrow diet-week-arrow-desktop"
+                aria-label="Previous week"
+                title="Previous week"
+                onClick={() => switchDate(prevWeekMonday)}
               >
-                {shortDay} {base.getUTCDate()}
-                {isToday ? " (Today)" : ""}
+                <ChevronLeft size={16} />
               </button>
-            );
-          })}
-        </div>
 
-        <CareWorkspace selectedDate={date} embedded />
+              <div className="diet-week-days">
+                {Array.from({ length: 7 }, (_, i) => {
+                  const t = today();
+                  const dStr = addDaysStr(viewMonday, i);
+                  const dObj = new Date(dStr + "T00:00:00Z");
+                  const shortDay = dObj.toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    timeZone: "UTC",
+                  });
+                  const isSelected = dStr === date;
+                  const isToday = dStr === t;
+                  const isFuture = dStr > t;
+                  return (
+                    <button
+                      key={dStr}
+                      type="button"
+                      onClick={() => switchDate(dStr)}
+                      style={{
+                        padding: "7px 12px",
+                        borderRadius: "999px",
+                        border: isSelected
+                          ? "1px solid #0d7261"
+                          : "1px solid #d5e2d8",
+                        background: isSelected
+                          ? "#0d7261"
+                          : isToday
+                            ? "#ecfdf5"
+                            : "#ffffff",
+                        color: isSelected
+                          ? "#ffffff"
+                          : isFuture
+                            ? "#94a3b8"
+                            : "#16302b",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {shortDay} {dObj.getUTCDate()}
+                      {isToday ? " (Today)" : ""}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="diet-week-arrow diet-week-arrow-desktop"
+                aria-label="Next week"
+                title="Next week"
+                onClick={() => switchDate(nextWeekMonday)}
+              >
+                <ChevronRight size={16} />
+              </button>
+
+              <div className="diet-week-mobile-nav">
+                <button
+                  type="button"
+                  className="diet-week-mobile-btn"
+                  onClick={() => switchDate(prevWeekMonday)}
+                >
+                  <ChevronLeft size={15} />
+                  <span>Before Week</span>
+                </button>
+                <button
+                  type="button"
+                  className="diet-week-mobile-btn"
+                  onClick={() => switchDate(nextWeekMonday)}
+                >
+                  <span>Next Week</span>
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+
+        <CareWorkspace
+          selectedDate={date}
+          embedded
+          onDateChange={(nextD) => {
+            if (!changed || window.confirm("Leave unsaved entries?"))
+              setDate(nextD);
+          }}
+        />
       </div>
 
       {/* Status Messages */}

@@ -1050,3 +1050,76 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   WEEK SWITCHER (< > DESKTOP / BEFORE WEEK - NEXT WEEK MOBILE)
+   ========================================================= */
+.diet-week-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(13, 114, 97, 0.12);
+}
+
+.diet-week-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.diet-week-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid #cce3da !important;
+  background: #ffffff !important;
+  color: #0d7261 !important;
+  flex-shrink: 0;
+}
+
+.diet-week-arrow:hover:not(:disabled) {
+  background: #e6f6f1 !important;
+  border-color: #0d7261 !important;
+}
+
+.diet-week-mobile-nav {
+  display: none;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.diet-week-mobile-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid #cce3da !important;
+  background: #ffffff !important;
+  color: #0d7261 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 640px) {
+  .diet-week-arrow-desktop {
+    display: none !important;
+  }
+
+  .diet-week-mobile-nav {
+    display: grid;
+  }
+}

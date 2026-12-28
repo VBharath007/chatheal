@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   FileText,
   Droplets,
   Moon,
   Plus,
   Download,
+  RefreshCw,
   Save,
   Send,
   ShieldCheck,
@@ -96,6 +99,19 @@ const labels: Record<string, string> = {
 const numberValue = (s: string) => (s === "" ? null : Number(s));
 const format = (n: number | null | undefined) =>
   n == null ? "—" : Number(n.toFixed(2)).toLocaleString();
+function addDaysStr(dateStr: string, days: number): string {
+  const dt = new Date(dateStr + "T00:00:00Z");
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function mondayOf(dateStr: string): string {
+  const dt = new Date(dateStr + "T00:00:00Z");
+  const monOffset = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - monOffset);
+  return dt.toISOString().slice(0, 10);
+}
+
 function weekAt(joined: string | null, date: string) {
   return !joined || date < joined
     ? null
@@ -166,11 +182,13 @@ export default function CareWorkspace({
   members = [],
   selectedDate,
   embedded = false,
+  onDateChange,
 }: {
   admin?: boolean;
   members?: { id: string; name: string }[];
   selectedDate?: string;
   embedded?: boolean;
+  onDateChange?: (nextDate: string) => void;
 }) {
   const [client, setClient] = useState("");
   const [date, setDate] = useState(selectedDate || today());
@@ -261,6 +279,10 @@ export default function CareWorkspace({
     if (selectedDate) setDate(selectedDate);
   }, [selectedDate]);
   useEffect(() => {
+    const activeDay = (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7;
+    setSelectedPlanDay(activeDay);
+  }, [date]);
+  useEffect(() => {
     const leave = (e: BeforeUnloadEvent) => {
       if (dirty) {
         e.preventDefault();
@@ -311,9 +333,20 @@ export default function CareWorkspace({
         .catch(() => {});
     };
     window.addEventListener("chatheal-diet-updated", onDietUpdated);
+    const onFocusRefresh = () => {
+      if (!dirty && !busy && (!admin || client)) {
+        void request("/care/workspace" + query)
+          .then((d) => {
+            if (active) hydrate(d);
+          })
+          .catch(() => {});
+      }
+    };
+    window.addEventListener("focus", onFocusRefresh);
     return () => {
       active = false;
       window.removeEventListener("chatheal-diet-updated", onDietUpdated);
+      window.removeEventListener("focus", onFocusRefresh);
     };
   }, [query, admin, client]);
   async function run(action: () => Promise<void>, text: string) {
@@ -933,16 +966,54 @@ export default function CareWorkspace({
                     </details>
                   )}
 
-                  {!!data.plans.length && (() => {
+                  {(() => {
+                    const viewMonday = mondayOf(date);
+                    const viewSunday = addDaysStr(viewMonday, 6);
+                    const prevMonday = addDaysStr(viewMonday, -7);
+                    const nextMonday = addDaysStr(viewMonday, 7);
+                    const goToWeek = (targetMonday: string) => {
+                      if (onDateChange) onDateChange(targetMonday);
+                      else changeContext(() => setDate(targetMonday));
+                    };
+
+                    const sortedPlans = [...(data.plans || [])].sort((a, b) =>
+                      String(a.week || "").localeCompare(String(b.week || "")),
+                    );
+                    const earliestPlanWeek = sortedPlans[0]?.week
+                      ? mondayOf(sortedPlans[0].week)
+                      : null;
+
                     const activePlan =
-                      data.plans.find(
-                        (pl) => pl.week <= date && pl.week >= date.slice(0, 8) + "01",
-                      ) || data.plans[0];
+                      data.plans.find((pl) => {
+                        if (!pl.week) return false;
+                        const plStart = mondayOf(pl.week);
+                        const plEnd = addDaysStr(plStart, 6);
+                        return plStart <= date && plEnd >= date;
+                      }) || null;
+
+                    const dynamicWeekNumber =
+                      activePlan?.program_week ??
+                      weekAt(profile.joined, viewMonday) ??
+                      (earliestPlanWeek
+                        ? Math.max(
+                            1,
+                            Math.round(
+                              (Date.parse(viewMonday) -
+                                Date.parse(earliestPlanWeek)) /
+                                604800000,
+                            ) + 1,
+                          )
+                        : null);
+
                     const activeItems = Array.isArray(activePlan?.items)
                       ? activePlan.items
                       : [];
-                    const dayItems = activeItems.filter((it) => it.day === selectedPlanDay);
-                    const mealsForDay = Array.from(new Set(dayItems.map((it) => it.meal)));
+                    const dayItems = activeItems.filter(
+                      (it) => it.day === selectedPlanDay,
+                    );
+                    const mealsForDay = Array.from(
+                      new Set(dayItems.map((it) => it.meal)),
+                    );
                     const dlName = (p: WeeklyPlan) =>
                       String(p.source_file_name || `${p.title}.xlsx`).replace(
                         /(\.xlsx)+$/i,
@@ -956,7 +1027,8 @@ export default function CareWorkspace({
                           padding: "18px",
                           borderRadius: "16px",
                           border: "1px solid #cce7dc",
-                          background: "linear-gradient(135deg, #f3fbf8 0%, #ffffff 100%)",
+                          background:
+                            "linear-gradient(135deg, #f3fbf8 0%, #ffffff 100%)",
                           display: "grid",
                           gap: "14px",
                         }}
@@ -971,75 +1043,163 @@ export default function CareWorkspace({
                           }}
                         >
                           <div>
-                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                              <FileSpreadsheet size={18} style={{ color: "#0d7261" }} />
-                              <strong style={{ fontSize: "15.5px", color: "#0f2a24" }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                              }}
+                            >
+                              <FileSpreadsheet
+                                size={18}
+                                style={{ color: "#0d7261" }}
+                              />
+                              <strong
+                                style={{ fontSize: "15.5px", color: "#0f2a24" }}
+                              >
                                 Weekly Diet Chart (From Your Coach)
                               </strong>
                             </div>
-                            <p className="care-muted" style={{ margin: "4px 0 0" }}>
-                              {activePlan.program_week
-                                ? `Week ${activePlan.program_week} · `
-                                : weekAt(profile.joined, activePlan.week)
-                                  ? `W${weekAt(profile.joined, activePlan.week)} · `
-                                  : ""}
-                              {activePlan.title} (Week starting {activePlan.week})
+                            <p
+                              className="care-muted"
+                              style={{ margin: "4px 0 0" }}
+                            >
+                              {dynamicWeekNumber ? `Week ${dynamicWeekNumber} · ` : ""}
+                              {activePlan
+                                ? `${activePlan.title} (Week starting ${activePlan.week})`
+                                : `${viewMonday} to ${viewSunday}`}
                             </p>
                           </div>
-                          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                            <button
-                              type="button"
-                              onClick={() => void openPlanChartModal(activePlan)}
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "6px",
-                                padding: "8px 14px",
-                                borderRadius: "10px",
-                                background: "#0d7261",
-                                border: "none",
-                                color: "#ffffff",
-                                fontWeight: 700,
-                                fontSize: "12.5px",
-                                cursor: "pointer",
-                              }}
-                            >
-                              <Eye size={14} />
-                              <span>View Full Week Chart</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void run(
-                                  () =>
-                                    download(
-                                      `/plans/${encodeURIComponent(activePlan.id)}/source.xlsx`,
-                                      dlName(activePlan),
-                                    ),
-                                  "Downloaded weekly diet Excel.",
-                                )
-                              }
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "6px",
-                                padding: "8px 14px",
-                                borderRadius: "10px",
-                                background: "#ecfdf5",
-                                border: "1px solid #a7f3d0",
-                                color: "#065f46",
-                                fontWeight: 700,
-                                fontSize: "12.5px",
-                                cursor: "pointer",
-                              }}
-                            >
-                              <Download size={14} />
-                              <span>Download Excel</span>
-                            </button>
+                          <div className="care-plan-header-actions">
+                            <div className="care-week-nav-desktop">
+                              <button
+                                type="button"
+                                className="care-week-arrow-btn"
+                                aria-label="Previous week"
+                                title="Previous week"
+                                onClick={() => goToWeek(prevMonday)}
+                              >
+                                <ChevronLeft size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                className="care-week-arrow-btn"
+                                aria-label="Next week"
+                                title="Next week"
+                                onClick={() => goToWeek(nextMonday)}
+                              >
+                                <ChevronRight size={16} />
+                              </button>
+                            </div>
+
+                            {activePlan && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => void openPlanChartModal(activePlan)}
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    padding: "8px 14px",
+                                    borderRadius: "10px",
+                                    background: "#0d7261",
+                                    border: "none",
+                                    color: "#ffffff",
+                                    fontWeight: 700,
+                                    fontSize: "12.5px",
+                                    cursor: "pointer",
+                                  }}
+                                >
+                                  <Eye size={14} />
+                                  <span>View Full Week Chart</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void run(
+                                      () =>
+                                        download(
+                                          `/plans/${encodeURIComponent(activePlan.id)}/source.xlsx`,
+                                          dlName(activePlan),
+                                        ),
+                                      "Downloaded weekly diet Excel.",
+                                    )
+                                  }
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    padding: "8px 14px",
+                                    borderRadius: "10px",
+                                    background: "#ecfdf5",
+                                    border: "1px solid #a7f3d0",
+                                    color: "#065f46",
+                                    fontWeight: 700,
+                                    fontSize: "12.5px",
+                                    cursor: "pointer",
+                                  }}
+                                >
+                                  <Download size={14} />
+                                  <span>Download Excel</span>
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
 
-                        {activeItems.length > 0 && (
+                        <div className="care-week-nav-mobile">
+                          <button
+                            type="button"
+                            className="care-week-mobile-btn"
+                            onClick={() => goToWeek(prevMonday)}
+                          >
+                            <ChevronLeft size={15} />
+                            <span>Before Week</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="care-week-mobile-btn"
+                            onClick={() => goToWeek(nextMonday)}
+                          >
+                            <span>Next Week</span>
+                            <ChevronRight size={15} />
+                          </button>
+                        </div>
+
+                        {!activePlan ? (
+                          <div className="care-plan-pending">
+                            <div>
+                              <strong>
+                                {dynamicWeekNumber
+                                  ? `Week ${dynamicWeekNumber}`
+                                  : `Week starting ${viewMonday}`}{" "}
+                                diet plan has not been updated by your coach yet.
+                              </strong>
+                              <p className="care-muted" style={{ margin: "4px 0 0" }}>
+                                As soon as your coach updates and publishes{" "}
+                                {dynamicWeekNumber
+                                  ? `Week ${dynamicWeekNumber}`
+                                  : "this week"}
+                                , it will appear here automatically.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              className="care-week-refresh-btn"
+                              disabled={busy}
+                              onClick={() =>
+                                changeContext(() => {
+                                  void run(reload, "Checked for updated weekly diet plan.");
+                                })
+                              }
+                            >
+                              <RefreshCw size={14} />
+                              <span>Check for update</span>
+                            </button>
+                          </div>
+                        ) : (
+                          activeItems.length > 0 && (
                           <>
                             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                               {WEEK_DAYS.map((dName, dIdx) => {
@@ -1126,6 +1286,7 @@ export default function CareWorkspace({
                               </p>
                             )}
                           </>
+                          )
                         )}
                       </div>
                     );
