@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, CheckCheck, Sparkles, CalendarDays, Utensils, ClipboardCheck, MessageSquare, Video } from "lucide-react";
+import { Bell, CheckCheck, Sparkles, CalendarDays, Utensils, ClipboardCheck, MessageSquare, Video, Scale } from "lucide-react";
 import { api } from "@/lib/api";
 
 export type ClientNotification = {
   id: string;
   scope: "all" | "client";
-  type: "coach_message" | "diet_plan" | "coach_leave" | "appointment" | "assessment" | "live_session";
+  type: "coach_message" | "diet_plan" | "coach_leave" | "appointment" | "assessment" | "live_session" | "weight_reminder";
   title: string;
   message: string;
   created_at: string;
@@ -19,6 +19,7 @@ function typeIcon(type: ClientNotification["type"]) {
   if (type === "coach_leave" || type === "appointment") return <CalendarDays size={14} />;
   if (type === "assessment") return <ClipboardCheck size={14} />;
   if (type === "live_session") return <Video size={14} />;
+  if (type === "weight_reminder") return <Scale size={14} />;
   return <MessageSquare size={14} />;
 }
 
@@ -50,12 +51,17 @@ export default function NotificationBell({ demo = false }: { demo?: boolean }) {
   useEffect(() => {
     void load();
     if (demo) return;
+    const onRefresh = () => void load();
+    window.addEventListener("chatheal-notifications-refresh", onRefresh);
     const timer = setInterval(() => {
       if (typeof document === "undefined" || document.visibilityState === "visible") {
         void load();
       }
     }, 30000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("chatheal-notifications-refresh", onRefresh);
+    };
   }, [demo]);
 
   useEffect(() => {

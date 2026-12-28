@@ -1,13 +1,16 @@
 "use client";
 
 import {
+  useRef,
   useState,
   useEffect } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
+  Check,
   ClipboardCheck,
   Droplets,
   Flame,
@@ -15,6 +18,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Scale,
   ShieldCheck,
   Utensils,
   Video,
@@ -70,6 +74,15 @@ export default function OverviewScreen() {
   const [waterMl, setWaterMl] = useState<number>(0);
   const [waterGoalMl, setWaterGoalMl] = useState<number>(2500);
   const [waterFeedback, setWaterFeedback] = useState<string>("");
+  const [weightInput, setWeightInput] = useState<string>("");
+  const [todayWeightKg, setTodayWeightKg] = useState<number | null>(null);
+  const [latestWeightKg, setLatestWeightKg] = useState<number | null>(null);
+  const [weightDeltaKg, setWeightDeltaKg] = useState<number | null>(null);
+  const [weightNeedsReminder, setWeightNeedsReminder] = useState<boolean>(false);
+  const [weightLoaded, setWeightLoaded] = useState<boolean>(false);
+  const [weightSaving, setWeightSaving] = useState<boolean>(false);
+  const [weightFeedback, setWeightFeedback] = useState<string>("");
+  const weightInputRef = useRef<HTMLInputElement | null>(null);
   const [hasAssessment, setHasAssessment] = useState<boolean>(false);
   const [assessment, setAssessment] = useState<any>(null);
 
@@ -115,6 +128,41 @@ export default function OverviewScreen() {
           }
         })
         .catch(() => {});
+      api("/diet/care/weights")
+        .then((res) => {
+          if (!active || !res) return;
+          setTodayWeightKg(res.today_weight_kg ?? null);
+          setLatestWeightKg(res.latest_weight_kg ?? null);
+          setWeightDeltaKg(res.delta_kg ?? null);
+          setWeightNeedsReminder(Boolean(res.needs_reminder));
+          setWeightInput(
+            res.today_weight_kg != null
+              ? String(res.today_weight_kg)
+              : res.latest_weight_kg != null
+                ? String(res.latest_weight_kg)
+                : "",
+          );
+          setWeightLoaded(true);
+          window.dispatchEvent(new CustomEvent("chatheal-notifications-refresh"));
+        })
+        .catch(() => {
+          if (active) setWeightLoaded(true);
+        });
+    } else {
+      const todayIST = new Date().toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata",
+      });
+      const localW = localStorage.getItem(`chatheal-weight-${user.id}-${todayIST}`);
+      if (localW) {
+        const parsed = Number(localW);
+        setTodayWeightKg(parsed);
+        setLatestWeightKg(parsed);
+        setWeightInput(String(parsed));
+        setWeightNeedsReminder(false);
+      } else {
+        setWeightNeedsReminder(true);
+      }
+      setWeightLoaded(true);
     }
     const syncAssessment = () => {
       loadUserAssessment(user.id, demo).then((parsed) => {
@@ -164,6 +212,52 @@ export default function OverviewScreen() {
     const t = window.setTimeout(() => setWaterFeedback(""), 1400);
     return () => window.clearTimeout(t);
   }, [waterFeedback]);
+
+  useEffect(() => {
+    if (!weightFeedback) return;
+    const t = window.setTimeout(() => setWeightFeedback(""), 2400);
+    return () => window.clearTimeout(t);
+  }, [weightFeedback]);
+
+  const saveTodayWeight = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const num = Number(weightInput);
+    if (!Number.isFinite(num) || num < 15 || num > 400) {
+      setWeightFeedback("Enter valid kg (15–400)");
+      return;
+    }
+    const todayIST = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    const rounded = Math.round(num * 100) / 100;
+    if (demo) {
+      setTodayWeightKg(rounded);
+      setLatestWeightKg(rounded);
+      setWeightNeedsReminder(false);
+      setWeightFeedback(`Saved ${rounded} kg`);
+      if (user?.id && typeof window !== "undefined") {
+        localStorage.setItem(`chatheal-weight-${user.id}-${todayIST}`, String(rounded));
+      }
+      return;
+    }
+    setWeightSaving(true);
+    try {
+      const res = await api("/diet/care/weights", "PUT", {
+        date: todayIST,
+        weight_kg: rounded,
+      });
+      setTodayWeightKg(res?.today_weight_kg ?? rounded);
+      setLatestWeightKg(res?.latest_weight_kg ?? rounded);
+      setWeightDeltaKg(res?.delta_kg ?? null);
+      setWeightNeedsReminder(Boolean(res?.needs_reminder));
+      setWeightFeedback(`Saved ${res?.today_weight_kg ?? rounded} kg!`);
+      window.dispatchEvent(new CustomEvent("chatheal-notifications-refresh"));
+    } catch {
+      setWeightFeedback("Could not save weight");
+    } finally {
+      setWeightSaving(false);
+    }
+  };
 
   const resetWater = () => {
     setWaterMl(0);
@@ -226,6 +320,22 @@ export default function OverviewScreen() {
                 <span>
                   <strong>Coach Leave Today ({todayLeave.date}):</strong> {todayLeave.message}
                 </span>
+              </div>
+            )}
+
+            {weightLoaded && weightNeedsReminder && (
+              <div className="weight-reminder-banner" role="alert">
+                <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Daily Weight Alert:</strong> You haven&apos;t updated today&apos;s weight yet. Update it below so your coach can track your daily progress.
+                </span>
+                <button
+                  type="button"
+                  className="weight-reminder-focus-btn"
+                  onClick={() => weightInputRef.current?.focus()}
+                >
+                  Update Now
+                </button>
               </div>
             )}
             {/* =========================================================
@@ -361,6 +471,61 @@ export default function OverviewScreen() {
                           <Plus size={16} strokeWidth={2.7} />
                         </button>
                       </div>
+                    </StaggerItem>
+
+                    <StaggerItem variant="pop">
+                      <form
+                        className={`weight-tracker-pill${todayWeightKg != null ? " is-logged" : ""}`}
+                        onSubmit={(e) => void saveTodayWeight(e)}
+                        title="Log today's weight in kg"
+                      >
+                        {weightFeedback && (
+                          <span className="water-pop-toast" role="status">
+                            {weightFeedback}
+                          </span>
+                        )}
+                        <span className="weight-pill-icon" aria-hidden="true">
+                          <Scale size={16} />
+                        </span>
+                        <span className="weight-pill-meta">
+                          <span className="weight-pill-title">
+                            Daily Weight
+                            {todayWeightKg != null ? (
+                              <span className="weight-pill-status done">
+                                <Check size={10} /> Today
+                              </span>
+                            ) : (
+                              <span className="weight-pill-status pending">Due</span>
+                            )}
+                          </span>
+                          <span className="weight-pill-sub">
+                            {todayWeightKg != null
+                              ? `${todayWeightKg} kg${weightDeltaKg != null ? ` (${weightDeltaKg > 0 ? `+${weightDeltaKg}` : weightDeltaKg} kg)` : ""}`
+                              : latestWeightKg != null
+                                ? `Last: ${latestWeightKg} kg`
+                                : "Enter today (kg)"}
+                          </span>
+                        </span>
+                        <input
+                          ref={weightInputRef}
+                          type="number"
+                          step="0.1"
+                          min="15"
+                          max="400"
+                          aria-label="Today's weight in kg"
+                          placeholder="kg"
+                          value={weightInput}
+                          onChange={(e) => setWeightInput(e.target.value)}
+                          className="weight-pill-input"
+                        />
+                        <button
+                          type="submit"
+                          disabled={weightSaving || !weightInput}
+                          className="weight-pill-save-btn"
+                        >
+                          {weightSaving ? "…" : todayWeightKg != null ? "Update" : "Save"}
+                        </button>
+                      </form>
                     </StaggerItem>
 
                     <StaggerItem variant="pop">
