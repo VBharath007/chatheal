@@ -773,7 +773,7 @@ export default function DietScreen() {
                 title="Previous week"
                 onClick={() => switchDate(prevWeekMonday)}
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={18} strokeWidth={2.4} />
               </button>
 
               <div className="diet-week-days">
@@ -828,7 +828,7 @@ export default function DietScreen() {
                 title="Next week"
                 onClick={() => switchDate(nextWeekMonday)}
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={18} strokeWidth={2.4} />
               </button>
 
               <div className="diet-week-mobile-nav">

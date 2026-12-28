@@ -43,22 +43,32 @@
   align-items: center;
   gap: 6px;
 }
-.care-week-arrow-btn {
+.care-workspace .care-week-arrow-btn,
+.diet .care-week-arrow-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1px solid #cce3da;
-  background: #ffffff;
-  color: #0d7261;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #b5dfd0 !important;
+  background: #ffffff !important;
+  color: #0d7261 !important;
   cursor: pointer;
+  flex-shrink: 0;
 }
-.care-week-arrow-btn:hover {
-  background: #e6f6f1;
-  border-color: #0d7261;
+.care-workspace .care-week-arrow-btn svg,
+.diet .care-week-arrow-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0;
+}
+.care-workspace .care-week-arrow-btn:hover {
+  background: #e6f6f1 !important;
+  border-color: #0d7261 !important;
 }
 .care-week-nav-mobile {
   display: none;

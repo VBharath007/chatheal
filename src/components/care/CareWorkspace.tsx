@@ -1213,7 +1213,7 @@ export default function CareWorkspace({
                                 title="Previous week"
                                 onClick={() => goToWeek(prevMonday)}
                               >
-                                <ChevronLeft size={16} />
+                                <ChevronLeft size={18} strokeWidth={2.4} />
                               </button>
                               <button
                                 type="button"
@@ -1222,7 +1222,7 @@ export default function CareWorkspace({
                                 title="Next week"
                                 onClick={() => goToWeek(nextMonday)}
                               >
-                                <ChevronRight size={16} />
+                                <ChevronRight size={18} strokeWidth={2.4} />
                               </button>
                             </div>
 

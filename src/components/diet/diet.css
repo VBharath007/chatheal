@@ -1072,22 +1072,30 @@
   min-width: 0;
 }
 
+.diet .diet-week-arrow,
 .diet-week-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px !important;
-  height: 34px !important;
-  min-height: 34px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  border: 1px solid #cce3da !important;
+  border: 1.5px solid #b5dfd0 !important;
   background: #ffffff !important;
   color: #0d7261 !important;
   flex-shrink: 0;
 }
 
-.diet-week-arrow:hover:not(:disabled) {
+.diet .diet-week-arrow svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0;
+}
+
+.diet .diet-week-arrow:hover:not(:disabled) {
   background: #e6f6f1 !important;
   border-color: #0d7261 !important;
 }
