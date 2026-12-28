@@ -273,7 +273,23 @@ export default function Portal({
               title="Click to sign out"
               onClick={handleSignOut}
             >
-              <span className="avatar">{user.name.slice(0, 1)}</span>
+              <span className="avatar" style={{ overflow: "hidden" }}>
+                {user.avatar ? (
+                  <img
+                    src={resolveMediaUrl(user.avatar)}
+                    alt={user.name}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "inherit",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  user.name.slice(0, 1)
+                )}
+              </span>
               <span>
                 <b>{user.name}</b>
                 <small>Personal Wellness Journey</small>
@@ -338,8 +354,22 @@ export default function Portal({
                 <span className="status-dot" />
                 <span className="top-status">Sync Active</span>
               </span>
-              <span className="avatar small" title={user.name}>
-                {user.name.slice(0, 1)}
+              <span className="avatar small" title={user.name} style={{ overflow: "hidden" }}>
+                {user.avatar ? (
+                  <img
+                    src={resolveMediaUrl(user.avatar)}
+                    alt={user.name}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      borderRadius: "inherit",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  user.name.slice(0, 1)
+                )}
               </span>
             </div>
           </header>

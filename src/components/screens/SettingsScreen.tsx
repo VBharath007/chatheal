@@ -14,7 +14,10 @@ import {
   ShieldCheck,
   User,
   RefreshCw,
+  Upload,
 } from "lucide-react";
+import { resolveMediaUrl } from "@/lib/api";
+import { processLocalImageUpload } from "@/lib/imageUpload";
 import {
   evaluatePasswordStrength,
   generateStrongPassword,
@@ -53,6 +56,10 @@ export default function SettingsScreen() {
   const [pwBusy, setPwBusy] = useState(false);
   const [pwStatus, setPwStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [copiedPw, setCopiedPw] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState<string | undefined>(undefined);
+  const [genderDraft, setGenderDraft] = useState<string | undefined>(undefined);
+  const displayedAvatar = avatarDraft !== undefined ? avatarDraft : String(user?.avatar || "");
+  const displayedGender = genderDraft !== undefined ? genderDraft : String(user?.gender || "");
   const strength = evaluatePasswordStrength(newPassword);
 
   const handleGenerateStrong = () => {
@@ -134,12 +141,26 @@ export default function SettingsScreen() {
                 >
                   <motion.span
                     className="avatar large"
-                    style={{ width: "52px", height: "52px", fontSize: "20px" }}
+                    style={{ width: "52px", height: "52px", fontSize: "20px", overflow: "hidden" }}
                     whileHover={{ scale: 1.08, rotate: 4 }}
                   >
-                    {user.name.slice(0, 1)}
+                    {displayedAvatar ? (
+                      <img
+                        src={resolveMediaUrl(displayedAvatar)}
+                        alt={user.name}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                          borderRadius: "inherit",
+                          display: "block",
+                        }}
+                      />
+                    ) : (
+                      user.name.slice(0, 1)
+                    )}
                   </motion.span>
-                  <div>
+                  <div style={{ flex: 1 }}>
                     <div
                       style={{ display: "flex", alignItems: "center", gap: "6px" }}
                     >
@@ -161,6 +182,63 @@ export default function SettingsScreen() {
                       Guided by: ChatHeal Certified Health Coaches
                     </div>
                   </div>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    <label
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "7px 12px",
+                        borderRadius: "10px",
+                        background: "var(--primary)",
+                        color: "#ffffff",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Upload size={13} />
+                      <span>{displayedAvatar ? "Change Photo" : "Upload Photo"}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        style={{ display: "none" }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          try {
+                            const processed = await processLocalImageUpload(
+                              file,
+                              320,
+                              320,
+                              0.8,
+                            );
+                            setAvatarDraft(processed.dataUrl);
+                          } catch (err) {
+                            setError((err as Error).message);
+                          }
+                        }}
+                      />
+                    </label>
+                    {displayedAvatar && (
+                      <button
+                        type="button"
+                        onClick={() => setAvatarDraft("")}
+                        style={{
+                          padding: "7px 10px",
+                          borderRadius: "10px",
+                          border: "1px solid rgba(13, 114, 97, 0.2)",
+                          background: "#ffffff",
+                          color: "var(--muted)",
+                          fontSize: "12px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </motion.div>
 
                 <form
@@ -170,8 +248,12 @@ export default function SettingsScreen() {
                     try {
                       const u = await call("/profile", "PATCH", {
                         name: form.name || user.name,
+                        avatar: displayedAvatar,
+                        gender: displayedGender,
                       });
                       setUser(u);
+                      setAvatarDraft(undefined);
+                      setGenderDraft(undefined);
                       setNotice("Your profile details have been saved");
                     } catch (e) {
                       setError((e as Error).message);
@@ -199,6 +281,18 @@ export default function SettingsScreen() {
                       disabled
                       style={{ background: "#f8faf9", color: "var(--muted)" }}
                     />
+                  </Field>
+
+                  <Field label="Gender">
+                    <select
+                      value={displayedGender}
+                      onChange={(e) => setGenderDraft(e.target.value)}
+                    >
+                      <option value="">Prefer not to say / Auto</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </Field>
 
                   <Field label="Account Type">
