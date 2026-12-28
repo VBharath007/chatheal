@@ -17,8 +17,10 @@ import {
   ShieldCheck,
   Trash2,
   Activity,
+  Check,
   Eye,
   FileSpreadsheet,
+  Printer,
   X,
 } from "lucide-react";
 import { request, download, today } from "../diet/shared";
@@ -222,22 +224,73 @@ export default function CareWorkspace({
     planId: string;
   } | null>(null);
   const [selectedPlanDay, setSelectedPlanDay] = useState(0);
+  const [chartTicks, setChartTicks] = useState<Record<string, boolean>>({});
 
-  function buildPlanRows(p: WeeklyPlan): string[][] {
+  function tickKey(planId: string, dIdx: number, mealName: string): string {
+    return `${planId}::${dIdx}::${mealName.toLowerCase()}`;
+  }
+
+  function loadPlanTicks(planId: string) {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(`chatheal-chart-ticks-${planId}`);
+      if (raw) setChartTicks(JSON.parse(raw));
+      else setChartTicks({});
+    } catch {
+      setChartTicks({});
+    }
+  }
+
+  function toggleMealTick(planId: string, dIdx: number, mealName: string) {
+    const k = tickKey(planId, dIdx, mealName);
+    setChartTicks((prev) => {
+      const next = { ...prev, [k]: !prev[k] };
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(
+            `chatheal-chart-ticks-${planId}`,
+            JSON.stringify(next),
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+      return next;
+    });
+  }
+
+  function buildTransposedPlanRows(p: WeeklyPlan): string[][] {
     const items = Array.isArray(p.items) ? p.items : [];
-    const meals = Array.from(new Set(items.map((i) => i.meal)));
+    const meals = Array.from(new Set(items.map((i) => i.meal).filter(Boolean)));
     if (!meals.length) return [];
-    const rows: string[][] = [["Day", ...meals]];
+    const dayIndexes: number[] = [];
     for (let dIdx = 0; dIdx < 7; dIdx++) {
-      const dayItems = items.filter((i) => i.day === dIdx);
-      if (!dayItems.length) continue;
+      if (items.some((i) => i.day === dIdx)) dayIndexes.push(dIdx);
+    }
+    const cols = dayIndexes.length ? dayIndexes : [0, 1, 2, 3, 4, 5, 6];
+    const header = [
+      "Meal / Routine",
+      ...cols.map((dIdx) => {
+        if (!p.week) return WEEK_DAYS[dIdx];
+        const iso = addDaysStr(p.week, dIdx);
+        const dt = new Date(iso + "T00:00:00Z");
+        const dd = dt.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          timeZone: "UTC",
+        });
+        return `${WEEK_DAYS[dIdx]} (${dd})`;
+      }),
+    ];
+    const rows: string[][] = [header];
+    for (const meal of meals) {
       rows.push([
-        WEEK_DAYS[dIdx],
-        ...meals.map((m) =>
-          dayItems
-            .filter((i) => i.meal === m)
+        meal,
+        ...cols.map((dIdx) =>
+          items
+            .filter((i) => i.day === dIdx && i.meal === meal)
             .map((i) => (i.planned ? `${i.food} (${i.planned})` : i.food))
-            .join(" + "),
+            .join("\n"),
         ),
       ]);
     }
@@ -245,11 +298,12 @@ export default function CareWorkspace({
   }
 
   async function openPlanChartModal(p: WeeklyPlan) {
+    loadPlanTicks(p.id);
     const filename = String(p.source_file_name || `${p.title}.xlsx`).replace(
       /(\.xlsx)+$/i,
       ".xlsx",
     );
-    const localRows = buildPlanRows(p);
+    const localRows = buildTransposedPlanRows(p);
     if (localRows.length) {
       setWeeklyPlanPreview({
         title: p.title,
@@ -262,16 +316,87 @@ export default function CareWorkspace({
     }
     try {
       const prev = await request(`/plans/${encodeURIComponent(p.id)}/source-preview`);
+      const rawRows: string[][] = Array.isArray(prev.rows) ? prev.rows : [];
+      // Transpose backend Day-row preview into Days-across-top rows if needed
+      let displayRows = rawRows;
+      if (rawRows.length > 1 && String(rawRows[0]?.[0] || "").toLowerCase() === "day") {
+        const meals = rawRows[0].slice(1);
+        const header = ["Meal / Routine", ...rawRows.slice(1).map((r) => r[0])];
+        displayRows = [
+          header,
+          ...meals.map((m, mIdx) => [
+            m,
+            ...rawRows.slice(1).map((r) => r[mIdx + 1] || ""),
+          ]),
+        ];
+      }
       setWeeklyPlanPreview({
         title: p.title,
         week: p.week,
         filename: prev.filename || filename,
-        rows: Array.isArray(prev.rows) ? prev.rows : [],
+        rows: displayRows,
         planId: p.id,
       });
     } catch {
       setError("Could not load weekly diet chart preview.");
     }
+  }
+
+  function printWeeklyChart(preview: NonNullable<typeof weeklyPlanPreview>) {
+    if (typeof window === "undefined" || !preview.rows.length) return;
+    const win = window.open("", "_blank", "width=1180,height=800");
+    if (!win) {
+      window.print();
+      return;
+    }
+    const headers = preview.rows[0] || [];
+    const esc = (s: string) =>
+      String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    const bodyHtml = preview.rows
+      .slice(1)
+      .map(
+        (row) => `
+          <tr>
+            <th class="meal-col">${esc(row[0])}</th>
+            ${headers
+              .slice(1)
+              .map((_, cIdx) => {
+                const text = String(row[cIdx + 1] || "").trim();
+                const done = !!chartTicks[tickKey(preview.planId, cIdx, row[0])];
+                return `<td>
+                  <div class="cell-food">${text ? esc(text).replace(/\n/g, "<br/>") : "—"}</div>
+                  ${text ? `<div class="cell-tick">${done ? "☑ Completed" : "☐ Done"}</div>` : ""}
+                </td>`;
+              })
+              .join("")}
+          </tr>`,
+      )
+      .join("");
+    win.document.write(`<!doctype html><html><head><title>${esc(preview.title)}</title>
+      <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: #0f2b25; margin: 0; }
+        .head { background: #0f4c3a; color: #fff; padding: 12px 16px; border-radius: 10px 10px 0 0; }
+        .head h1 { margin: 0; font-size: 17px; }
+        .head p { margin: 4px 0 0; font-size: 12px; opacity: .9; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+        thead th { background: #0d7261; color: #fff; padding: 8px; border: 1px solid #cbd5e1; text-align: center; }
+        thead th:first-child { text-align: left; width: 120px; }
+        .meal-col { background: #f0fdf9; color: #0f4c3a; text-align: left; padding: 8px; border: 1px solid #cbd5e1; text-transform: uppercase; font-size: 10.5px; vertical-align: middle; }
+        td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
+        .cell-food { margin-bottom: 6px; line-height: 1.38; }
+        .cell-tick { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #f7fbf9; border: 1px solid #99d5c4; color: #0d7261; font-weight: 700; font-size: 10.5px; }
+      </style></head><body>
+      <div class="head">
+        <h1>ChatHeal · ${esc(preview.title)} (Week starting ${esc(preview.week)})</h1>
+        <p>Print & stick this weekly chart — tick ☐ Done as you finish each meal every day.</p>
+      </div>
+      <table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${bodyHtml}</tbody></table>
+      <script>window.onload = () => { window.print(); };</script></body></html>`);
+    win.document.close();
   }
   const query = `?date=${encodeURIComponent(date)}${admin ? `&user_id=${encodeURIComponent(client)}` : ""}`;
 
@@ -282,6 +407,15 @@ export default function CareWorkspace({
     const activeDay = (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7;
     setSelectedPlanDay(activeDay);
   }, [date]);
+
+  useEffect(() => {
+    const active = data?.plans?.find((pl) => {
+      if (!pl.week) return false;
+      const plStart = mondayOf(pl.week);
+      return plStart <= date && addDaysStr(plStart, 6) >= date;
+    });
+    if (active?.id) loadPlanTicks(active.id);
+  }, [data?.plans, date]);
   useEffect(() => {
     const leave = (e: BeforeUnloadEvent) => {
       if (dirty) {
@@ -1238,28 +1372,70 @@ export default function CareWorkspace({
                               >
                                 {mealsForDay.map((mealName) => {
                                   const mealFoods = dayItems.filter((x) => x.meal === mealName);
+                                  const done = activePlan
+                                    ? !!chartTicks[tickKey(activePlan.id, selectedPlanDay, mealName)]
+                                    : false;
                                   return (
                                     <div
                                       key={mealName}
                                       style={{
                                         padding: "12px",
                                         borderRadius: "12px",
-                                        background: "#ffffff",
-                                        border: "1px solid #d9ece4",
+                                        background: done ? "#f0fdf4" : "#ffffff",
+                                        border: done ? "1px solid #86efac" : "1px solid #d9ece4",
                                         display: "grid",
                                         gap: "6px",
                                       }}
                                     >
-                                      <strong
+                                      <div
                                         style={{
-                                          fontSize: "12px",
-                                          textTransform: "uppercase",
-                                          letterSpacing: "0.04em",
-                                          color: "#0d7261",
+                                          display: "flex",
+                                          alignItems: "center",
+                                          justifyContent: "space-between",
+                                          gap: "8px",
                                         }}
                                       >
-                                        {mealName}
-                                      </strong>
+                                        <strong
+                                          style={{
+                                            fontSize: "12px",
+                                            textTransform: "uppercase",
+                                            letterSpacing: "0.04em",
+                                            color: "#0d7261",
+                                          }}
+                                        >
+                                          {mealName}
+                                        </strong>
+                                        {activePlan && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              toggleMealTick(
+                                                activePlan.id,
+                                                selectedPlanDay,
+                                                mealName,
+                                              )
+                                            }
+                                            style={{
+                                              display: "inline-flex",
+                                              alignItems: "center",
+                                              gap: "4px",
+                                              padding: "3px 9px",
+                                              borderRadius: "999px",
+                                              border: done
+                                                ? "1px solid #16a34a"
+                                                : "1px solid #99d5c4",
+                                              background: done ? "#16a34a" : "#f7fbf9",
+                                              color: done ? "#ffffff" : "#0d7261",
+                                              fontSize: "11px",
+                                              fontWeight: 700,
+                                              cursor: "pointer",
+                                            }}
+                                          >
+                                            {done ? <Check size={12} /> : <span>☐</span>}
+                                            <span>{done ? "Done" : "Tick"}</span>
+                                          </button>
+                                        )}
+                                      </div>
                                       <ul
                                         style={{
                                           margin: 0,
@@ -1899,7 +2075,28 @@ export default function CareWorkspace({
                     </div>
                   </div>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => printWeeklyChart(weeklyPlanPreview)}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "7px 14px",
+                      borderRadius: "10px",
+                      background: "#0d7261",
+                      border: "none",
+                      color: "#ffffff",
+                      fontWeight: 700,
+                      fontSize: "12.5px",
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <Printer size={14} />
+                    <span>Print Wall Chart</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -2006,39 +2203,99 @@ export default function CareWorkspace({
                           key={rIdx}
                           style={{ background: rIdx % 2 === 0 ? "#ffffff" : "#f8fafc" }}
                         >
-                          {weeklyPlanPreview.rows[0].map((_, cIdx) => (
-                            <td
-                              key={cIdx}
-                              style={{
-                                padding: "11px 14px",
-                                borderBottom: "1px solid #e2e8f0",
-                                borderRight: "1px solid #e2e8f0",
-                                verticalAlign: "top",
-                                ...(cIdx === 0
-                                  ? {
-                                      width: "108px",
-                                      minWidth: "100px",
-                                      fontWeight: 700,
-                                      color: "#0f4c3a",
-                                      position: "sticky",
-                                      left: 0,
-                                      zIndex: 1,
-                                      background: rIdx % 2 === 0 ? "#ffffff" : "#f8fafc",
-                                    }
-                                  : {
-                                      minWidth: "155px",
-                                      maxWidth: "280px",
-                                      fontWeight: 400,
-                                      color: "#1e293b",
-                                    }),
-                                whiteSpace: "pre-wrap",
-                                overflowWrap: "break-word",
-                                lineHeight: 1.5,
-                              }}
-                            >
-                              {row[cIdx] || "—"}
-                            </td>
-                          ))}
+                          {weeklyPlanPreview.rows[0].map((_, cIdx) => {
+                            const cellVal = String(row[cIdx] || "").trim();
+                            const dayIdx = cIdx - 1;
+                            const isDone =
+                              cIdx > 0 &&
+                              !!chartTicks[
+                                tickKey(weeklyPlanPreview.planId, dayIdx, row[0])
+                              ];
+                            return (
+                              <td
+                                key={cIdx}
+                                style={{
+                                  padding: "11px 14px",
+                                  borderBottom: "1px solid #e2e8f0",
+                                  borderRight: "1px solid #e2e8f0",
+                                  verticalAlign: cIdx === 0 ? "middle" : "top",
+                                  ...(cIdx === 0
+                                    ? {
+                                        width: "145px",
+                                        minWidth: "130px",
+                                        fontWeight: 700,
+                                        textTransform: "uppercase",
+                                        fontSize: "11.5px",
+                                        letterSpacing: "0.03em",
+                                        color: "#0f4c3a",
+                                        position: "sticky",
+                                        left: 0,
+                                        zIndex: 1,
+                                        background: "#f0fdf9",
+                                      }
+                                    : {
+                                        minWidth: "165px",
+                                        maxWidth: "260px",
+                                        fontWeight: 400,
+                                        color: "#1e293b",
+                                        background: isDone ? "#f0fdf4" : undefined,
+                                      }),
+                                  whiteSpace: "pre-wrap",
+                                  overflowWrap: "break-word",
+                                  lineHeight: 1.5,
+                                }}
+                              >
+                                {cIdx === 0 ? (
+                                  cellVal || "—"
+                                ) : cellVal ? (
+                                  <div style={{ display: "grid", gap: "8px" }}>
+                                    <div>{cellVal}</div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        toggleMealTick(
+                                          weeklyPlanPreview.planId,
+                                          dayIdx,
+                                          row[0],
+                                        )
+                                      }
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: "5px",
+                                        width: "fit-content",
+                                        padding: "4px 10px",
+                                        borderRadius: "999px",
+                                        border: isDone
+                                          ? "1px solid #16a34a"
+                                          : "1px solid #99d5c4",
+                                        background: isDone ? "#16a34a" : "#f7fbf9",
+                                        color: isDone ? "#ffffff" : "#0d7261",
+                                        fontSize: "11.5px",
+                                        fontWeight: 700,
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      {isDone ? (
+                                        <>
+                                          <Check size={12} />
+                                          <span>Done</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span>☐</span>
+                                          <span>Mark Done</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  "—"
+                                )}
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>
