@@ -783,9 +783,9 @@ export default function DietScreen() {
             );
           })}
         </div>
-      </div>
 
-      <CareWorkspace />
+        <CareWorkspace selectedDate={date} embedded />
+      </div>
 
       {/* Status Messages */}
       {error && (

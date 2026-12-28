@@ -17,6 +17,21 @@
   gap: 20px;
   backdrop-filter: blur(18px);
 }
+.care-workspace.care-embedded {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(13, 114, 97, 0.12);
+  border-radius: 0;
+  padding: 16px 0 0;
+  margin-top: 16px;
+  box-shadow: none;
+  backdrop-filter: none;
+  gap: 14px;
+}
+.care-workspace.care-embedded .care-toolbar {
+  align-items: center;
+  justify-content: space-between;
+}
 .care-workspace * {
   box-sizing: border-box;
 }

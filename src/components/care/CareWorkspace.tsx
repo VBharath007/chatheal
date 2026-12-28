@@ -165,10 +165,12 @@ export default function CareWorkspace({
   admin = false,
   members = [],
   selectedDate,
+  embedded = false,
 }: {
   admin?: boolean;
   members?: { id: string; name: string }[];
   selectedDate?: string;
+  embedded?: boolean;
 }) {
   const [client, setClient] = useState("");
   const [date, setDate] = useState(selectedDate || today());
@@ -418,34 +420,39 @@ export default function CareWorkspace({
   }
   return (
     <section
-      className="care-workspace"
+      className={`care-workspace${embedded ? " care-embedded" : ""}`}
       aria-label={admin ? "Client care workspace" : "My daily care"}
     >
-      <header className="care-heading">
-        <div>
-          <span className="care-eyebrow">
-            <ShieldCheck size={14} />{" "}
-            {admin ? "PERSONAL CARE WORKSPACE" : "YOUR CARE COMPANION"}
-          </span>
-          <h3>
-            {admin
-              ? "One client. Everything together."
-              : "Small habits. Meaningful progress."}
-          </h3>
-          <p>
-            {admin
-              ? "Daily charts, check-ins and reference documents in one place."
-              : "Your coach’s daily chart, personal check-in and weekly documents."}
-          </p>
-        </div>
-        {data?.week_number && (
-          <span className="care-week">
-            W{data.week_number}
-            <small>since joining</small>
-          </span>
-        )}
-      </header>
+      {!embedded && (
+        <header className="care-heading">
+          <div>
+            <span className="care-eyebrow">
+              <ShieldCheck size={14} />{" "}
+              {admin ? "PERSONAL CARE WORKSPACE" : "YOUR CARE COMPANION"}
+            </span>
+            <h3>
+              {admin
+                ? "One client. Everything together."
+                : "Small habits. Meaningful progress."}
+            </h3>
+            <p>
+              {admin
+                ? "Daily charts, check-ins and reference documents in one place."
+                : "Your coach’s daily chart, personal check-in and weekly documents."}
+            </p>
+          </div>
+          {data?.week_number && (
+            <span className="care-week">
+              W{data.week_number}
+              <small>since joining</small>
+            </span>
+          )}
+        </header>
+      )}
       <div className="care-toolbar">
+        {embedded && data?.week_number && (
+          <span className="care-badge">Week {data.week_number} since joining</span>
+        )}
         {admin && (
           <label>
             Client
@@ -485,10 +492,12 @@ export default function CareWorkspace({
             />
           </label>
         )}
-        <span className="care-muted">
-          {selectedDate || date}
-          {dirty ? " · Unsaved changes" : ""}
-        </span>
+        {(!embedded || dirty) && (
+          <span className="care-muted">
+            {selectedDate || date}
+            {dirty ? " · Unsaved changes" : ""}
+          </span>
+        )}
         {data && (
           <button
             type="button"
