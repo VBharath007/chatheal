@@ -692,6 +692,7 @@
   font-weight: 650;
 }
 
+.care-workspace .care-note-input,
 .care-workspace .care-meal-note-input {
   width: 100%;
   min-height: 34px;
@@ -701,4 +702,105 @@
   border-radius: 9px;
   border: 1px solid #cbe2d8;
   background: #ffffff;
+}
+
+.care-workspace .care-weekly-chart-box {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #cce7dc;
+  background: linear-gradient(135deg, #f3fbf8 0%, #ffffff 100%);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.care-workspace .care-weekly-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.care-workspace .care-weekly-meal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+
+.care-workspace .care-weekly-meal-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.care-workspace .care-weekly-meal-card {
+  padding: 14px;
+  border-radius: 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+  .care-workspace .care-weekly-chart-box {
+    padding: 14px 12px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  .care-workspace .care-plan-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .care-workspace .care-plan-header-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    justify-content: center;
+  }
+
+  .care-workspace .care-week-nav-mobile {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .care-workspace .care-week-mobile-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .care-workspace .care-weekly-meal-grid,
+  .care-workspace .care-weekly-meal-grid.compact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .care-workspace .care-weekly-meal-card {
+    padding: 12px;
+  }
+
+  .care-workspace .care-meal-actions .care-meal-pill {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
 }

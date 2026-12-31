@@ -1228,28 +1228,9 @@ export default function CareWorkspace({
                       );
 
                     return (
-                      <div
-                        style={{
-                          marginTop: "20px",
-                          padding: "18px",
-                          borderRadius: "16px",
-                          border: "1px solid #cce7dc",
-                          background:
-                            "linear-gradient(135deg, #f3fbf8 0%, #ffffff 100%)",
-                          display: "grid",
-                          gap: "14px",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "12px",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <div>
+                      <div className="care-weekly-chart-box">
+                        <div className="care-weekly-chart-head">
+                          <div style={{ minWidth: 0, flex: "1 1 220px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                               <FileSpreadsheet
                                 size={18}
@@ -1473,13 +1454,7 @@ export default function CareWorkspace({
 
                             {mealsForDay.length > 0 ? (
                               <div
-                                style={{
-                                  display: "grid",
-                                  gridTemplateColumns: dailyLog
-                                    ? "repeat(auto-fill, minmax(290px, 1fr))"
-                                    : "repeat(auto-fill, minmax(220px, 1fr))",
-                                  gap: "12px",
-                                }}
+                                className={`care-weekly-meal-grid${dailyLog ? "" : " compact"}`}
                               >
                                 {mealsForDay.map((mealName) => {
                                   const mealFoods = dayItems.filter((x) => x.meal === mealName);
@@ -1514,14 +1489,10 @@ export default function CareWorkspace({
                                   return (
                                     <div
                                       key={mealName}
+                                      className="care-weekly-meal-card"
                                       style={{
-                                        padding: "14px",
-                                        borderRadius: "14px",
                                         background: done ? "#f0fdf4" : "#ffffff",
                                         border: done ? "1px solid #86efac" : "1px solid #d9ece4",
-                                        display: "grid",
-                                        gap: "10px",
-                                        alignContent: "start",
                                       }}
                                     >
                                       <div
