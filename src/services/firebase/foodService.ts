@@ -90,11 +90,94 @@ export function normalizeFoodRecord(raw: any): FoodRecord {
     carbs: nutrients.carb_g,
     fat: nutrients.fat_g,
     fiber: nutrients.fibre_g,
+    searchAliases: Array.isArray(raw?.searchAliases) ? raw.searchAliases : undefined,
     searchTokens: Array.isArray(raw?.searchTokens) ? raw.searchTokens : undefined,
     source: raw?.source || { dataset: "INDB", primary: "Unknown" },
     createdAt: raw?.createdAt,
     updatedAt: raw?.updatedAt,
   };
+}
+
+let localJuicesPromise: Promise<FoodRecord[]> | null = null;
+
+async function loadLocalJuicesBundle(): Promise<FoodRecord[]> {
+  if (typeof window === "undefined") return [];
+  if (!localJuicesPromise) {
+    localJuicesPromise = fetch("/data/indian-juices.json")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((arr) => (Array.isArray(arr) ? arr.map(normalizeFoodRecord) : []))
+      .catch(() => []);
+  }
+  return localJuicesPromise;
+}
+
+function normalizeJuiceNeedle(q: string): string {
+  return String(q || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\bpumkin\b/g, "pumpkin")
+    .replace(/\bpoosanikai\b/g, "poosani");
+}
+
+function scoreLocalJuice(item: FoodRecord, rawQ: string): number {
+  const code = String(item.foodCode || "").toLowerCase();
+  const name = String(item.foodName || item.name || "").toLowerCase();
+  const aliases = (item.searchAliases || []).map((a) => String(a).toLowerCase());
+  const hay = `${code} ${name} ${aliases.join(" ")}`;
+  const tokens = rawQ.split(/\s+/).filter(Boolean);
+
+  if (!rawQ) return 10;
+  if (code === rawQ || name === rawQ) return 100;
+  if (aliases.some((a) => a === rawQ)) return 92;
+  if (name.startsWith(rawQ)) return 82;
+  if (aliases.some((a) => a.startsWith(rawQ))) return 76;
+  if (tokens.length && tokens.every((t) => hay.includes(t))) return 64;
+  return 0;
+}
+
+export async function searchJuices(
+  searchQuery = "",
+  limitCount = 12,
+  demo = false,
+): Promise<FoodRecord[]> {
+  const cleanQ = String(searchQuery || "").trim();
+  const size = Math.min(50, Math.max(1, limitCount));
+
+  if (!demo) {
+    try {
+      const res = await fetch(
+        `${apiBase()}/nutrition/juices?q=${encodeURIComponent(cleanQ)}&limit=${size}`,
+        {
+          credentials: "include",
+          headers: { "X-Portal": "client" },
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.items)) {
+          return data.items.map(normalizeFoodRecord);
+        }
+      }
+    } catch {
+      // Fall back to static bundled Tamil/Tanglish juice dataset below
+    }
+  }
+
+  const all = await loadLocalJuicesBundle();
+  const needle = normalizeJuiceNeedle(cleanQ);
+  if (!needle) return all.slice(0, size);
+
+  return all
+    .map((item) => ({ item, score: scoreLocalJuice(item, needle) }))
+    .filter((x) => x.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        String(a.item.foodName).localeCompare(String(b.item.foodName)),
+    )
+    .slice(0, size)
+    .map((x) => x.item);
 }
 
 function expandFoodQuery(rawQuery: string): string {
@@ -268,9 +351,22 @@ export async function searchFoods(params: FoodSearchParams = {}): Promise<FoodSe
     // Fallback to backend API
   }
 
-  const apiRes = await fetchFoodsFromApi({ ...params, searchQuery: expandedQuery, pageSize });
-  listCache.set(cacheKey, { data: apiRes, ts: Date.now() });
-  return apiRes;
+  try {
+    const apiRes = await fetchFoodsFromApi({ ...params, searchQuery: expandedQuery, pageSize });
+    listCache.set(cacheKey, { data: apiRes, ts: Date.now() });
+    return apiRes;
+  } catch (err) {
+    const juiceFallback = await searchJuices(params.searchQuery || "", pageSize, true);
+    if (juiceFallback.length > 0) {
+      return {
+        items: juiceFallback,
+        nextCursor: null,
+        hasMore: false,
+        source: "api",
+      };
+    }
+    throw err;
+  }
 }
 
 export async function getFoodCategories(): Promise<string[]> {

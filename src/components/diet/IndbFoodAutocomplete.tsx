@@ -4,15 +4,17 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Info, Search, Utensils, X } from "lucide-react";
 import { apiBase } from "@/lib/api";
 import { convertToGrams } from "@/modules/nutrition/unitConverter";
-import { searchFoods } from "@/services/firebase/foodService";
+import { searchFoods, searchJuices } from "@/services/firebase/foodService";
 import { searchRecipes } from "@/services/firebase/recipeService";
 
 export interface IndbSuggestOption {
-  kind: "food" | "recipe";
+  kind: "food" | "recipe" | "juice";
   id: string;
   code: string;
   name: string;
   category: string;
+  referenceBasis?: "per 100g" | "per 100ml" | string;
+  searchAliases?: string[];
   nutrientsPer100g: Record<string, number | null | undefined>;
   nutrientUnits?: Record<string, string>;
   servingSize?: { value?: number | null; unit?: string | null } | null;
@@ -31,6 +33,7 @@ interface IndbFoodAutocompleteProps {
   label: string;
   value: string;
   onChange: (nextValue: string) => void;
+  onSelectOption?: (option: IndbSuggestOption) => void;
   placeholder?: string;
   maxLength?: number;
   quantity?: number | null;
@@ -69,7 +72,7 @@ function fmtVal(n: number | null | undefined): string {
 
 function mapApiOrStoreOption(
   item: Record<string, any>,
-  kind: "food" | "recipe",
+  kind: "food" | "recipe" | "juice",
 ): IndbSuggestOption {
   if (kind === "recipe") {
     const src = item.source?.primary
@@ -81,19 +84,30 @@ function mapApiOrStoreOption(
       code: String(item.recipeCode || item.id || ""),
       name: String(item.recipeName || item.name || ""),
       category: "INDB Recipe",
+      referenceBasis: "per 100g",
       nutrientsPer100g: item.nutritionPer100g || item.cookedNutritionPer100g || {},
       servingSize: item.servingSize || null,
       ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
       sourceLabel: src,
     };
   }
-  const srcFile = item.source?.file || item.source?.dataset || "INDB Food";
+  const isJuice =
+    kind === "juice" ||
+    item.category === "Juices & Drinks" ||
+    item.referenceBasis === "per 100ml" ||
+    /^J\d+$/i.test(String(item.foodCode || ""));
+  const srcFile =
+    item.source?.file ||
+    item.source?.dataset ||
+    (isJuice ? "Indian Juice Dataset" : "INDB Food");
   return {
-    kind: "food",
+    kind: isJuice ? "juice" : "food",
     id: String(item.foodId || item.id || item.foodCode || ""),
     code: String(item.foodCode || item.id || ""),
     name: String(item.foodName || item.name || ""),
-    category: String(item.category || "INDB Food"),
+    category: String(item.category || (isJuice ? "Juices & Drinks" : "INDB Food")),
+    referenceBasis: item.referenceBasis || (isJuice ? "per 100ml" : "per 100g"),
+    searchAliases: Array.isArray(item.searchAliases) ? item.searchAliases : undefined,
     nutrientsPer100g: item.nutrients || {
       energy_kcal: item.calories ?? null,
       protein_g: item.protein ?? null,
@@ -102,7 +116,9 @@ function mapApiOrStoreOption(
       fibre_g: item.fiber ?? null,
     },
     nutrientUnits: item.nutrientUnits || undefined,
-    sourceLabel: `${srcFile} (${item.foodCode || item.id || ""})`,
+    sourceLabel: isJuice
+      ? `Tamil/Tanglish Juice (${item.foodCode || item.id || ""})`
+      : `${srcFile} (${item.foodCode || item.id || ""})`,
   };
 }
 
@@ -110,6 +126,7 @@ export default function IndbFoodAutocomplete({
   label,
   value,
   onChange,
+  onSelectOption,
   placeholder,
   maxLength = 300,
   quantity,
@@ -158,19 +175,26 @@ export default function IndbFoodAutocomplete({
       try {
         let recipesList: IndbSuggestOption[] = [];
         let foodsList: IndbSuggestOption[] = [];
+        let juicesList: IndbSuggestOption[] = [];
+
+        const juicesPromise = searchJuices(queryText, 6, demo).then((items) =>
+          items.map((x) => mapApiOrStoreOption(x as Record<string, any>, "juice")),
+        );
 
         if (!demo) {
           try {
-            const [rRes, fRes] = await Promise.all([
+            const [rRes, fRes, jItems] = await Promise.all([
               fetch(
-                `${apiBase()}/nutrition/recipes?q=${encodeURIComponent(queryText)}&limit=6`,
+                `${apiBase()}/nutrition/recipes?q=${encodeURIComponent(queryText)}&limit=5`,
                 { credentials: "include", signal: AbortSignal.timeout(6000) },
               ),
               fetch(
                 `${apiBase()}/nutrition/foods?q=${encodeURIComponent(queryText)}&limit=6`,
                 { credentials: "include", signal: AbortSignal.timeout(6000) },
               ),
+              juicesPromise.catch(() => [] as IndbSuggestOption[]),
             ]);
+            juicesList = jItems;
             if (rRes.ok) {
               const rJson = await rRes.json();
               if (Array.isArray(rJson?.items)) {
@@ -182,9 +206,9 @@ export default function IndbFoodAutocomplete({
             if (fRes.ok) {
               const fJson = await fRes.json();
               if (Array.isArray(fJson?.items)) {
-                foodsList = fJson.items.map((x: Record<string, any>) =>
-                  mapApiOrStoreOption(x, "food"),
-                );
+                foodsList = fJson.items
+                  .map((x: Record<string, any>) => mapApiOrStoreOption(x, "food"))
+                  .filter((opt: IndbSuggestOption) => opt.kind !== "juice");
               }
             }
           } catch {
@@ -192,26 +216,38 @@ export default function IndbFoodAutocomplete({
           }
         }
 
-        if (!recipesList.length && !foodsList.length) {
-          const [rFs, fFs] = await Promise.all([
-            searchRecipes({ searchQuery: queryText, pageSize: 6 }).catch(() => ({
+        if (!recipesList.length && !foodsList.length && !juicesList.length) {
+          const [rFs, fFs, jFs] = await Promise.all([
+            searchRecipes({ searchQuery: queryText, pageSize: 5 }).catch(() => ({
               items: [],
             })),
             searchFoods({ searchQuery: queryText, pageSize: 6 }).catch(() => ({
               items: [],
             })),
+            juicesPromise.catch(() => [] as IndbSuggestOption[]),
           ]);
           recipesList = (rFs.items || []).map((x) =>
             mapApiOrStoreOption(x as Record<string, any>, "recipe"),
           );
-          foodsList = (fFs.items || []).map((x) =>
-            mapApiOrStoreOption(x as Record<string, any>, "food"),
-          );
+          foodsList = (fFs.items || [])
+            .map((x) => mapApiOrStoreOption(x as Record<string, any>, "food"))
+            .filter((opt) => opt.kind !== "juice");
+          juicesList = jFs;
         }
 
         if (!cancelled) {
-          // Put recipes & exact matches cleanly together
-          const merged = [...recipesList, ...foodsList].slice(0, 12);
+          const seenKeys = new Set<string>();
+          const combined = queryText
+            ? [...juicesList, ...recipesList, ...foodsList]
+            : [...recipesList.slice(0, 4), ...juicesList.slice(0, 4), ...foodsList.slice(0, 4)];
+          const merged = combined
+            .filter((opt) => {
+              const key = `${opt.kind}-${opt.code}-${opt.name.toLowerCase()}`;
+              if (seenKeys.has(key)) return false;
+              seenKeys.add(key);
+              return true;
+            })
+            .slice(0, 12);
           setOptions(merged);
         }
       } finally {
@@ -315,8 +351,9 @@ export default function IndbFoodAutocomplete({
                     // Prevent input blur before click finishes
                     ev.preventDefault();
                   }}
-                  onClick={() => {
+                    onClick={() => {
                     onChange(opt.name);
+                    onSelectOption?.(opt);
                     setSelected(opt);
                     setShowDetails(true);
                     setOpen(false);
@@ -325,14 +362,38 @@ export default function IndbFoodAutocomplete({
                   <div className="diet-autocomplete-opt-top">
                     <span className="diet-autocomplete-opt-name">{opt.name}</span>
                     <span className="diet-autocomplete-opt-code">
-                      {opt.code} · {opt.kind === "recipe" ? "Recipe" : opt.category}
+                      {opt.code} ·{" "}
+                      {opt.kind === "recipe"
+                        ? "Recipe"
+                        : opt.kind === "juice"
+                          ? "Juice (100ml)"
+                          : opt.category}
                     </span>
                   </div>
+                  {opt.kind === "juice" && opt.searchAliases && opt.searchAliases.length > 0 && (
+                    <div
+                      style={{
+                        fontSize: "11px",
+                        color: "#0d7261",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {opt.searchAliases.slice(0, 4).join(" · ")}
+                    </div>
+                  )}
                   <div className="diet-autocomplete-opt-macros">
-                    <span>Per 100g: {kcal} kcal</span>
+                    <span>
+                      Per {opt.referenceBasis === "per 100ml" || opt.kind === "juice" ? "100ml" : "100g"}:{" "}
+                      {kcal} kcal
+                    </span>
                     <span>P: {pro}g</span>
                     <span>C: {carb}g</span>
                     <span>F: {fat}g</span>
+                    {opt.kind === "juice" && (
+                      <span>Fib: {fmtVal(opt.nutrientsPer100g?.fibre_g)}g</span>
+                    )}
                     {opt.kind === "recipe" && opt.ingredients?.length ? (
                       <span>· {opt.ingredients.length} ingredients</span>
                     ) : null}
@@ -372,10 +433,14 @@ export default function IndbFoodAutocomplete({
           <div className="diet-indb-detail-section-title">
             <Utensils size={12} />
             <span>
-              Nutrients{" "}
+              {activeDetailsItem.kind === "juice"
+                ? "Approximate Drink Nutrients "
+                : "Nutrients "}
               {scaleFactor != null && portionConversion?.grams != null
-                ? `(Per 100g & Your ${quantity} ${unit} ≈ ${Math.round(portionConversion.grams * 10) / 10}g)`
-                : "(Per 100g)"}
+                ? `(Per ${activeDetailsItem.referenceBasis === "per 100ml" || activeDetailsItem.kind === "juice" ? "100ml" : "100g"} & Your ${quantity} ${unit} ≈ ${Math.round(portionConversion.grams * 10) / 10}${activeDetailsItem.kind === "juice" ? "ml" : "g"})`
+                : activeDetailsItem.referenceBasis === "per 100ml" || activeDetailsItem.kind === "juice"
+                  ? "(Per 100ml prepared drink)"
+                  : "(Per 100g)"}
             </span>
           </div>
 
@@ -386,6 +451,11 @@ export default function IndbFoodAutocomplete({
                 return null;
               }
               const unitStr = activeDetailsItem.nutrientUnits?.[row.key] || row.defaultUnit;
+              const basisLabel =
+                activeDetailsItem.referenceBasis === "per 100ml" ||
+                activeDetailsItem.kind === "juice"
+                  ? "100ml"
+                  : "100g";
               const scaledVal =
                 scaleFactor != null ? Number(rawVal) * scaleFactor : null;
               return (
@@ -398,7 +468,7 @@ export default function IndbFoodAutocomplete({
                   </span>
                   {scaledVal != null && (
                     <span className="diet-indb-nutrient-base">
-                      {fmtVal(rawVal)} {unitStr} / 100g
+                      {fmtVal(rawVal)} {unitStr} / {basisLabel}
                     </span>
                   )}
                 </div>

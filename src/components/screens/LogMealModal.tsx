@@ -26,7 +26,7 @@ import {
   calculateSingleFoodNutrition,
   roundNutrientForDisplay,
 } from "@/modules/nutrition/nutritionCalculator";
-import { normalizeFoodRecord } from "@/services/firebase/foodService";
+import { normalizeFoodRecord, searchJuices } from "@/services/firebase/foodService";
 import styles from "./LogMealModal.module.css";
 
 interface LogMealModalProps {
@@ -111,7 +111,21 @@ export default function LogMealModal({
   const [detectedFoodTitle, setDetectedFoodTitle] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState(foodSearch || "");
+  const [localJuices, setLocalJuices] = useState<Record<string, any>[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== "search") return;
+    let cancelled = false;
+    searchJuices(searchQuery, 15, false)
+      .then((items) => {
+        if (!cancelled) setLocalJuices(items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, activeTab, searchQuery]);
 
   useEffect(() => {
     if (typeof foodSearch === "string" && foodSearch !== searchQuery) {
@@ -149,9 +163,10 @@ export default function LogMealModal({
 
   if (!isOpen) return null;
 
-  // Selected food item metrics
+  // Selected food item metrics (supports both /foods list and local/API juice picks)
   const selectedFood =
     foods.find((f) => f.id === form.food_id) ||
+    localJuices.find((j) => j.id === form.food_id) ||
     foods[0] || {
       calories: 150,
       protein: 4,
@@ -233,11 +248,22 @@ export default function LogMealModal({
     }
   };
 
-  // Filtered search list (matches food name and INDB foodCode)
-  const filteredFoods = foods.filter((f) => {
+  // Filtered search list (matches food name, INDB foodCode, and Tamil/Tanglish juice aliases)
+  const combinedSearchPool = (() => {
+    const byId = new Map<string, Record<string, any>>();
+    for (const f of [...foods, ...localJuices]) {
+      const id = String(f.id || f.foodId || "");
+      if (id && !byId.has(id)) byId.set(id, f);
+    }
+    return [...byId.values()];
+  })();
+
+  const filteredFoods = combinedSearchPool.filter((f) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
-    const hay = `${f.foodName || f.name || ""} ${f.foodCode || ""} ${f.category || ""}`.toLowerCase();
+    const aliases = Array.isArray(f.searchAliases) ? f.searchAliases.join(" ") : "";
+    const tokens = Array.isArray(f.searchTokens) ? f.searchTokens.join(" ") : "";
+    const hay = `${f.foodName || f.name || ""} ${f.foodCode || ""} ${f.category || ""} ${aliases} ${tokens}`.toLowerCase();
     return hay.includes(q);
   });
 
@@ -425,22 +451,26 @@ export default function LogMealModal({
               <div className={styles.foodGrid}>
                 {filteredFoods.map((f) => {
                   const isSelected = form.food_id === f.id;
+                  const isJuice =
+                    f.referenceBasis === "per 100ml" ||
+                    f.category === "Juices & Drinks";
                   return (
                     <button
                       key={f.id}
                       type="button"
                       onClick={() => {
                         update("food_id", f.id);
-                        setDetectedFoodTitle(f.name);
+                        setDetectedFoodTitle(f.name || f.foodName);
                       }}
                       className={`${styles.foodItemBtn} ${
                         isSelected ? styles.foodItemActive : ""
                       }`}
                     >
                       <div>
-                        <span className={styles.foodItemName}>{f.name}</span>
+                        <span className={styles.foodItemName}>{f.name || f.foodName}</span>
                         <span className={styles.foodItemMeta}>
-                          {Math.round(f.calories)} kcal / 100g
+                          {Math.round(Number(f.calories || 0))} kcal /{" "}
+                          {isJuice ? "100ml" : "100g"}
                         </span>
                       </div>
                       {isSelected && (

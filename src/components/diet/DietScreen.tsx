@@ -24,7 +24,7 @@ import { usePortal } from "../portal-context";
 import { apiBase } from "@/lib/api";
 import { request, download, today, Item, units } from "./shared";
 import { useNutrition } from "@/hooks/useNutrition";
-import { searchFoods } from "@/services/firebase/foodService";
+import { searchFoods, searchJuices } from "@/services/firebase/foodService";
 import "./diet.css";
 import CareWorkspace from "../care/CareWorkspace";
 import IndbFoodAutocomplete from "./IndbFoodAutocomplete";
@@ -306,7 +306,10 @@ export default function DietScreen() {
     }
 
     try {
-      const searchRes = await searchFoods({ searchQuery: clean, pageSize: 3 });
+      const juiceHits = await searchJuices(clean, 3, demo);
+      const searchRes = juiceHits.length
+        ? { items: juiceHits }
+        : await searchFoods({ searchQuery: clean, pageSize: 3 });
       const food = searchRes.items[0];
       if (!food || qty === null) return null;
       const { calculation } = computeFoodNutrition(
@@ -1112,12 +1115,20 @@ export default function DietScreen() {
                                   <IndbFoodAutocomplete
                                     label="What food did you eat? (Hotel / Replacement food)"
                                     maxLength={300}
-                                    placeholder="e.g. idli, sambar, masala dosa, butter chicken"
+                                    placeholder="e.g. idli, sambar, amla juice, இளநீர், poosani"
                                     value={e.replacement_food || ""}
                                     quantity={e.quantity}
                                     unit={e.unit || "g"}
                                     demo={demo}
                                     disabled={busy || locked || future || past}
+                                    onSelectOption={(opt) => {
+                                      if (
+                                        opt.kind === "juice" &&
+                                        (!e.unit || e.unit === "g" || e.unit === "piece")
+                                      ) {
+                                        edit(i.id, { unit: "ml" });
+                                      }
+                                    }}
                                     onChange={(nextFood) =>
                                       edit(i.id, {
                                         replacement_food: nextFood,
@@ -1132,12 +1143,26 @@ export default function DietScreen() {
                                           <IndbFoodAutocomplete
                                             label={`Side / Extra item #${sIdx + 1}`}
                                             maxLength={300}
-                                            placeholder="e.g. Sambar, Chutney, Curd"
+                                            placeholder="e.g. Sambar, Chutney, Curd, Juice"
                                             value={sf.food || ""}
                                             quantity={sf.quantity}
                                             unit={sf.unit || "g"}
                                             demo={demo}
                                             disabled={busy || locked || future || past}
+                                            onSelectOption={(opt) => {
+                                              if (
+                                                opt.kind === "juice" &&
+                                                (!sf.unit || sf.unit === "g" || sf.unit === "piece")
+                                              ) {
+                                                const nextSides = (e.side_foods || []).map(
+                                                  (row, idx) =>
+                                                    idx === sIdx
+                                                      ? { ...row, unit: "ml" }
+                                                      : row,
+                                                );
+                                                edit(i.id, { side_foods: nextSides });
+                                              }
+                                            }}
                                             onChange={(nextFood) => {
                                               const nextSides = (e.side_foods || []).map(
                                                 (row, idx) =>
@@ -1357,14 +1382,22 @@ export default function DietScreen() {
                   <div className="item" key={i}>
                     <div className="diet-extra-row">
                       <IndbFoodAutocomplete
-                        label="Food name (e.g. Hotel Biryani / Idli)"
+                        label="Food name (e.g. Hotel Biryani / Idli / Juice)"
                         value={e.food}
                         maxLength={2000}
-                        placeholder="Enter food name"
+                        placeholder="Enter food or juice name (English / Tamil / Tanglish)"
                         quantity={e.quantity}
                         unit={e.unit || "g"}
                         demo={demo}
                         disabled={busy || locked || future || past}
+                        onSelectOption={(opt) => {
+                          if (
+                            opt.kind === "juice" &&
+                            (!e.unit || e.unit === "g" || e.unit === "piece")
+                          ) {
+                            updateExtra(i, { unit: "ml" });
+                          }
+                        }}
                         onChange={(nextFood) =>
                           updateExtra(i, { food: nextFood })
                         }

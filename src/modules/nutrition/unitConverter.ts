@@ -24,7 +24,7 @@ export function normalizeUnit(unit: string | null | undefined): string {
 }
 
 const LIQUID_FOOD_PATTERN =
-  /\b(water|juice|milk|buttermilk|lassi|tea|coffee|chai|oil|ghee|vinegar|broth|soup|rasam|sambar|sharbat|smoothie|shake|drink|kanji|decoction|kashayam|coconut milk|almond milk|curd|yogurt)\b/i;
+  /\b(water|juice|milk|buttermilk|lassi|tea|coffee|chai|oil|ghee|vinegar|broth|soup|rasam|sambar|sharbat|sarbath|smoothie|shake|drink|kanji|decoction|kashayam|panna|chaas|koozh|paanagam|panakam|thandai|jigarthanda|elaneer|ilaneer|poosani|nellikkai|karumbu|soda|lemonade|malt|coconut milk|almond milk|curd|yogurt)\b/i;
 
 const OIL_PATTERN = /\b(oil|ghee|butter)\b/i;
 
@@ -165,7 +165,9 @@ export function convertToGrams(
   }
 
   const fname = String(options.foodName || "").trim().toLowerCase();
-  const cat = String(options.foodCode || "").trim()[0]?.toUpperCase() || "";
+  const fcClean = String(options.foodCode || "").trim().toUpperCase();
+  const isJuiceCode = /^J\d+$/i.test(fcClean);
+  const cat = fcClean[0] || "";
 
   // 3. Ingredient-specific unit records from Firestore (`units` collection / Units.xlsx)
   if (options.unitRecords?.length && fname) {
@@ -304,14 +306,16 @@ export function convertToGrams(
         valid: true,
       };
     }
-    if (LIQUID_FOOD_PATTERN.test(fname)) {
+    if (isJuiceCode || LIQUID_FOOD_PATTERN.test(fname)) {
       const ml = normalizedUnit === "liter" ? amount * 1000 : amount;
       return {
         grams: ml,
         amount,
         unit,
         normalizedUnit,
-        source: "Aqueous liquid density (1.0 g/ml)",
+        source: isJuiceCode
+          ? "Indian Juice Dataset (per 100 ml prepared drink)"
+          : "Aqueous liquid density (1.0 g/ml)",
         isIngredientSpecific: true,
         valid: true,
       };
@@ -330,7 +334,7 @@ export function convertToGrams(
 
   // 8. Culinary cup/tbsp/tsp fallback when foodCategory prefix is unavailable
   if (normalizedUnit === "cup") {
-    if (LIQUID_FOOD_PATTERN.test(fname)) {
+    if (isJuiceCode || LIQUID_FOOD_PATTERN.test(fname)) {
       return {
         grams: amount * (OIL_PATTERN.test(fname) ? 220 : 240),
         amount,
@@ -365,7 +369,7 @@ export function convertToGrams(
         valid: true,
       };
     }
-    if (LIQUID_FOOD_PATTERN.test(fname)) {
+    if (isJuiceCode || LIQUID_FOOD_PATTERN.test(fname)) {
       return {
         grams: amount * 15,
         amount,
@@ -400,7 +404,7 @@ export function convertToGrams(
         valid: true,
       };
     }
-    if (LIQUID_FOOD_PATTERN.test(fname)) {
+    if (isJuiceCode || LIQUID_FOOD_PATTERN.test(fname)) {
       return {
         grams: amount * 5,
         amount,

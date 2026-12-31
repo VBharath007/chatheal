@@ -86,6 +86,7 @@ export interface FoodRecord {
   carbs?: number | null;
   fat?: number | null;
   fiber?: number | null;
+  searchAliases?: string[];
   searchTokens?: string[];
   source: FoodSourceInfo | string;
   createdAt?: string;
