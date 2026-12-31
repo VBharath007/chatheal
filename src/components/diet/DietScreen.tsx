@@ -6,18 +6,8 @@ import {
 import {
   AlertCircle,
   Calendar,
-  Camera,
-  Check,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock,
-  FileSpreadsheet,
-  Flame,
-  Plus,
-  Trash2,
-  Utensils,
-  X,
   Leaf,
 } from "lucide-react";
 import { usePortal } from "../portal-context";
@@ -26,61 +16,47 @@ import { request, download, today, Item, units } from "./shared";
 import { useNutrition } from "@/hooks/useNutrition";
 import { searchFoods, searchJuices } from "@/services/firebase/foodService";
 import "./diet.css";
-import CareWorkspace from "../care/CareWorkspace";
-import IndbFoodAutocomplete from "./IndbFoodAutocomplete";
+import CareWorkspace, {
+  type DailyEntry,
+  type DailyExtra,
+  type DailyResolvedSummary,
+} from "../care/CareWorkspace";
 
-type SideFood = {
-  food: string;
-  quantity: number | null;
-  unit: string;
-};
+type Entry = DailyEntry;
+type Extra = DailyExtra;
+type ResolvedMealSummary = DailyResolvedSummary;
 
-type Entry = {
-  id: string;
-  status: "planned" | "changed" | "skipped";
-  quantity: number | null;
-  unit: string;
-  note: string;
-  replacement_food?: string;
-  side_foods?: SideFood[];
-  calories?: number | null;
-  protein?: number | null;
-  carbs?: number | null;
-  fat?: number | null;
-  fiber?: number | null;
-  image?: string;
-};
-
-type ResolvedMealSummary = {
-  calories: number | null;
-  protein: number | null;
-  carbs: number | null;
-  fat: number | null;
-  fiber: number | null;
-  matchedFoods?: Array<{
-    code?: string;
-    name: string;
-    weightGrams?: number;
-    calories?: number | null;
-    protein?: number | null;
-    carbs?: number | null;
-    fat?: number | null;
-    fiber?: number | null;
-  }>;
-};
-
-type Extra = {
-  food: string;
-  quantity: number;
-  unit: string;
-  calories?: number | null;
-  protein?: number | null;
-  carbs?: number | null;
-  fat?: number | null;
-  fiber?: number | null;
-  note?: string;
-  image?: string;
-};
+function extractSmartQtyUnit(text: string): { quantity: number | null; unit: string } {
+  const s = String(text || "").trim();
+  if (!s) return { quantity: null, unit: "g" };
+  const patterns: Array<{ re: RegExp; unit: string }> = [
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:ml|millilitres?|milliliters?)\b/i, unit: "ml" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:liters?|litres?|l)\b/i, unit: "liter" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:gm|gms|grams?|g)\b/i, unit: "g" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:tbsps?|tbs|tablespoons?)\b/i, unit: "tbsp" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:tsps?|teaspoons?)\b/i, unit: "tsp" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:cups?)\b/i, unit: "cup" },
+    { re: /\b(\d+(?:\.\d+)?)\s*(?:pieces?|pcs?|nos?)\b/i, unit: "piece" },
+  ];
+  for (const { re, unit } of patterns) {
+    const m = s.match(re);
+    if (m) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n > 0) return { quantity: n, unit };
+    }
+  }
+  const piecePrefix = s.match(
+    /^(\d+(?:\.\d+)?)\s+(?:whole\s+)?(egg|eggs|idli|idly|dosa|dosai|chapati|roti|phulka|paratha|poori|puri|vada|vadai|banana|apple|guava|orange|dates?)\b/i,
+  );
+  if (piecePrefix) {
+    const n = Number(piecePrefix[1]);
+    if (Number.isFinite(n) && n > 0) return { quantity: n, unit: "piece" };
+  }
+  if (/\b(juice|water|lassi|chaas|sharbat|sarbath|milk|tea|coffee|ilaneer|elaneer|rasam)\b/i.test(s)) {
+    return { quantity: null, unit: "ml" };
+  }
+  return { quantity: null, unit: "g" };
+}
 
 type Daily = {
   items?: Item[];
@@ -759,109 +735,106 @@ export default function DietScreen() {
           )}
         </div>
 
-        {/* 7-Day Week Switcher with Previous / Next Week */}
-        {(() => {
-          const viewMonday = mondayOf(date);
-          const switchDate = (nextD: string) => {
-            if (!changed || window.confirm("Leave unsaved entries?")) setDate(nextD);
-          };
-          const prevWeekMonday = addDaysStr(viewMonday, -7);
-          const nextWeekMonday = addDaysStr(viewMonday, 7);
-          return (
-            <div className="diet-week-bar">
-              <button
-                type="button"
-                className="diet-week-arrow diet-week-arrow-desktop"
-                aria-label="Previous week"
-                title="Previous week"
-                onClick={() => switchDate(prevWeekMonday)}
-              >
-                <ChevronLeft size={18} strokeWidth={2.4} />
-              </button>
-
-              <div className="diet-week-days">
-                {Array.from({ length: 7 }, (_, i) => {
-                  const t = today();
-                  const dStr = addDaysStr(viewMonday, i);
-                  const dObj = new Date(dStr + "T00:00:00Z");
-                  const shortDay = dObj.toLocaleDateString("en-IN", {
-                    weekday: "short",
-                    timeZone: "UTC",
-                  });
-                  const isSelected = dStr === date;
-                  const isToday = dStr === t;
-                  const isFuture = dStr > t;
-                  return (
-                    <button
-                      key={dStr}
-                      type="button"
-                      onClick={() => switchDate(dStr)}
-                      style={{
-                        padding: "7px 12px",
-                        borderRadius: "999px",
-                        border: isSelected
-                          ? "1px solid #0d7261"
-                          : "1px solid #d5e2d8",
-                        background: isSelected
-                          ? "#0d7261"
-                          : isToday
-                            ? "#ecfdf5"
-                            : "#ffffff",
-                        color: isSelected
-                          ? "#ffffff"
-                          : isFuture
-                            ? "#94a3b8"
-                            : "#16302b",
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {shortDay} {dObj.getUTCDate()}
-                      {isToday ? " (Today)" : ""}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                className="diet-week-arrow diet-week-arrow-desktop"
-                aria-label="Next week"
-                title="Next week"
-                onClick={() => switchDate(nextWeekMonday)}
-              >
-                <ChevronRight size={18} strokeWidth={2.4} />
-              </button>
-
-              <div className="diet-week-mobile-nav">
-                <button
-                  type="button"
-                  className="diet-week-mobile-btn"
-                  onClick={() => switchDate(prevWeekMonday)}
-                >
-                  <ChevronLeft size={15} />
-                  <span>Before Week</span>
-                </button>
-                <button
-                  type="button"
-                  className="diet-week-mobile-btn"
-                  onClick={() => switchDate(nextWeekMonday)}
-                >
-                  <span>Next Week</span>
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-
         <CareWorkspace
           selectedDate={date}
           embedded
           onDateChange={(nextD) => {
             if (!changed || window.confirm("Leave unsaved entries?"))
               setDate(nextD);
+          }}
+          dailyLog={{
+            planId: data?.plan?.id || "",
+            planTitle: data?.plan?.title || "",
+            items,
+            entries,
+            extras,
+            locked,
+            future,
+            past,
+            busy,
+            changed,
+            confirmed,
+            mealPreviews,
+            units,
+            demo,
+            onTickPlanned: (planItem) => {
+              const existing = entries.find((x) => x.id === planItem.id);
+              if (existing?.status === "planned") {
+                setChanged(true);
+                setConfirmed(false);
+                setEntries((old) => old.filter((e) => e.id !== planItem.id));
+                return;
+              }
+              const smart = extractSmartQtyUnit(
+                `${planItem.food || ""} ${planItem.planned || ""}`,
+              );
+              edit(planItem.id, {
+                status: "planned",
+                quantity: existing?.quantity ?? smart.quantity,
+                unit: existing?.unit || smart.unit || "g",
+                replacement_food: "",
+                side_foods: [],
+              });
+            },
+            onTickAllMeal: (mealItems) => {
+              setChanged(true);
+              setConfirmed(false);
+              setEntries((old) => {
+                const map = new Map(old.map((e) => [e.id, e]));
+                const allTicked = mealItems.every(
+                  (mi) => map.get(mi.id)?.status === "planned",
+                );
+                if (allTicked) {
+                  mealItems.forEach((mi) => map.delete(mi.id));
+                } else {
+                  for (const mi of mealItems) {
+                    const prev = map.get(mi.id);
+                    const smart = extractSmartQtyUnit(
+                      `${mi.food || ""} ${mi.planned || ""}`,
+                    );
+                    map.set(mi.id, {
+                      id: mi.id,
+                      status: "planned",
+                      quantity: prev?.quantity ?? smart.quantity,
+                      unit: prev?.unit || smart.unit || "g",
+                      note: prev?.note || "",
+                      image: prev?.image,
+                      replacement_food: "",
+                      side_foods: [],
+                    });
+                  }
+                }
+                return Array.from(map.values());
+              });
+            },
+            onEditEntry: edit,
+            onClearEntry: (id) => {
+              setChanged(true);
+              setConfirmed(false);
+              setEntries((old) => old.filter((e) => e.id !== id));
+            },
+            onUpdateExtra: updateExtra,
+            onAddExtra: () => {
+              setChanged(true);
+              setConfirmed(false);
+              setExtras((old) => [...old, { food: "", quantity: 0, unit: "g" }]);
+            },
+            onRemoveExtra: (idx) => {
+              setChanged(true);
+              setConfirmed(false);
+              setExtras((old) => old.filter((_, j) => j !== idx));
+            },
+            onSetConfirmed: setConfirmed,
+            onSave: (submit) => void run(() => save(submit)),
+            onDownloadReport: () =>
+              void run(() =>
+                download(
+                  "/my-report.xlsx?date=" + date,
+                  "My-food-report-" + date + ".xlsx",
+                ),
+              ),
+            onCompressPhoto: compressMealImage,
+            onError: setError,
           }}
         />
       </div>
@@ -884,706 +857,6 @@ export default function DietScreen() {
           <Clock size={14} />
           <span>Loading your meal plan…</span>
         </div>
-      )}
-
-      {/* Empty Plan State */}
-      {data && !data.plan && (
-        <div className="diet-card diet-empty-card">
-          <div className="diet-empty-icon">
-            <Utensils size={26} />
-          </div>
-          <h3>No plan assigned for this date</h3>
-          <p>
-            Your coach hasn’t published a meal plan for{" "}
-            <strong>{date}</strong> yet. Select another date above or reach out
-            to your coach to activate your schedule.
-          </p>
-        </div>
-      )}
-
-      {/* Active Diet Plan */}
-      {data?.plan && (
-        <>
-          <div className="diet-card">
-            <div className="diet-plan-header">
-              <div>
-                <h3 style={{ margin: 0 }}>{data.plan.title}</h3>
-              </div>
-              <span className="pill">
-                {locked
-                  ? "Submitted"
-                  : future
-                    ? "Preview"
-                    : `${entries.length} / ${items.length} foods recorded`}
-              </span>
-            </div>
-
-            {locked && (
-              <p className="hint spaced">
-                Submitted reports are locked so your coach’s report stays
-                consistent.
-              </p>
-            )}
-            {past && (
-              <p className="hint spaced" style={{ color: "#b45309", fontWeight: 600 }}>
-                Past day — view only. You can only log or edit today&apos;s meals.
-              </p>
-            )}
-            {future && (
-              <p className="hint spaced" style={{ color: "#64748b", fontWeight: 600 }}>
-                Future day — preview only. Recording unlocks on {date}.
-              </p>
-            )}
-            {!items.length && (
-              <p className="hint spaced">No meals planned for this day.</p>
-            )}
-
-            <fieldset disabled={busy || locked || future || past}>
-              {Array.from(new Set(items.map((i) => i.meal))).map((meal) => (
-                <div key={meal} className="diet-meal-section">
-                  <h4 className="diet-meal-heading">
-                    <Utensils size={14} />
-                    <span>{meal}</span>
-                  </h4>
-                  {items
-                    .filter((i) => i.meal === meal)
-                    .map((i) => {
-                      const e = entries.find((x) => x.id === i.id);
-                      const hasNutritionData =
-                        !!e?.image ||
-                        !!e?.replacement_food;
-                      const showNutritionBox =
-                        e?.status === "changed" ||
-                        !!expandedNutrition[i.id] ||
-                        hasNutritionData;
-
-                      return (
-                        <div className="item" key={i.id}>
-                          <b className="diet-item-title">{i.food}</b>
-                          <p className="hint">
-                            Planned:{" "}
-                            {i.planned ||
-                              "Follow the instructions above; no separate quantity specified."}
-                          </p>
-                          <div className="diet-status-group">
-                            {[
-                              ["planned", "✓ As planned"],
-                              ["changed", "Change / Hotel food"],
-                              ["skipped", "Not eaten"],
-                            ].map(([v, l]) => (
-                              <button
-                                key={v}
-                                type="button"
-                                aria-pressed={e?.status === v}
-                                onClick={() => {
-                                  const nextStatus = v as Entry["status"];
-                                  const leavingChanged =
-                                    e?.status === "changed" &&
-                                    nextStatus !== "changed";
-                                  if (leavingChanged || nextStatus === "skipped") {
-                                    edit(i.id, {
-                                      status: nextStatus,
-                                      quantity: null,
-                                      replacement_food: "",
-                                      calories: null,
-                                      protein: null,
-                                      carbs: null,
-                                      fat: null,
-                                      fiber: null,
-                                      image: "",
-                                    });
-                                    setExpandedNutrition((prev) => ({
-                                      ...prev,
-                                      [i.id]: false,
-                                    }));
-                                  } else {
-                                    edit(i.id, {
-                                      status: nextStatus,
-                                      quantity:
-                                        nextStatus === "changed"
-                                          ? (e?.quantity ?? null)
-                                          : null,
-                                    });
-                                  }
-                                }}
-                              >
-                                {l}
-                              </button>
-                            ))}
-                          </div>
-
-                          {e && e.status !== "skipped" && (
-                            <div className="diet-qty-row">
-                              <label>
-                                Amount eaten (grams / units)
-                                <input
-                                  type="number"
-                                  min="0.01"
-                                  max="100000"
-                                  step="any"
-                                  placeholder="e.g. 200"
-                                  value={e.quantity ?? ""}
-                                  onChange={(ev) =>
-                                    edit(i.id, {
-                                      quantity: ev.target.value
-                                        ? Number(ev.target.value)
-                                        : null,
-                                    })
-                                  }
-                                />
-                              </label>
-                              <label>
-                                Unit
-                                <select
-                                  value={e.unit}
-                                  onChange={(ev) =>
-                                    edit(i.id, { unit: ev.target.value })
-                                  }
-                                >
-                                  {units.map((u) => (
-                                    <option key={u}>{u}</option>
-                                  ))}
-                                </select>
-                              </label>
-                            </div>
-                          )}
-
-                          {e && e.status !== "skipped" && !showNutritionBox && (
-                            <div className="spaced">
-                              <button
-                                type="button"
-                                className="diet-photo-toggle-btn"
-                                onClick={() =>
-                                  setExpandedNutrition((prev) => ({
-                                    ...prev,
-                                    [i.id]: true,
-                                  }))
-                                }
-                              >
-                                <Camera size={14} />
-                                <span>Add Meal Photo</span>
-                              </button>
-                            </div>
-                          )}
-
-                          {e && e.status !== "skipped" && showNutritionBox && (
-                            <div className="diet-nutrition-box">
-                              <div className="diet-nutrition-header">
-                                <span className="diet-nutrition-title">
-                                  <Camera size={14} />
-                                  <span>Meal Photo</span>
-                                </span>
-                                {hasNutritionData ? (
-                                  <button
-                                    type="button"
-                                    className="diet-photo-toggle-btn"
-                                    onClick={() => {
-                                      edit(i.id, {
-                                        replacement_food: "",
-                                        image: "",
-                                      });
-                                      if (e.status !== "changed") {
-                                        setExpandedNutrition((prev) => ({
-                                          ...prev,
-                                          [i.id]: false,
-                                        }));
-                                      }
-                                    }}
-                                  >
-                                    Clear photo
-                                  </button>
-                                ) : (
-                                  e.status !== "changed" && (
-                                    <button
-                                      type="button"
-                                      className="diet-photo-toggle-btn"
-                                      onClick={() =>
-                                        setExpandedNutrition((prev) => ({
-                                          ...prev,
-                                          [i.id]: false,
-                                        }))
-                                      }
-                                    >
-                                      Hide
-                                    </button>
-                                  )
-                                )}
-                              </div>
-
-                              {e.status === "changed" && (
-                                <>
-                                  <IndbFoodAutocomplete
-                                    label="What food did you eat? (Hotel / Replacement food)"
-                                    maxLength={300}
-                                    placeholder="e.g. idli, sambar, amla juice, இளநீர், poosani"
-                                    value={e.replacement_food || ""}
-                                    quantity={e.quantity}
-                                    unit={e.unit || "g"}
-                                    demo={demo}
-                                    disabled={busy || locked || future || past}
-                                    onSelectOption={(opt) => {
-                                      if (
-                                        opt.kind === "juice" &&
-                                        (!e.unit || e.unit === "g" || e.unit === "piece")
-                                      ) {
-                                        edit(i.id, { unit: "ml" });
-                                      }
-                                    }}
-                                    onChange={(nextFood) =>
-                                      edit(i.id, {
-                                        replacement_food: nextFood,
-                                      })
-                                    }
-                                  />
-
-                                  {(e.side_foods || []).length > 0 && (
-                                    <div className="diet-side-foods-list">
-                                      {(e.side_foods || []).map((sf, sIdx) => (
-                                        <div key={sIdx} className="diet-side-food-row">
-                                          <IndbFoodAutocomplete
-                                            label={`Side / Extra item #${sIdx + 1}`}
-                                            maxLength={300}
-                                            placeholder="e.g. Sambar, Chutney, Curd, Juice"
-                                            value={sf.food || ""}
-                                            quantity={sf.quantity}
-                                            unit={sf.unit || "g"}
-                                            demo={demo}
-                                            disabled={busy || locked || future || past}
-                                            onSelectOption={(opt) => {
-                                              if (
-                                                opt.kind === "juice" &&
-                                                (!sf.unit || sf.unit === "g" || sf.unit === "piece")
-                                              ) {
-                                                const nextSides = (e.side_foods || []).map(
-                                                  (row, idx) =>
-                                                    idx === sIdx
-                                                      ? { ...row, unit: "ml" }
-                                                      : row,
-                                                );
-                                                edit(i.id, { side_foods: nextSides });
-                                              }
-                                            }}
-                                            onChange={(nextFood) => {
-                                              const nextSides = (e.side_foods || []).map(
-                                                (row, idx) =>
-                                                  idx === sIdx
-                                                    ? { ...row, food: nextFood }
-                                                    : row,
-                                              );
-                                              edit(i.id, { side_foods: nextSides });
-                                            }}
-                                          />
-                                          <div className="diet-side-qty-controls">
-                                            <label>
-                                              Qty
-                                              <input
-                                                type="number"
-                                                min="0.01"
-                                                step="any"
-                                                placeholder="150"
-                                                value={sf.quantity ?? ""}
-                                                onChange={(ev) => {
-                                                  const num = Number(ev.target.value);
-                                                  const nextSides = (e.side_foods || []).map(
-                                                    (row, idx) =>
-                                                      idx === sIdx
-                                                        ? {
-                                                            ...row,
-                                                            quantity:
-                                                              Number.isFinite(num) && num > 0
-                                                                ? num
-                                                                : null,
-                                                          }
-                                                        : row,
-                                                  );
-                                                  edit(i.id, { side_foods: nextSides });
-                                                }}
-                                              />
-                                            </label>
-                                            <label>
-                                              Unit
-                                              <select
-                                                value={sf.unit || "ml"}
-                                                onChange={(ev) => {
-                                                  const nextSides = (e.side_foods || []).map(
-                                                    (row, idx) =>
-                                                      idx === sIdx
-                                                        ? { ...row, unit: ev.target.value }
-                                                        : row,
-                                                  );
-                                                  edit(i.id, { side_foods: nextSides });
-                                                }}
-                                              >
-                                                {units.map((u) => (
-                                                  <option key={u}>{u}</option>
-                                                ))}
-                                              </select>
-                                            </label>
-                                            <button
-                                              type="button"
-                                              className="diet-photo-remove"
-                                              aria-label="Remove side food"
-                                              onClick={() => {
-                                                const nextSides = (e.side_foods || []).filter(
-                                                  (_, idx) => idx !== sIdx,
-                                                );
-                                                edit(i.id, { side_foods: nextSides });
-                                              }}
-                                            >
-                                              <X size={13} />
-                                              <span>Remove</span>
-                                            </button>
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-
-                                  <div className="diet-side-actions">
-                                    <button
-                                      type="button"
-                                      className="diet-side-add-btn"
-                                      disabled={(e.side_foods || []).length >= 15}
-                                      onClick={() => {
-                                        const nextSides = [
-                                          ...(e.side_foods || []),
-                                          { food: "", quantity: 150, unit: "ml" },
-                                        ];
-                                        edit(i.id, { side_foods: nextSides });
-                                      }}
-                                    >
-                                      <Plus size={14} />
-                                      <span>Add Side / Extra Food (e.g. Sambar, Chutney)</span>
-                                    </button>
-                                  </div>
-
-                                  {(() => {
-                                    const preview = mealPreviews[i.id];
-                                    const cal = preview?.calories ?? e.calories;
-                                    const pro = preview?.protein ?? e.protein;
-                                    const carb = preview?.carbs ?? e.carbs;
-                                    const fat = preview?.fat ?? e.fat;
-                                    const fib = preview?.fiber ?? e.fiber;
-                                    if (cal == null && pro == null && carb == null) return null;
-                                    return (
-                                      <div className="diet-combined-summary">
-                                        <div className="diet-combined-head">
-                                          <Flame size={14} />
-                                          <span>
-                                            Overall Meal Total:{" "}
-                                            <strong>{cal ?? "—"} kcal</strong>
-                                          </span>
-                                          <span className="diet-combined-macros">
-                                            P: {pro ?? "—"}g · C: {carb ?? "—"}g · F:{" "}
-                                            {fat ?? "—"}g · Fib: {fib ?? "—"}g
-                                          </span>
-                                        </div>
-                                        {preview?.matchedFoods &&
-                                          preview.matchedFoods.length > 0 && (
-                                            <div className="diet-combined-items">
-                                              {preview.matchedFoods.map((mf, mIdx) => (
-                                                <span
-                                                  key={`${mf.code || mIdx}-${mIdx}`}
-                                                  className="diet-combined-chip"
-                                                >
-                                                  {mf.name}
-                                                  {mf.weightGrams
-                                                    ? ` (${Math.round(mf.weightGrams * 10) / 10}g)`
-                                                    : ""}
-                                                  {mf.calories != null
-                                                    ? `: ${mf.calories} kcal`
-                                                    : ""}
-                                                </span>
-                                              ))}
-                                            </div>
-                                          )}
-                                      </div>
-                                    );
-                                  })()}
-                                </>
-                              )}
-
-                              <div className="diet-photo-row">
-                                {!e.image ? (
-                                  <label className="diet-photo-upload-btn">
-                                    <Camera size={16} />
-                                    <span>Upload Meal / Hotel Photo</span>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      style={{ display: "none" }}
-                                      onChange={async (ev) => {
-                                        const file = ev.target.files?.[0];
-                                        ev.target.value = "";
-                                        if (!file) return;
-                                        try {
-                                          const compressed =
-                                            await compressMealImage(file);
-                                          edit(i.id, { image: compressed });
-                                        } catch (err) {
-                                          setError((err as Error).message);
-                                        }
-                                      }}
-                                    />
-                                  </label>
-                                ) : (
-                                  <div className="diet-photo-preview-wrap">
-                                    <img
-                                      src={e.image}
-                                      alt="Uploaded meal"
-                                      className="diet-photo-thumb"
-                                    />
-                                    <button
-                                      type="button"
-                                      className="diet-photo-remove"
-                                      onClick={() =>
-                                        edit(i.id, { image: undefined })
-                                      }
-                                    >
-                                      <X size={13} />
-                                      <span>Remove photo</span>
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          )}
-
-                          {e && (
-                            <label className="spaced">
-                              Note (optional)
-                              <input
-                                maxLength={1000}
-                                placeholder="Replacement food, hotel name, reason, or preparation"
-                                value={e.note}
-                                onChange={(ev) =>
-                                  edit(i.id, { note: ev.target.value })
-                                }
-                              />
-                            </label>
-                          )}
-                        </div>
-                      );
-                    })}
-                </div>
-              ))}
-            </fieldset>
-          </div>
-
-          {!!items.length && (
-            <div className="diet-card">
-              <h3>Anything extra? (Hotel / Outside Food)</h3>
-              <p className="hint" style={{ marginBottom: "14px" }}>
-                Ate outside at a hotel or had extra snacks? Add the food name,
-                grams/quantity, and meal photo below.
-              </p>
-              <fieldset disabled={busy || locked || future || past}>
-                {extras.map((e, i) => (
-                  <div className="item" key={i}>
-                    <div className="diet-extra-row">
-                      <IndbFoodAutocomplete
-                        label="Food name (e.g. Hotel Biryani / Idli / Juice)"
-                        value={e.food}
-                        maxLength={2000}
-                        placeholder="Enter food or juice name (English / Tamil / Tanglish)"
-                        quantity={e.quantity}
-                        unit={e.unit || "g"}
-                        demo={demo}
-                        disabled={busy || locked || future || past}
-                        onSelectOption={(opt) => {
-                          if (
-                            opt.kind === "juice" &&
-                            (!e.unit || e.unit === "g" || e.unit === "piece")
-                          ) {
-                            updateExtra(i, { unit: "ml" });
-                          }
-                        }}
-                        onChange={(nextFood) =>
-                          updateExtra(i, { food: nextFood })
-                        }
-                      />
-                      <label>
-                        Quantity (Grams / Units)
-                        <input
-                          type="number"
-                          min="0.01"
-                          step="any"
-                          placeholder="e.g. 250"
-                          value={e.quantity || ""}
-                          onChange={(ev) =>
-                            updateExtra(i, {
-                              quantity: Number(ev.target.value),
-                            })
-                          }
-                        />
-                      </label>
-                      <label>
-                        Unit
-                        <select
-                          value={e.unit}
-                          onChange={(ev) =>
-                            updateExtra(i, { unit: ev.target.value })
-                          }
-                        >
-                          {units.map((u) => (
-                            <option key={u}>{u}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setChanged(true);
-                          setConfirmed(false);
-                          setExtras(extras.filter((_, j) => j !== i));
-                        }}
-                      >
-                        <Trash2 size={14} />
-                        <span>Remove</span>
-                      </button>
-                    </div>
-
-                    <div className="diet-nutrition-box">
-                      <div className="diet-nutrition-header">
-                        <span className="diet-nutrition-title">
-                          <Camera size={14} />
-                          <span>Meal Photo</span>
-                        </span>
-                      </div>
-
-                      <div className="diet-photo-row">
-                        {!e.image ? (
-                          <label className="diet-photo-upload-btn">
-                            <Camera size={16} />
-                            <span>Upload Meal / Hotel Photo</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              style={{ display: "none" }}
-                              onChange={async (ev) => {
-                                const file = ev.target.files?.[0];
-                                ev.target.value = "";
-                                if (!file) return;
-                                try {
-                                  const compressed =
-                                    await compressMealImage(file);
-                                  updateExtra(i, { image: compressed });
-                                } catch (err) {
-                                  setError((err as Error).message);
-                                }
-                              }}
-                            />
-                          </label>
-                        ) : (
-                          <div className="diet-photo-preview-wrap">
-                            <img
-                              src={e.image}
-                              alt="Uploaded extra meal"
-                              className="diet-photo-thumb"
-                            />
-                            <button
-                              type="button"
-                              className="diet-photo-remove"
-                              onClick={() => updateExtra(i, { image: undefined })}
-                            >
-                              <X size={13} />
-                              <span>Remove photo</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <label>
-                        Note (optional)
-                        <input
-                          maxLength={1000}
-                          placeholder="Hotel / restaurant details or preparation note"
-                          value={e.note || ""}
-                          onChange={(ev) =>
-                            updateExtra(i, { note: ev.target.value })
-                          }
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  disabled={extras.length >= 30}
-                  onClick={() => {
-                    setChanged(true);
-                    setConfirmed(false);
-                    setExtras([...extras, { food: "", quantity: 0, unit: "g" }]);
-                  }}
-                >
-                  <Plus size={15} />
-                  <span>Add Extra / Hotel Food</span>
-                </button>
-              </fieldset>
-            </div>
-          )}
-
-          {!!items.length && (
-            <div className="diet-card sticky">
-              {!locked && !future && !past && (
-                <>
-                  <label className="check">
-                    <input
-                      disabled={busy}
-                      type="checkbox"
-                      checked={confirmed}
-                      onChange={(e) => setConfirmed(e.target.checked)}
-                    />
-                    <span>
-                      I reviewed today’s entries. Submit sends the report to my
-                      coach and locks editing.
-                    </span>
-                  </label>
-                  <div className="diet-actions-row">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void run(() => save(false))}
-                    >
-                      Save draft
-                    </button>
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={
-                        busy || !confirmed || entries.length !== items.length
-                      }
-                      onClick={() => void run(() => save(true))}
-                    >
-                      <Check size={15} />
-                      <span>Submit today’s report</span>
-                    </button>
-                  </div>
-                </>
-              )}
-              {locked && (
-                <div className="diet-actions-row">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="primary"
-                    onClick={() =>
-                      void run(() =>
-                        download(
-                          "/my-report.xlsx?date=" + date,
-                          "My-food-report-" + date + ".xlsx",
-                        ),
-                      )
-                    }
-                  >
-                    <FileSpreadsheet size={16} />
-                    <span>Download my Excel report</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </>
       )}
     </section>
   );

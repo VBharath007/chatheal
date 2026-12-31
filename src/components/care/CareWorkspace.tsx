@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
+  Camera,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   FileText,
   Droplets,
+  Flame,
   Moon,
   Plus,
   Download,
@@ -23,8 +25,87 @@ import {
   Printer,
   X,
 } from "lucide-react";
-import { request, download, today } from "../diet/shared";
+import { request, download, today, type Item } from "../diet/shared";
+import IndbFoodAutocomplete from "../diet/IndbFoodAutocomplete";
 import "./care.css";
+
+export type DailySideFood = {
+  food: string;
+  quantity: number | null;
+  unit: string;
+};
+
+export type DailyEntry = {
+  id: string;
+  status: "planned" | "changed" | "skipped";
+  quantity: number | null;
+  unit: string;
+  note: string;
+  replacement_food?: string;
+  side_foods?: DailySideFood[];
+  calories?: number | null;
+  protein?: number | null;
+  carbs?: number | null;
+  fat?: number | null;
+  fiber?: number | null;
+  image?: string;
+};
+
+export type DailyExtra = {
+  food: string;
+  quantity: number;
+  unit: string;
+  calories?: number | null;
+  protein?: number | null;
+  carbs?: number | null;
+  fat?: number | null;
+  fiber?: number | null;
+  image?: string;
+  note?: string;
+};
+
+export type DailyResolvedSummary = {
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  fiber: number | null;
+  matchedFoods?: Array<{
+    code?: string;
+    name: string;
+    weightGrams?: number;
+    calories?: number | null;
+  }>;
+};
+
+export type DailyLogControl = {
+  planId: string;
+  planTitle: string;
+  items: Item[];
+  entries: DailyEntry[];
+  extras: DailyExtra[];
+  locked: boolean;
+  future: boolean;
+  past: boolean;
+  busy: boolean;
+  changed: boolean;
+  confirmed: boolean;
+  mealPreviews: Record<string, DailyResolvedSummary>;
+  units: string[];
+  demo: boolean;
+  onTickPlanned: (item: Item) => void;
+  onTickAllMeal: (items: Item[]) => void;
+  onEditEntry: (id: string, patch: Partial<DailyEntry>) => void;
+  onClearEntry: (id: string) => void;
+  onUpdateExtra: (index: number, patch: Partial<DailyExtra>) => void;
+  onAddExtra: () => void;
+  onRemoveExtra: (index: number) => void;
+  onSetConfirmed: (checked: boolean) => void;
+  onSave: (submit: boolean) => void;
+  onDownloadReport: () => void;
+  onCompressPhoto: (file: File) => Promise<string>;
+  onError: (msg: string) => void;
+};
 
 const nutrients = ["calories", "protein", "fat", "carbs", "fiber"] as const;
 type Nutrient = (typeof nutrients)[number];
@@ -185,15 +266,19 @@ export default function CareWorkspace({
   selectedDate,
   embedded = false,
   onDateChange,
+  dailyLog,
 }: {
   admin?: boolean;
   members?: { id: string; name: string }[];
   selectedDate?: string;
   embedded?: boolean;
   onDateChange?: (nextDate: string) => void;
+  dailyLog?: DailyLogControl;
 }) {
   const [client, setClient] = useState("");
   const [date, setDate] = useState(selectedDate || today());
+  const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
+  const [showExtrasSection, setShowExtrasSection] = useState(false);
   const [data, setData] = useState<Workspace | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [chart, setChart] = useState<Chart | null>(null);
@@ -734,33 +819,35 @@ export default function CareWorkspace({
             <fieldset disabled={busy} className="care-body">
               {section === "daily" && (
                 <>
-                  <div className="care-section-head">
-                    <div>
-                      <h4>
-                        {admin ? "Daily nutrition chart" : "From your coach"}
-                      </h4>
-                      <p>
-                        {admin
-                          ? "Enter nutrition for one listed portion; servings multiply those values."
-                          : "Totals reflect the foods and servings entered by your coach."}
-                      </p>
-                    </div>
-                    <span className="care-badge">
-                      {data.chart?.published
-                        ? "Published"
-                        : admin
-                          ? "Coach draft"
-                          : "Not published yet"}
-                    </span>
-                  </div>
-                  {admin || data.chart ? (
+                  {(!dailyLog || admin || data.chart) && (
                     <>
-                      <Summary chart={chart} />
-                      <p className="care-muted">
-                        Missing values stay blank. Balance uses the calorie
-                        range’s upper value. This chart is separate from your
-                        meal checklist.
-                      </p>
+                      <div className="care-section-head">
+                        <div>
+                          <h4>
+                            {admin ? "Daily nutrition chart" : "From your coach"}
+                          </h4>
+                          <p>
+                            {admin
+                              ? "Enter nutrition for one listed portion; servings multiply those values."
+                              : "Totals reflect the foods and servings entered by your coach."}
+                          </p>
+                        </div>
+                        <span className="care-badge">
+                          {data.chart?.published
+                            ? "Published"
+                            : admin
+                              ? "Coach draft"
+                              : "Not published yet"}
+                        </span>
+                      </div>
+                      {admin || data.chart ? (
+                        <>
+                          <Summary chart={chart} />
+                          <p className="care-muted">
+                            Missing values stay blank. Balance uses the calorie
+                            range’s upper value. This chart is separate from your
+                            meal checklist.
+                          </p>
                       {admin ? (
                         <>
                           <div className="care-actions">
@@ -1083,6 +1170,8 @@ export default function CareWorkspace({
                       </p>
                     </div>
                   )}
+                    </>
+                  )}
                   {!!data.history.length && (
                     <details className="care-details">
                       <summary>Recent charts</summary>
@@ -1177,13 +1266,7 @@ export default function CareWorkspace({
                           }}
                         >
                           <div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                              }}
-                            >
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                               <FileSpreadsheet
                                 size={18}
                                 style={{ color: "#0d7261" }}
@@ -1193,6 +1276,21 @@ export default function CareWorkspace({
                               >
                                 Weekly Diet Chart (From Your Coach)
                               </strong>
+                              {dailyLog && activeItems.length > 0 && (
+                                <span
+                                  className="care-badge"
+                                  style={{
+                                    background: dailyLog.locked ? "#dcfce7" : "#ecfdf5",
+                                    color: "#065f46",
+                                  }}
+                                >
+                                  {dailyLog.locked
+                                    ? "Submitted ✓"
+                                    : dailyLog.future
+                                      ? "Future preview"
+                                      : `${dailyLog.entries.length} / ${dailyLog.items.length || dayItems.length} logged`}
+                                </span>
+                              )}
                             </div>
                             <p
                               className="care-muted"
@@ -1203,6 +1301,21 @@ export default function CareWorkspace({
                                 ? `${activePlan.title} (Week starting ${activePlan.week})`
                                 : `${viewMonday} to ${viewSunday}`}
                             </p>
+                            {dailyLog?.locked && (
+                              <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#047857", fontWeight: 600 }}>
+                                Submitted reports are locked so your coach’s report stays consistent.
+                              </p>
+                            )}
+                            {dailyLog?.past && !dailyLog?.locked && (
+                              <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#b45309", fontWeight: 600 }}>
+                                Past day — view only. You can tick & edit today&apos;s meals only.
+                              </p>
+                            )}
+                            {dailyLog?.future && (
+                              <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b", fontWeight: 600 }}>
+                                Future day — preview only. Recording unlocks on {date}.
+                              </p>
+                            )}
                           </div>
                           <div className="care-plan-header-actions">
                             <div className="care-week-nav-desktop">
@@ -1338,18 +1451,29 @@ export default function CareWorkspace({
                             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                               {WEEK_DAYS.map((dName, dIdx) => {
                                 const isSel = selectedPlanDay === dIdx;
+                                const isoD = addDaysStr(viewMonday, dIdx);
+                                const isTodayD = isoD === today();
                                 return (
                                   <button
                                     key={dName}
                                     type="button"
-                                    onClick={() => setSelectedPlanDay(dIdx)}
+                                    onClick={() => {
+                                      setSelectedPlanDay(dIdx);
+                                      if (onDateChange) goToWeek(isoD);
+                                    }}
                                     style={{
                                       padding: "6px 12px",
                                       borderRadius: "999px",
                                       border: isSel
                                         ? "1px solid #0d7261"
-                                        : "1px solid #cbd5e1",
-                                      background: isSel ? "#0d7261" : "#ffffff",
+                                        : isTodayD
+                                          ? "1px solid #6ee7b7"
+                                          : "1px solid #cbd5e1",
+                                      background: isSel
+                                        ? "#0d7261"
+                                        : isTodayD
+                                          ? "#ecfdf5"
+                                          : "#ffffff",
                                       color: isSel ? "#ffffff" : "#334155",
                                       fontSize: "12px",
                                       fontWeight: 700,
@@ -1357,6 +1481,7 @@ export default function CareWorkspace({
                                     }}
                                   >
                                     {dName.slice(0, 3)}
+                                    {isTodayD ? " • Today" : ""}
                                   </button>
                                 );
                               })}
@@ -1366,25 +1491,53 @@ export default function CareWorkspace({
                               <div
                                 style={{
                                   display: "grid",
-                                  gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-                                  gap: "10px",
+                                  gridTemplateColumns: dailyLog
+                                    ? "repeat(auto-fill, minmax(290px, 1fr))"
+                                    : "repeat(auto-fill, minmax(220px, 1fr))",
+                                  gap: "12px",
                                 }}
                               >
                                 {mealsForDay.map((mealName) => {
                                   const mealFoods = dayItems.filter((x) => x.meal === mealName);
-                                  const done = activePlan
-                                    ? !!chartTicks[tickKey(activePlan.id, selectedPlanDay, mealName)]
-                                    : false;
+                                  const readOnly = Boolean(
+                                    dailyLog &&
+                                      (dailyLog.locked ||
+                                        dailyLog.past ||
+                                        dailyLog.future ||
+                                        dailyLog.busy),
+                                  );
+                                  const allMealPlanned = Boolean(
+                                    dailyLog &&
+                                      mealFoods.length > 0 &&
+                                      mealFoods.every(
+                                        (mf) =>
+                                          dailyLog.entries.find((e) => e.id === mf.id)
+                                            ?.status === "planned",
+                                      ),
+                                  );
+                                  const mealRecordedCount = dailyLog
+                                    ? mealFoods.filter((mf) =>
+                                        dailyLog.entries.some((e) => e.id === mf.id),
+                                      ).length
+                                    : 0;
+                                  const done = dailyLog
+                                    ? mealFoods.length > 0 &&
+                                      mealRecordedCount === mealFoods.length
+                                    : activePlan
+                                      ? !!chartTicks[tickKey(activePlan.id, selectedPlanDay, mealName)]
+                                      : false;
+
                                   return (
                                     <div
                                       key={mealName}
                                       style={{
-                                        padding: "12px",
-                                        borderRadius: "12px",
+                                        padding: "14px",
+                                        borderRadius: "14px",
                                         background: done ? "#f0fdf4" : "#ffffff",
                                         border: done ? "1px solid #86efac" : "1px solid #d9ece4",
                                         display: "grid",
-                                        gap: "6px",
+                                        gap: "10px",
+                                        alignContent: "start",
                                       }}
                                     >
                                       <div
@@ -1405,53 +1558,832 @@ export default function CareWorkspace({
                                         >
                                           {mealName}
                                         </strong>
-                                        {activePlan && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              toggleMealTick(
-                                                activePlan.id,
-                                                selectedPlanDay,
-                                                mealName,
-                                              )
-                                            }
-                                            style={{
-                                              display: "inline-flex",
-                                              alignItems: "center",
-                                              gap: "4px",
-                                              padding: "3px 9px",
-                                              borderRadius: "999px",
-                                              border: done
-                                                ? "1px solid #16a34a"
-                                                : "1px solid #99d5c4",
-                                              background: done ? "#16a34a" : "#f7fbf9",
-                                              color: done ? "#ffffff" : "#0d7261",
-                                              fontSize: "11px",
-                                              fontWeight: 700,
-                                              cursor: "pointer",
-                                            }}
-                                          >
-                                            {done ? <Check size={12} /> : <span>☐</span>}
-                                            <span>{done ? "Done" : "Tick"}</span>
-                                          </button>
+                                        {dailyLog ? (
+                                          !readOnly && mealFoods.length > 1 ? (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                dailyLog.onTickAllMeal(
+                                                  mealFoods.map((mf) => ({
+                                                    ...mf,
+                                                    day: selectedPlanDay,
+                                                    source: "",
+                                                  })),
+                                                )
+                                              }
+                                              style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                                padding: "3px 9px",
+                                                borderRadius: "999px",
+                                                border: allMealPlanned
+                                                  ? "1px solid #16a34a"
+                                                  : "1px solid #99d5c4",
+                                                background: allMealPlanned ? "#16a34a" : "#f7fbf9",
+                                                color: allMealPlanned ? "#ffffff" : "#0d7261",
+                                                fontSize: "11px",
+                                                fontWeight: 700,
+                                                cursor: "pointer",
+                                              }}
+                                            >
+                                              {allMealPlanned ? <Check size={12} /> : <span>☐</span>}
+                                              <span>{allMealPlanned ? "All Ticked" : "Tick All"}</span>
+                                            </button>
+                                          ) : null
+                                        ) : (
+                                          activePlan && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                toggleMealTick(
+                                                  activePlan.id,
+                                                  selectedPlanDay,
+                                                  mealName,
+                                                )
+                                              }
+                                              style={{
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                                padding: "3px 9px",
+                                                borderRadius: "999px",
+                                                border: done
+                                                  ? "1px solid #16a34a"
+                                                  : "1px solid #99d5c4",
+                                                background: done ? "#16a34a" : "#f7fbf9",
+                                                color: done ? "#ffffff" : "#0d7261",
+                                                fontSize: "11px",
+                                                fontWeight: 700,
+                                                cursor: "pointer",
+                                              }}
+                                            >
+                                              {done ? <Check size={12} /> : <span>☐</span>}
+                                              <span>{done ? "Done" : "Tick"}</span>
+                                            </button>
+                                          )
                                         )}
                                       </div>
-                                      <ul
-                                        style={{
-                                          margin: 0,
-                                          paddingLeft: "16px",
-                                          fontSize: "13px",
-                                          color: "#1e293b",
-                                          lineHeight: 1.45,
-                                        }}
-                                      >
-                                        {mealFoods.map((mf) => (
-                                          <li key={mf.id}>
-                                            {mf.food}
-                                            {mf.planned ? ` (${mf.planned})` : ""}
-                                          </li>
-                                        ))}
-                                      </ul>
+
+                                      {!dailyLog ? (
+                                        <ul
+                                          style={{
+                                            margin: 0,
+                                            paddingLeft: "16px",
+                                            fontSize: "13px",
+                                            color: "#1e293b",
+                                            lineHeight: 1.45,
+                                          }}
+                                        >
+                                          {mealFoods.map((mf) => (
+                                            <li key={mf.id}>
+                                              {mf.food}
+                                              {mf.planned ? ` (${mf.planned})` : ""}
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      ) : (
+                                        <div style={{ display: "grid", gap: "10px" }}>
+                                          {mealFoods.map((mf, mfIdx) => {
+                                            const entry = dailyLog.entries.find((e) => e.id === mf.id);
+                                            const status = entry?.status;
+                                            const showNoteField =
+                                              !!openNotes[mf.id] || Boolean(entry?.note);
+                                            const preview = dailyLog.mealPreviews[mf.id];
+                                            const fullItem: Item = {
+                                              ...mf,
+                                              day: selectedPlanDay,
+                                              source: "",
+                                            };
+                                            return (
+                                              <div
+                                                key={mf.id}
+                                                style={{
+                                                  paddingTop: mfIdx > 0 ? "8px" : 0,
+                                                  borderTop:
+                                                    mfIdx > 0 ? "1px dashed #d7eae1" : "none",
+                                                  display: "grid",
+                                                  gap: "7px",
+                                                }}
+                                              >
+                                                <div
+                                                  style={{
+                                                    fontSize: "13px",
+                                                    fontWeight: 600,
+                                                    color: "#0f2a24",
+                                                    lineHeight: 1.4,
+                                                  }}
+                                                >
+                                                  {mf.food}
+                                                  {mf.planned ? (
+                                                    <span
+                                                      style={{
+                                                        color: "#64748b",
+                                                        fontWeight: 500,
+                                                        fontSize: "12px",
+                                                      }}
+                                                    >
+                                                      {" "}
+                                                      ({mf.planned})
+                                                    </span>
+                                                  ) : null}
+                                                </div>
+
+                                                <div
+                                                  style={{
+                                                    display: "flex",
+                                                    gap: "6px",
+                                                    flexWrap: "wrap",
+                                                  }}
+                                                >
+                                                  <button
+                                                    type="button"
+                                                    disabled={readOnly}
+                                                    onClick={() => dailyLog.onTickPlanned(fullItem)}
+                                                    style={{
+                                                      display: "inline-flex",
+                                                      alignItems: "center",
+                                                      gap: "4px",
+                                                      padding: "5px 10px",
+                                                      borderRadius: "999px",
+                                                      border:
+                                                        status === "planned"
+                                                          ? "1px solid #16a34a"
+                                                          : "1px solid #b6ded0",
+                                                      background:
+                                                        status === "planned" ? "#16a34a" : "#f7fbf9",
+                                                      color:
+                                                        status === "planned" ? "#ffffff" : "#0d7261",
+                                                      fontSize: "11.5px",
+                                                      fontWeight: 700,
+                                                      cursor: readOnly ? "not-allowed" : "pointer",
+                                                    }}
+                                                  >
+                                                    {status === "planned" ? (
+                                                      <Check size={12} />
+                                                    ) : (
+                                                      <span>☐</span>
+                                                    )}
+                                                    <span>Tick</span>
+                                                  </button>
+
+                                                  <button
+                                                    type="button"
+                                                    disabled={readOnly}
+                                                    onClick={() => {
+                                                      if (status === "changed") {
+                                                        dailyLog.onClearEntry(mf.id);
+                                                      } else {
+                                                        dailyLog.onEditEntry(mf.id, {
+                                                          status: "changed",
+                                                          quantity: entry?.quantity ?? null,
+                                                          unit: entry?.unit || "g",
+                                                        });
+                                                      }
+                                                    }}
+                                                    style={{
+                                                      display: "inline-flex",
+                                                      alignItems: "center",
+                                                      gap: "4px",
+                                                      padding: "5px 10px",
+                                                      borderRadius: "999px",
+                                                      border:
+                                                        status === "changed"
+                                                          ? "1px solid #0d7261"
+                                                          : "1px solid #cbd5e1",
+                                                      background:
+                                                        status === "changed" ? "#0d7261" : "#ffffff",
+                                                      color:
+                                                        status === "changed" ? "#ffffff" : "#334155",
+                                                      fontSize: "11.5px",
+                                                      fontWeight: 700,
+                                                      cursor: readOnly ? "not-allowed" : "pointer",
+                                                    }}
+                                                  >
+                                                    <span>Change Plan</span>
+                                                  </button>
+
+                                                  <button
+                                                    type="button"
+                                                    disabled={readOnly}
+                                                    onClick={() => {
+                                                      if (status === "skipped") {
+                                                        dailyLog.onClearEntry(mf.id);
+                                                      } else {
+                                                        dailyLog.onEditEntry(mf.id, {
+                                                          status: "skipped",
+                                                          quantity: null,
+                                                          replacement_food: "",
+                                                          side_foods: [],
+                                                          image: "",
+                                                        });
+                                                      }
+                                                    }}
+                                                    style={{
+                                                      display: "inline-flex",
+                                                      alignItems: "center",
+                                                      gap: "4px",
+                                                      padding: "5px 10px",
+                                                      borderRadius: "999px",
+                                                      border:
+                                                        status === "skipped"
+                                                          ? "1px solid #dc2626"
+                                                          : "1px solid #e2e8f0",
+                                                      background:
+                                                        status === "skipped" ? "#fef2f2" : "#ffffff",
+                                                      color:
+                                                        status === "skipped" ? "#b91c1c" : "#64748b",
+                                                      fontSize: "11.5px",
+                                                      fontWeight: 700,
+                                                      cursor: readOnly ? "not-allowed" : "pointer",
+                                                    }}
+                                                  >
+                                                    <span>
+                                                      {status === "skipped"
+                                                        ? "✓ Not Eaten"
+                                                        : "Not Eaten"}
+                                                    </span>
+                                                  </button>
+                                                </div>
+
+                                                {entry && entry.status === "planned" && (
+                                                  <div
+                                                    style={{
+                                                      padding: "8px 10px",
+                                                      borderRadius: "10px",
+                                                      background: "#ffffff",
+                                                      border: "1px solid #d5ece1",
+                                                      display: "grid",
+                                                      gap: "6px",
+                                                    }}
+                                                  >
+                                                    <div
+                                                      style={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        gap: "6px",
+                                                        flexWrap: "wrap",
+                                                      }}
+                                                    >
+                                                      <input
+                                                        type="number"
+                                                        min="0.01"
+                                                        max="100000"
+                                                        step="any"
+                                                        disabled={readOnly}
+                                                        placeholder="Grams / ml"
+                                                        value={entry.quantity ?? ""}
+                                                        onChange={(ev) =>
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            quantity: ev.target.value
+                                                              ? Number(ev.target.value)
+                                                              : null,
+                                                          })
+                                                        }
+                                                        style={{
+                                                          width: "96px",
+                                                          padding: "5px 8px",
+                                                          fontSize: "12.5px",
+                                                          borderRadius: "8px",
+                                                          border: "1px solid #cbd5e1",
+                                                        }}
+                                                      />
+                                                      <select
+                                                        disabled={readOnly}
+                                                        value={entry.unit || "g"}
+                                                        onChange={(ev) =>
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            unit: ev.target.value,
+                                                          })
+                                                        }
+                                                        style={{
+                                                          padding: "5px 7px",
+                                                          fontSize: "12.5px",
+                                                          borderRadius: "8px",
+                                                          border: "1px solid #cbd5e1",
+                                                          background: "#ffffff",
+                                                        }}
+                                                      >
+                                                        {dailyLog.units.map((u) => (
+                                                          <option key={u}>{u}</option>
+                                                        ))}
+                                                      </select>
+
+                                                      {!entry.image ? (
+                                                        <label
+                                                          style={{
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            gap: "4px",
+                                                            padding: "5px 8px",
+                                                            borderRadius: "8px",
+                                                            border: "1px dashed #99d5c4",
+                                                            background: "#f8fbf9",
+                                                            color: "#0d7261",
+                                                            fontSize: "11.5px",
+                                                            fontWeight: 600,
+                                                            cursor: readOnly ? "not-allowed" : "pointer",
+                                                          }}
+                                                        >
+                                                          <Camera size={12} />
+                                                          <span>Photo</span>
+                                                          <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            disabled={readOnly}
+                                                            style={{ display: "none" }}
+                                                            onChange={async (ev) => {
+                                                              const f = ev.target.files?.[0];
+                                                              ev.target.value = "";
+                                                              if (!f) return;
+                                                              try {
+                                                                const compressed =
+                                                                  await dailyLog.onCompressPhoto(f);
+                                                                dailyLog.onEditEntry(mf.id, {
+                                                                  image: compressed,
+                                                                });
+                                                              } catch (err) {
+                                                                dailyLog.onError(
+                                                                  (err as Error).message,
+                                                                );
+                                                              }
+                                                            }}
+                                                          />
+                                                        </label>
+                                                      ) : (
+                                                        <span
+                                                          style={{
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            gap: "4px",
+                                                          }}
+                                                        >
+                                                          <img
+                                                            src={entry.image}
+                                                            alt="Meal photo"
+                                                            style={{
+                                                              width: "28px",
+                                                              height: "28px",
+                                                              borderRadius: "6px",
+                                                              objectFit: "cover",
+                                                              border: "1px solid #cbd5e1",
+                                                            }}
+                                                          />
+                                                          {!readOnly && (
+                                                            <button
+                                                              type="button"
+                                                              aria-label="Remove photo"
+                                                              onClick={() =>
+                                                                dailyLog.onEditEntry(mf.id, {
+                                                                  image: undefined,
+                                                                })
+                                                              }
+                                                              style={{
+                                                                border: "none",
+                                                                background: "transparent",
+                                                                color: "#dc2626",
+                                                                cursor: "pointer",
+                                                                padding: "2px",
+                                                              }}
+                                                            >
+                                                              <X size={13} />
+                                                            </button>
+                                                          )}
+                                                        </span>
+                                                      )}
+
+                                                      {!showNoteField && !readOnly && (
+                                                        <button
+                                                          type="button"
+                                                          onClick={() =>
+                                                            setOpenNotes((prev) => ({
+                                                              ...prev,
+                                                              [mf.id]: true,
+                                                            }))
+                                                          }
+                                                          style={{
+                                                            padding: "5px 8px",
+                                                            borderRadius: "8px",
+                                                            border: "1px solid #e2e8f0",
+                                                            background: "#ffffff",
+                                                            color: "#64748b",
+                                                            fontSize: "11px",
+                                                            cursor: "pointer",
+                                                          }}
+                                                        >
+                                                          + Note
+                                                        </button>
+                                                      )}
+                                                    </div>
+
+                                                    {showNoteField && (
+                                                      <input
+                                                        maxLength={1000}
+                                                        disabled={readOnly}
+                                                        placeholder="Note (optional)"
+                                                        value={entry.note || ""}
+                                                        onChange={(ev) =>
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            note: ev.target.value,
+                                                          })
+                                                        }
+                                                        style={{
+                                                          width: "100%",
+                                                          padding: "5px 8px",
+                                                          fontSize: "12px",
+                                                          borderRadius: "8px",
+                                                          border: "1px solid #cbd5e1",
+                                                        }}
+                                                      />
+                                                    )}
+                                                  </div>
+                                                )}
+
+                                                {entry && entry.status === "changed" && (
+                                                  <div
+                                                    style={{
+                                                      padding: "10px",
+                                                      borderRadius: "10px",
+                                                      background: "#f8fbf9",
+                                                      border: "1px solid #b6ded0",
+                                                      display: "grid",
+                                                      gap: "8px",
+                                                    }}
+                                                  >
+                                                    <IndbFoodAutocomplete
+                                                      label="What did you eat? (Food / Tamil-Tanglish Juice)"
+                                                      maxLength={300}
+                                                      placeholder="e.g. idli, sambar, amla juice, இளநீர், poosani"
+                                                      value={entry.replacement_food || ""}
+                                                      quantity={entry.quantity}
+                                                      unit={entry.unit || "g"}
+                                                      demo={dailyLog.demo}
+                                                      disabled={readOnly}
+                                                      onSelectOption={(opt) => {
+                                                        if (
+                                                          opt.kind === "juice" &&
+                                                          (!entry.unit ||
+                                                            entry.unit === "g" ||
+                                                            entry.unit === "piece")
+                                                        ) {
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            unit: "ml",
+                                                          });
+                                                        }
+                                                      }}
+                                                      onChange={(nextFood) =>
+                                                        dailyLog.onEditEntry(mf.id, {
+                                                          replacement_food: nextFood,
+                                                        })
+                                                      }
+                                                    />
+
+                                                    <div
+                                                      style={{
+                                                        display: "flex",
+                                                        alignItems: "center",
+                                                        gap: "6px",
+                                                        flexWrap: "wrap",
+                                                      }}
+                                                    >
+                                                      <input
+                                                        type="number"
+                                                        min="0.01"
+                                                        max="100000"
+                                                        step="any"
+                                                        disabled={readOnly}
+                                                        placeholder="Grams / ml"
+                                                        value={entry.quantity ?? ""}
+                                                        onChange={(ev) =>
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            quantity: ev.target.value
+                                                              ? Number(ev.target.value)
+                                                              : null,
+                                                          })
+                                                        }
+                                                        style={{
+                                                          width: "96px",
+                                                          padding: "5px 8px",
+                                                          fontSize: "12.5px",
+                                                          borderRadius: "8px",
+                                                          border: "1px solid #cbd5e1",
+                                                          background: "#ffffff",
+                                                        }}
+                                                      />
+                                                      <select
+                                                        disabled={readOnly}
+                                                        value={entry.unit || "g"}
+                                                        onChange={(ev) =>
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            unit: ev.target.value,
+                                                          })
+                                                        }
+                                                        style={{
+                                                          padding: "5px 7px",
+                                                          fontSize: "12.5px",
+                                                          borderRadius: "8px",
+                                                          border: "1px solid #cbd5e1",
+                                                          background: "#ffffff",
+                                                        }}
+                                                      >
+                                                        {dailyLog.units.map((u) => (
+                                                          <option key={u}>{u}</option>
+                                                        ))}
+                                                      </select>
+
+                                                      {!entry.image ? (
+                                                        <label
+                                                          style={{
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            gap: "4px",
+                                                            padding: "5px 8px",
+                                                            borderRadius: "8px",
+                                                            border: "1px dashed #99d5c4",
+                                                            background: "#ffffff",
+                                                            color: "#0d7261",
+                                                            fontSize: "11.5px",
+                                                            fontWeight: 600,
+                                                            cursor: readOnly ? "not-allowed" : "pointer",
+                                                          }}
+                                                        >
+                                                          <Camera size={12} />
+                                                          <span>Photo</span>
+                                                          <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            disabled={readOnly}
+                                                            style={{ display: "none" }}
+                                                            onChange={async (ev) => {
+                                                              const f = ev.target.files?.[0];
+                                                              ev.target.value = "";
+                                                              if (!f) return;
+                                                              try {
+                                                                const compressed =
+                                                                  await dailyLog.onCompressPhoto(f);
+                                                                dailyLog.onEditEntry(mf.id, {
+                                                                  image: compressed,
+                                                                });
+                                                              } catch (err) {
+                                                                dailyLog.onError(
+                                                                  (err as Error).message,
+                                                                );
+                                                              }
+                                                            }}
+                                                          />
+                                                        </label>
+                                                      ) : (
+                                                        <span
+                                                          style={{
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            gap: "4px",
+                                                          }}
+                                                        >
+                                                          <img
+                                                            src={entry.image}
+                                                            alt="Meal photo"
+                                                            style={{
+                                                              width: "28px",
+                                                              height: "28px",
+                                                              borderRadius: "6px",
+                                                              objectFit: "cover",
+                                                              border: "1px solid #cbd5e1",
+                                                            }}
+                                                          />
+                                                          {!readOnly && (
+                                                            <button
+                                                              type="button"
+                                                              aria-label="Remove photo"
+                                                              onClick={() =>
+                                                                dailyLog.onEditEntry(mf.id, {
+                                                                  image: undefined,
+                                                                })
+                                                              }
+                                                              style={{
+                                                                border: "none",
+                                                                background: "transparent",
+                                                                color: "#dc2626",
+                                                                cursor: "pointer",
+                                                                padding: "2px",
+                                                              }}
+                                                            >
+                                                              <X size={13} />
+                                                            </button>
+                                                          )}
+                                                        </span>
+                                                      )}
+                                                    </div>
+
+                                                    {(entry.side_foods || []).length > 0 && (
+                                                      <div className="diet-side-foods-list">
+                                                        {(entry.side_foods || []).map((sf, sIdx) => (
+                                                          <div key={sIdx} className="diet-side-food-row">
+                                                            <IndbFoodAutocomplete
+                                                              label={`Side / Extra #${sIdx + 1}`}
+                                                              maxLength={300}
+                                                              placeholder="e.g. Sambar, Chutney, Juice"
+                                                              value={sf.food || ""}
+                                                              quantity={sf.quantity}
+                                                              unit={sf.unit || "ml"}
+                                                              demo={dailyLog.demo}
+                                                              disabled={readOnly}
+                                                              onSelectOption={(opt) => {
+                                                                if (
+                                                                  opt.kind === "juice" &&
+                                                                  (!sf.unit ||
+                                                                    sf.unit === "g" ||
+                                                                    sf.unit === "piece")
+                                                                ) {
+                                                                  const nextSides = (
+                                                                    entry.side_foods || []
+                                                                  ).map((row, idx) =>
+                                                                    idx === sIdx
+                                                                      ? { ...row, unit: "ml" }
+                                                                      : row,
+                                                                  );
+                                                                  dailyLog.onEditEntry(mf.id, {
+                                                                    side_foods: nextSides,
+                                                                  });
+                                                                }
+                                                              }}
+                                                              onChange={(nextFood) => {
+                                                                const nextSides = (
+                                                                  entry.side_foods || []
+                                                                ).map((row, idx) =>
+                                                                  idx === sIdx
+                                                                    ? { ...row, food: nextFood }
+                                                                    : row,
+                                                                );
+                                                                dailyLog.onEditEntry(mf.id, {
+                                                                  side_foods: nextSides,
+                                                                });
+                                                              }}
+                                                            />
+                                                            <div className="diet-side-qty-controls">
+                                                              <label>
+                                                                Qty
+                                                                <input
+                                                                  type="number"
+                                                                  min="0.01"
+                                                                  step="any"
+                                                                  disabled={readOnly}
+                                                                  placeholder="150"
+                                                                  value={sf.quantity ?? ""}
+                                                                  onChange={(ev) => {
+                                                                    const num = Number(
+                                                                      ev.target.value,
+                                                                    );
+                                                                    const nextSides = (
+                                                                      entry.side_foods || []
+                                                                    ).map((row, idx) =>
+                                                                      idx === sIdx
+                                                                        ? {
+                                                                            ...row,
+                                                                            quantity:
+                                                                              Number.isFinite(num) &&
+                                                                              num > 0
+                                                                                ? num
+                                                                                : null,
+                                                                          }
+                                                                        : row,
+                                                                    );
+                                                                    dailyLog.onEditEntry(mf.id, {
+                                                                      side_foods: nextSides,
+                                                                    });
+                                                                  }}
+                                                                />
+                                                              </label>
+                                                              <label>
+                                                                Unit
+                                                                <select
+                                                                  disabled={readOnly}
+                                                                  value={sf.unit || "ml"}
+                                                                  onChange={(ev) => {
+                                                                    const nextSides = (
+                                                                      entry.side_foods || []
+                                                                    ).map((row, idx) =>
+                                                                      idx === sIdx
+                                                                        ? {
+                                                                            ...row,
+                                                                            unit: ev.target.value,
+                                                                          }
+                                                                        : row,
+                                                                    );
+                                                                    dailyLog.onEditEntry(mf.id, {
+                                                                      side_foods: nextSides,
+                                                                    });
+                                                                  }}
+                                                                >
+                                                                  {dailyLog.units.map((u) => (
+                                                                    <option key={u}>{u}</option>
+                                                                  ))}
+                                                                </select>
+                                                              </label>
+                                                              {!readOnly && (
+                                                                <button
+                                                                  type="button"
+                                                                  className="diet-photo-remove"
+                                                                  onClick={() => {
+                                                                    const nextSides = (
+                                                                      entry.side_foods || []
+                                                                    ).filter(
+                                                                      (_, idx) => idx !== sIdx,
+                                                                    );
+                                                                    dailyLog.onEditEntry(mf.id, {
+                                                                      side_foods: nextSides,
+                                                                    });
+                                                                  }}
+                                                                >
+                                                                  <X size={13} />
+                                                                  <span>Remove</span>
+                                                                </button>
+                                                              )}
+                                                            </div>
+                                                          </div>
+                                                        ))}
+                                                      </div>
+                                                    )}
+
+                                                    {!readOnly && (
+                                                      <button
+                                                        type="button"
+                                                        className="diet-side-add-btn"
+                                                        disabled={
+                                                          (entry.side_foods || []).length >= 15
+                                                        }
+                                                        onClick={() => {
+                                                          const nextSides = [
+                                                            ...(entry.side_foods || []),
+                                                            { food: "", quantity: 150, unit: "ml" },
+                                                          ];
+                                                          dailyLog.onEditEntry(mf.id, {
+                                                            side_foods: nextSides,
+                                                          });
+                                                        }}
+                                                      >
+                                                        <Plus size={13} />
+                                                        <span>Add Side / Extra (e.g. Sambar)</span>
+                                                      </button>
+                                                    )}
+
+                                                    {(() => {
+                                                      const cal = preview?.calories ?? entry.calories;
+                                                      const pro = preview?.protein ?? entry.protein;
+                                                      const carb = preview?.carbs ?? entry.carbs;
+                                                      const fat = preview?.fat ?? entry.fat;
+                                                      const fib = preview?.fiber ?? entry.fiber;
+                                                      if (
+                                                        cal == null &&
+                                                        pro == null &&
+                                                        carb == null
+                                                      ) {
+                                                        return null;
+                                                      }
+                                                      return (
+                                                        <div className="diet-combined-summary">
+                                                          <div className="diet-combined-head">
+                                                            <Flame size={13} />
+                                                            <span>
+                                                              Total:{" "}
+                                                              <strong>{cal ?? "—"} kcal</strong>
+                                                            </span>
+                                                            <span className="diet-combined-macros">
+                                                              P: {pro ?? "—"}g · C:{" "}
+                                                              {carb ?? "—"}g · F: {fat ?? "—"}g
+                                                              · Fib: {fib ?? "—"}g
+                                                            </span>
+                                                          </div>
+                                                        </div>
+                                                      );
+                                                    })()}
+
+                                                    <input
+                                                      maxLength={1000}
+                                                      disabled={readOnly}
+                                                      placeholder="Replacement note (optional)"
+                                                      value={entry.note || ""}
+                                                      onChange={(ev) =>
+                                                        dailyLog.onEditEntry(mf.id, {
+                                                          note: ev.target.value,
+                                                        })
+                                                      }
+                                                      style={{
+                                                        width: "100%",
+                                                        padding: "5px 8px",
+                                                        fontSize: "12px",
+                                                        borderRadius: "8px",
+                                                        border: "1px solid #cbd5e1",
+                                                        background: "#ffffff",
+                                                      }}
+                                                    />
+                                                  </div>
+                                                )}
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
                                     </div>
                                   );
                                 })}
@@ -1460,6 +2392,411 @@ export default function CareWorkspace({
                               <p className="care-muted">
                                 No meals listed for {WEEK_DAYS[selectedPlanDay]}.
                               </p>
+                            )}
+
+                            {dailyLog && activeItems.length > 0 && (
+                              <div
+                                style={{
+                                  display: "grid",
+                                  gap: "12px",
+                                  paddingTop: "10px",
+                                  borderTop: "1px solid #d7eae1",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    gap: "8px",
+                                    flexWrap: "wrap",
+                                  }}
+                                >
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      dailyLog.locked ||
+                                      dailyLog.future ||
+                                      dailyLog.past ||
+                                      dailyLog.busy ||
+                                      dailyLog.extras.length >= 30
+                                    }
+                                    onClick={() => {
+                                      setShowExtrasSection(true);
+                                      dailyLog.onAddExtra();
+                                    }}
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: "6px",
+                                      padding: "7px 12px",
+                                      borderRadius: "10px",
+                                      border: "1px solid #b6ded0",
+                                      background: "#ffffff",
+                                      color: "#0d7261",
+                                      fontSize: "12.5px",
+                                      fontWeight: 700,
+                                      cursor:
+                                        dailyLog.locked || dailyLog.future || dailyLog.past
+                                          ? "not-allowed"
+                                          : "pointer",
+                                    }}
+                                  >
+                                    <Plus size={14} />
+                                    <span>
+                                      Add Extra / Outside Food
+                                      {dailyLog.extras.length > 0
+                                        ? ` (${dailyLog.extras.length})`
+                                        : ""}
+                                    </span>
+                                  </button>
+
+                                  {dailyLog.locked && (
+                                    <button
+                                      type="button"
+                                      disabled={dailyLog.busy}
+                                      onClick={dailyLog.onDownloadReport}
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: "6px",
+                                        padding: "8px 14px",
+                                        borderRadius: "10px",
+                                        background: "#0d7261",
+                                        border: "none",
+                                        color: "#ffffff",
+                                        fontSize: "12.5px",
+                                        fontWeight: 700,
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <FileSpreadsheet size={14} />
+                                      <span>Download My Food Report</span>
+                                    </button>
+                                  )}
+                                </div>
+
+                                {(showExtrasSection || dailyLog.extras.length > 0) &&
+                                  dailyLog.extras.length > 0 && (
+                                    <div style={{ display: "grid", gap: "10px" }}>
+                                      {dailyLog.extras.map((ex, idx) => {
+                                        const ro =
+                                          dailyLog.locked ||
+                                          dailyLog.future ||
+                                          dailyLog.past ||
+                                          dailyLog.busy;
+                                        return (
+                                          <div
+                                            key={idx}
+                                            style={{
+                                              padding: "10px 12px",
+                                              borderRadius: "12px",
+                                              background: "#ffffff",
+                                              border: "1px solid #d5ece1",
+                                              display: "grid",
+                                              gap: "8px",
+                                            }}
+                                          >
+                                            <IndbFoodAutocomplete
+                                              label={`Extra / Outside food #${idx + 1}`}
+                                              value={ex.food}
+                                              maxLength={2000}
+                                              placeholder="Enter food or Tamil/Tanglish juice name"
+                                              quantity={ex.quantity}
+                                              unit={ex.unit || "g"}
+                                              demo={dailyLog.demo}
+                                              disabled={ro}
+                                              onSelectOption={(opt) => {
+                                                if (
+                                                  opt.kind === "juice" &&
+                                                  (!ex.unit ||
+                                                    ex.unit === "g" ||
+                                                    ex.unit === "piece")
+                                                ) {
+                                                  dailyLog.onUpdateExtra(idx, {
+                                                    unit: "ml",
+                                                  });
+                                                }
+                                              }}
+                                              onChange={(nextFood) =>
+                                                dailyLog.onUpdateExtra(idx, {
+                                                  food: nextFood,
+                                                })
+                                              }
+                                            />
+                                            <div
+                                              style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "6px",
+                                                flexWrap: "wrap",
+                                              }}
+                                            >
+                                              <input
+                                                type="number"
+                                                min="0.01"
+                                                step="any"
+                                                disabled={ro}
+                                                placeholder="Qty"
+                                                value={ex.quantity || ""}
+                                                onChange={(ev) =>
+                                                  dailyLog.onUpdateExtra(idx, {
+                                                    quantity: Number(ev.target.value),
+                                                  })
+                                                }
+                                                style={{
+                                                  width: "96px",
+                                                  padding: "5px 8px",
+                                                  fontSize: "12.5px",
+                                                  borderRadius: "8px",
+                                                  border: "1px solid #cbd5e1",
+                                                }}
+                                              />
+                                              <select
+                                                disabled={ro}
+                                                value={ex.unit || "g"}
+                                                onChange={(ev) =>
+                                                  dailyLog.onUpdateExtra(idx, {
+                                                    unit: ev.target.value,
+                                                  })
+                                                }
+                                                style={{
+                                                  padding: "5px 7px",
+                                                  fontSize: "12.5px",
+                                                  borderRadius: "8px",
+                                                  border: "1px solid #cbd5e1",
+                                                  background: "#ffffff",
+                                                }}
+                                              >
+                                                {dailyLog.units.map((u) => (
+                                                  <option key={u}>{u}</option>
+                                                ))}
+                                              </select>
+                                              {!ex.image ? (
+                                                <label
+                                                  style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    gap: "4px",
+                                                    padding: "5px 8px",
+                                                    borderRadius: "8px",
+                                                    border: "1px dashed #99d5c4",
+                                                    background: "#f8fbf9",
+                                                    color: "#0d7261",
+                                                    fontSize: "11.5px",
+                                                    fontWeight: 600,
+                                                    cursor: ro ? "not-allowed" : "pointer",
+                                                  }}
+                                                >
+                                                  <Camera size={12} />
+                                                  <span>Photo</span>
+                                                  <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    disabled={ro}
+                                                    style={{ display: "none" }}
+                                                    onChange={async (ev) => {
+                                                      const f = ev.target.files?.[0];
+                                                      ev.target.value = "";
+                                                      if (!f) return;
+                                                      try {
+                                                        const compressed =
+                                                          await dailyLog.onCompressPhoto(f);
+                                                        dailyLog.onUpdateExtra(idx, {
+                                                          image: compressed,
+                                                        });
+                                                      } catch (err) {
+                                                        dailyLog.onError((err as Error).message);
+                                                      }
+                                                    }}
+                                                  />
+                                                </label>
+                                              ) : (
+                                                <span
+                                                  style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    gap: "4px",
+                                                  }}
+                                                >
+                                                  <img
+                                                    src={ex.image}
+                                                    alt="Extra meal"
+                                                    style={{
+                                                      width: "28px",
+                                                      height: "28px",
+                                                      borderRadius: "6px",
+                                                      objectFit: "cover",
+                                                      border: "1px solid #cbd5e1",
+                                                    }}
+                                                  />
+                                                  {!ro && (
+                                                    <button
+                                                      type="button"
+                                                      aria-label="Remove photo"
+                                                      onClick={() =>
+                                                        dailyLog.onUpdateExtra(idx, {
+                                                          image: undefined,
+                                                        })
+                                                      }
+                                                      style={{
+                                                        border: "none",
+                                                        background: "transparent",
+                                                        color: "#dc2626",
+                                                        cursor: "pointer",
+                                                        padding: "2px",
+                                                      }}
+                                                    >
+                                                      <X size={13} />
+                                                    </button>
+                                                  )}
+                                                </span>
+                                              )}
+                                              {!ro && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => dailyLog.onRemoveExtra(idx)}
+                                                  style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    gap: "4px",
+                                                    padding: "5px 9px",
+                                                    borderRadius: "8px",
+                                                    border: "1px solid #fecaca",
+                                                    background: "#fef2f2",
+                                                    color: "#dc2626",
+                                                    fontSize: "11.5px",
+                                                    fontWeight: 600,
+                                                    cursor: "pointer",
+                                                  }}
+                                                >
+                                                  <Trash2 size={12} />
+                                                  <span>Remove</span>
+                                                </button>
+                                              )}
+                                            </div>
+                                            <input
+                                              maxLength={1000}
+                                              disabled={ro}
+                                              placeholder="Hotel / restaurant or preparation note (optional)"
+                                              value={ex.note || ""}
+                                              onChange={(ev) =>
+                                                dailyLog.onUpdateExtra(idx, {
+                                                  note: ev.target.value,
+                                                })
+                                              }
+                                              style={{
+                                                width: "100%",
+                                                padding: "5px 8px",
+                                                fontSize: "12px",
+                                                borderRadius: "8px",
+                                                border: "1px solid #cbd5e1",
+                                              }}
+                                            />
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+
+                                {!dailyLog.locked && !dailyLog.future && !dailyLog.past && (
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "space-between",
+                                      gap: "10px",
+                                      flexWrap: "wrap",
+                                      padding: "10px 12px",
+                                      borderRadius: "12px",
+                                      background: "#ffffff",
+                                      border: "1px solid #cde5da",
+                                    }}
+                                  >
+                                    <label
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: "8px",
+                                        fontSize: "12.5px",
+                                        color: "#1e293b",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        disabled={dailyLog.busy}
+                                        checked={dailyLog.confirmed}
+                                        onChange={(ev) =>
+                                          dailyLog.onSetConfirmed(ev.target.checked)
+                                        }
+                                      />
+                                      <span>
+                                        Reviewed ({dailyLog.entries.length} /{" "}
+                                        {dailyLog.items.length || dayItems.length} meals ticked).
+                                        Submit sends to your coach.
+                                      </span>
+                                    </label>
+                                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                                      <button
+                                        type="button"
+                                        disabled={dailyLog.busy}
+                                        onClick={() => dailyLog.onSave(false)}
+                                        style={{
+                                          padding: "7px 14px",
+                                          borderRadius: "10px",
+                                          border: "1px solid #cbd5e1",
+                                          background: "#ffffff",
+                                          color: "#0f2a24",
+                                          fontSize: "12.5px",
+                                          fontWeight: 700,
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        Save Draft
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={
+                                          dailyLog.busy ||
+                                          !dailyLog.confirmed ||
+                                          dailyLog.entries.length <
+                                            (dailyLog.items.length || dayItems.length)
+                                        }
+                                        onClick={() => dailyLog.onSave(true)}
+                                        style={{
+                                          display: "inline-flex",
+                                          alignItems: "center",
+                                          gap: "5px",
+                                          padding: "7px 14px",
+                                          borderRadius: "10px",
+                                          border: "none",
+                                          background:
+                                            dailyLog.busy ||
+                                            !dailyLog.confirmed ||
+                                            dailyLog.entries.length <
+                                              (dailyLog.items.length || dayItems.length)
+                                              ? "#94a3b8"
+                                              : "#0d7261",
+                                          color: "#ffffff",
+                                          fontSize: "12.5px",
+                                          fontWeight: 700,
+                                          cursor:
+                                            dailyLog.busy ||
+                                            !dailyLog.confirmed ||
+                                            dailyLog.entries.length <
+                                              (dailyLog.items.length || dayItems.length)
+                                              ? "not-allowed"
+                                              : "pointer",
+                                        }}
+                                      >
+                                        <Check size={14} />
+                                        <span>Submit Report</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             )}
                           </>
                           )
