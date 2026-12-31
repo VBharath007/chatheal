@@ -1673,23 +1673,13 @@ export default function CareWorkspace({
                                                   ) : null}
                                                 </div>
 
-                                                <div
-                                                  style={{
-                                                    display: "flex",
-                                                    gap: "6px",
-                                                    flexWrap: "wrap",
-                                                  }}
-                                                >
+                                                <div className="care-meal-actions">
                                                   <button
                                                     type="button"
+                                                    className="care-meal-pill"
                                                     disabled={readOnly}
                                                     onClick={() => dailyLog.onTickPlanned(fullItem)}
                                                     style={{
-                                                      display: "inline-flex",
-                                                      alignItems: "center",
-                                                      gap: "4px",
-                                                      padding: "5px 10px",
-                                                      borderRadius: "999px",
                                                       border:
                                                         status === "planned"
                                                           ? "1px solid #16a34a"
@@ -1698,8 +1688,6 @@ export default function CareWorkspace({
                                                         status === "planned" ? "#16a34a" : "#f7fbf9",
                                                       color:
                                                         status === "planned" ? "#ffffff" : "#0d7261",
-                                                      fontSize: "11.5px",
-                                                      fontWeight: 700,
                                                       cursor: readOnly ? "not-allowed" : "pointer",
                                                     }}
                                                   >
@@ -1713,6 +1701,7 @@ export default function CareWorkspace({
 
                                                   <button
                                                     type="button"
+                                                    className="care-meal-pill"
                                                     disabled={readOnly}
                                                     onClick={() => {
                                                       if (status === "changed") {
@@ -1726,11 +1715,6 @@ export default function CareWorkspace({
                                                       }
                                                     }}
                                                     style={{
-                                                      display: "inline-flex",
-                                                      alignItems: "center",
-                                                      gap: "4px",
-                                                      padding: "5px 10px",
-                                                      borderRadius: "999px",
                                                       border:
                                                         status === "changed"
                                                           ? "1px solid #0d7261"
@@ -1739,8 +1723,6 @@ export default function CareWorkspace({
                                                         status === "changed" ? "#0d7261" : "#ffffff",
                                                       color:
                                                         status === "changed" ? "#ffffff" : "#334155",
-                                                      fontSize: "11.5px",
-                                                      fontWeight: 700,
                                                       cursor: readOnly ? "not-allowed" : "pointer",
                                                     }}
                                                   >
@@ -1749,6 +1731,7 @@ export default function CareWorkspace({
 
                                                   <button
                                                     type="button"
+                                                    className="care-meal-pill"
                                                     disabled={readOnly}
                                                     onClick={() => {
                                                       if (status === "skipped") {
@@ -1764,11 +1747,6 @@ export default function CareWorkspace({
                                                       }
                                                     }}
                                                     style={{
-                                                      display: "inline-flex",
-                                                      alignItems: "center",
-                                                      gap: "4px",
-                                                      padding: "5px 10px",
-                                                      borderRadius: "999px",
                                                       border:
                                                         status === "skipped"
                                                           ? "1px solid #dc2626"
@@ -1777,8 +1755,6 @@ export default function CareWorkspace({
                                                         status === "skipped" ? "#fef2f2" : "#ffffff",
                                                       color:
                                                         status === "skipped" ? "#b91c1c" : "#64748b",
-                                                      fontSize: "11.5px",
-                                                      fontWeight: 700,
                                                       cursor: readOnly ? "not-allowed" : "pointer",
                                                     }}
                                                   >
@@ -1791,31 +1767,15 @@ export default function CareWorkspace({
                                                 </div>
 
                                                 {entry && entry.status === "planned" && (
-                                                  <div
-                                                    style={{
-                                                      padding: "8px 10px",
-                                                      borderRadius: "10px",
-                                                      background: "#ffffff",
-                                                      border: "1px solid #d5ece1",
-                                                      display: "grid",
-                                                      gap: "6px",
-                                                    }}
-                                                  >
-                                                    <div
-                                                      style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: "6px",
-                                                        flexWrap: "wrap",
-                                                      }}
-                                                    >
+                                                  <div className="care-meal-log-box">
+                                                    <div className="care-meal-qty-row">
                                                       <input
                                                         type="number"
                                                         min="0.01"
                                                         max="100000"
                                                         step="any"
                                                         disabled={readOnly}
-                                                        placeholder="Grams / ml"
+                                                        placeholder="Qty (e.g. 350)"
                                                         value={entry.quantity ?? ""}
                                                         onChange={(ev) =>
                                                           dailyLog.onEditEntry(mf.id, {
@@ -1824,13 +1784,6 @@ export default function CareWorkspace({
                                                               : null,
                                                           })
                                                         }
-                                                        style={{
-                                                          width: "96px",
-                                                          padding: "5px 8px",
-                                                          fontSize: "12.5px",
-                                                          borderRadius: "8px",
-                                                          border: "1px solid #cbd5e1",
-                                                        }}
                                                       />
                                                       <select
                                                         disabled={readOnly}
@@ -1840,37 +1793,25 @@ export default function CareWorkspace({
                                                             unit: ev.target.value,
                                                           })
                                                         }
-                                                        style={{
-                                                          padding: "5px 7px",
-                                                          fontSize: "12.5px",
-                                                          borderRadius: "8px",
-                                                          border: "1px solid #cbd5e1",
-                                                          background: "#ffffff",
-                                                        }}
                                                       >
                                                         {dailyLog.units.map((u) => (
                                                           <option key={u}>{u}</option>
                                                         ))}
                                                       </select>
+                                                    </div>
 
+                                                    <div className="care-meal-media-row">
                                                       {!entry.image ? (
                                                         <label
+                                                          className="care-meal-photo-pill"
                                                           style={{
-                                                            display: "inline-flex",
-                                                            alignItems: "center",
-                                                            gap: "4px",
-                                                            padding: "5px 8px",
-                                                            borderRadius: "8px",
-                                                            border: "1px dashed #99d5c4",
-                                                            background: "#f8fbf9",
-                                                            color: "#0d7261",
-                                                            fontSize: "11.5px",
-                                                            fontWeight: 600,
-                                                            cursor: readOnly ? "not-allowed" : "pointer",
+                                                            cursor: readOnly
+                                                              ? "not-allowed"
+                                                              : "pointer",
                                                           }}
                                                         >
-                                                          <Camera size={12} />
-                                                          <span>Photo</span>
+                                                          <Camera size={13} />
+                                                          <span>Upload Photo</span>
                                                           <input
                                                             type="file"
                                                             accept="image/*"
@@ -1895,65 +1836,39 @@ export default function CareWorkspace({
                                                           />
                                                         </label>
                                                       ) : (
-                                                        <span
-                                                          style={{
-                                                            display: "inline-flex",
-                                                            alignItems: "center",
-                                                            gap: "4px",
-                                                          }}
-                                                        >
+                                                        <div className="care-meal-thumb-card">
                                                           <img
                                                             src={entry.image}
                                                             alt="Meal photo"
-                                                            style={{
-                                                              width: "28px",
-                                                              height: "28px",
-                                                              borderRadius: "6px",
-                                                              objectFit: "cover",
-                                                              border: "1px solid #cbd5e1",
-                                                            }}
                                                           />
+                                                          <span>Photo added</span>
                                                           {!readOnly && (
                                                             <button
                                                               type="button"
+                                                              className="care-meal-thumb-rm"
                                                               aria-label="Remove photo"
                                                               onClick={() =>
                                                                 dailyLog.onEditEntry(mf.id, {
                                                                   image: undefined,
                                                                 })
                                                               }
-                                                              style={{
-                                                                border: "none",
-                                                                background: "transparent",
-                                                                color: "#dc2626",
-                                                                cursor: "pointer",
-                                                                padding: "2px",
-                                                              }}
                                                             >
-                                                              <X size={13} />
+                                                              Remove
                                                             </button>
                                                           )}
-                                                        </span>
+                                                        </div>
                                                       )}
 
                                                       {!showNoteField && !readOnly && (
                                                         <button
                                                           type="button"
+                                                          className="care-meal-note-btn"
                                                           onClick={() =>
                                                             setOpenNotes((prev) => ({
                                                               ...prev,
                                                               [mf.id]: true,
                                                             }))
                                                           }
-                                                          style={{
-                                                            padding: "5px 8px",
-                                                            borderRadius: "8px",
-                                                            border: "1px solid #e2e8f0",
-                                                            background: "#ffffff",
-                                                            color: "#64748b",
-                                                            fontSize: "11px",
-                                                            cursor: "pointer",
-                                                          }}
                                                         >
                                                           + Note
                                                         </button>
@@ -1962,6 +1877,7 @@ export default function CareWorkspace({
 
                                                     {showNoteField && (
                                                       <input
+                                                        className="care-meal-note-input"
                                                         maxLength={1000}
                                                         disabled={readOnly}
                                                         placeholder="Note (optional)"
@@ -1971,13 +1887,6 @@ export default function CareWorkspace({
                                                             note: ev.target.value,
                                                           })
                                                         }
-                                                        style={{
-                                                          width: "100%",
-                                                          padding: "5px 8px",
-                                                          fontSize: "12px",
-                                                          borderRadius: "8px",
-                                                          border: "1px solid #cbd5e1",
-                                                        }}
                                                       />
                                                     )}
                                                   </div>
@@ -2022,21 +1931,14 @@ export default function CareWorkspace({
                                                       }
                                                     />
 
-                                                    <div
-                                                      style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: "6px",
-                                                        flexWrap: "wrap",
-                                                      }}
-                                                    >
+                                                    <div className="care-meal-qty-row">
                                                       <input
                                                         type="number"
                                                         min="0.01"
                                                         max="100000"
                                                         step="any"
                                                         disabled={readOnly}
-                                                        placeholder="Grams / ml"
+                                                        placeholder="Qty (e.g. 250)"
                                                         value={entry.quantity ?? ""}
                                                         onChange={(ev) =>
                                                           dailyLog.onEditEntry(mf.id, {
@@ -2045,14 +1947,6 @@ export default function CareWorkspace({
                                                               : null,
                                                           })
                                                         }
-                                                        style={{
-                                                          width: "96px",
-                                                          padding: "5px 8px",
-                                                          fontSize: "12.5px",
-                                                          borderRadius: "8px",
-                                                          border: "1px solid #cbd5e1",
-                                                          background: "#ffffff",
-                                                        }}
                                                       />
                                                       <select
                                                         disabled={readOnly}
@@ -2062,37 +1956,25 @@ export default function CareWorkspace({
                                                             unit: ev.target.value,
                                                           })
                                                         }
-                                                        style={{
-                                                          padding: "5px 7px",
-                                                          fontSize: "12.5px",
-                                                          borderRadius: "8px",
-                                                          border: "1px solid #cbd5e1",
-                                                          background: "#ffffff",
-                                                        }}
                                                       >
                                                         {dailyLog.units.map((u) => (
                                                           <option key={u}>{u}</option>
                                                         ))}
                                                       </select>
+                                                    </div>
 
+                                                    <div className="care-meal-media-row">
                                                       {!entry.image ? (
                                                         <label
+                                                          className="care-meal-photo-pill"
                                                           style={{
-                                                            display: "inline-flex",
-                                                            alignItems: "center",
-                                                            gap: "4px",
-                                                            padding: "5px 8px",
-                                                            borderRadius: "8px",
-                                                            border: "1px dashed #99d5c4",
-                                                            background: "#ffffff",
-                                                            color: "#0d7261",
-                                                            fontSize: "11.5px",
-                                                            fontWeight: 600,
-                                                            cursor: readOnly ? "not-allowed" : "pointer",
+                                                            cursor: readOnly
+                                                              ? "not-allowed"
+                                                              : "pointer",
                                                           }}
                                                         >
-                                                          <Camera size={12} />
-                                                          <span>Photo</span>
+                                                          <Camera size={13} />
+                                                          <span>Upload Photo</span>
                                                           <input
                                                             type="file"
                                                             accept="image/*"
@@ -2117,45 +1999,27 @@ export default function CareWorkspace({
                                                           />
                                                         </label>
                                                       ) : (
-                                                        <span
-                                                          style={{
-                                                            display: "inline-flex",
-                                                            alignItems: "center",
-                                                            gap: "4px",
-                                                          }}
-                                                        >
+                                                        <div className="care-meal-thumb-card">
                                                           <img
                                                             src={entry.image}
                                                             alt="Meal photo"
-                                                            style={{
-                                                              width: "28px",
-                                                              height: "28px",
-                                                              borderRadius: "6px",
-                                                              objectFit: "cover",
-                                                              border: "1px solid #cbd5e1",
-                                                            }}
                                                           />
+                                                          <span>Photo added</span>
                                                           {!readOnly && (
                                                             <button
                                                               type="button"
+                                                              className="care-meal-thumb-rm"
                                                               aria-label="Remove photo"
                                                               onClick={() =>
                                                                 dailyLog.onEditEntry(mf.id, {
                                                                   image: undefined,
                                                                 })
                                                               }
-                                                              style={{
-                                                                border: "none",
-                                                                background: "transparent",
-                                                                color: "#dc2626",
-                                                                cursor: "pointer",
-                                                                padding: "2px",
-                                                              }}
                                                             >
-                                                              <X size={13} />
+                                                              Remove
                                                             </button>
                                                           )}
-                                                        </span>
+                                                        </div>
                                                       )}
                                                     </div>
 
@@ -2508,14 +2372,7 @@ export default function CareWorkspace({
                                                 })
                                               }
                                             />
-                                            <div
-                                              style={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                gap: "6px",
-                                                flexWrap: "wrap",
-                                              }}
-                                            >
+                                            <div className="care-meal-qty-row">
                                               <input
                                                 type="number"
                                                 min="0.01"
@@ -2528,13 +2385,6 @@ export default function CareWorkspace({
                                                     quantity: Number(ev.target.value),
                                                   })
                                                 }
-                                                style={{
-                                                  width: "96px",
-                                                  padding: "5px 8px",
-                                                  fontSize: "12.5px",
-                                                  borderRadius: "8px",
-                                                  border: "1px solid #cbd5e1",
-                                                }}
                                               />
                                               <select
                                                 disabled={ro}
@@ -2544,36 +2394,22 @@ export default function CareWorkspace({
                                                     unit: ev.target.value,
                                                   })
                                                 }
-                                                style={{
-                                                  padding: "5px 7px",
-                                                  fontSize: "12.5px",
-                                                  borderRadius: "8px",
-                                                  border: "1px solid #cbd5e1",
-                                                  background: "#ffffff",
-                                                }}
                                               >
                                                 {dailyLog.units.map((u) => (
                                                   <option key={u}>{u}</option>
                                                 ))}
                                               </select>
+                                            </div>
+                                            <div className="care-meal-media-row">
                                               {!ex.image ? (
                                                 <label
+                                                  className="care-meal-photo-pill"
                                                   style={{
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    gap: "4px",
-                                                    padding: "5px 8px",
-                                                    borderRadius: "8px",
-                                                    border: "1px dashed #99d5c4",
-                                                    background: "#f8fbf9",
-                                                    color: "#0d7261",
-                                                    fontSize: "11.5px",
-                                                    fontWeight: 600,
                                                     cursor: ro ? "not-allowed" : "pointer",
                                                   }}
                                                 >
-                                                  <Camera size={12} />
-                                                  <span>Photo</span>
+                                                  <Camera size={13} />
+                                                  <span>Upload Photo</span>
                                                   <input
                                                     type="file"
                                                     accept="image/*"
@@ -2596,62 +2432,34 @@ export default function CareWorkspace({
                                                   />
                                                 </label>
                                               ) : (
-                                                <span
-                                                  style={{
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    gap: "4px",
-                                                  }}
-                                                >
-                                                  <img
-                                                    src={ex.image}
-                                                    alt="Extra meal"
-                                                    style={{
-                                                      width: "28px",
-                                                      height: "28px",
-                                                      borderRadius: "6px",
-                                                      objectFit: "cover",
-                                                      border: "1px solid #cbd5e1",
-                                                    }}
-                                                  />
+                                                <div className="care-meal-thumb-card">
+                                                  <img src={ex.image} alt="Extra meal" />
+                                                  <span>Photo added</span>
                                                   {!ro && (
                                                     <button
                                                       type="button"
+                                                      className="care-meal-thumb-rm"
                                                       aria-label="Remove photo"
                                                       onClick={() =>
                                                         dailyLog.onUpdateExtra(idx, {
                                                           image: undefined,
                                                         })
                                                       }
-                                                      style={{
-                                                        border: "none",
-                                                        background: "transparent",
-                                                        color: "#dc2626",
-                                                        cursor: "pointer",
-                                                        padding: "2px",
-                                                      }}
                                                     >
-                                                      <X size={13} />
+                                                      Remove
                                                     </button>
                                                   )}
-                                                </span>
+                                                </div>
                                               )}
                                               {!ro && (
                                                 <button
                                                   type="button"
+                                                  className="care-meal-note-btn"
                                                   onClick={() => dailyLog.onRemoveExtra(idx)}
                                                   style={{
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    gap: "4px",
-                                                    padding: "5px 9px",
-                                                    borderRadius: "8px",
-                                                    border: "1px solid #fecaca",
+                                                    borderColor: "#fecaca",
                                                     background: "#fef2f2",
                                                     color: "#dc2626",
-                                                    fontSize: "11.5px",
-                                                    fontWeight: 600,
-                                                    cursor: "pointer",
                                                   }}
                                                 >
                                                   <Trash2 size={12} />
