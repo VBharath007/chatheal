@@ -1172,22 +1172,6 @@ export default function CareWorkspace({
                   )}
                     </>
                   )}
-                  {!!data.history.length && (
-                    <details className="care-details">
-                      <summary>Recent charts</summary>
-                      <div className="care-history">
-                        {data.history.map((h) => (
-                          <button
-                            type="button"
-                            key={h.date}
-                            onClick={() => changeContext(() => setDate(h.date))}
-                          >
-                            {h.date} {admin && !h.published ? "· Draft" : ""}
-                          </button>
-                        ))}
-                      </div>
-                    </details>
-                  )}
 
                   {(() => {
                     const viewMonday = mondayOf(date);
