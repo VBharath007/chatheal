@@ -500,7 +500,7 @@ export default function OverviewScreen() {
                           </span>
                           <span className="weight-pill-sub">
                             {todayWeightKg != null
-                              ? `${todayWeightKg} kg${weightDeltaKg != null ? ` (${weightDeltaKg > 0 ? `+${weightDeltaKg}` : weightDeltaKg} kg)` : ""}`
+                              ? `${todayWeightKg} kg${weightDeltaKg != null && weightDeltaKg !== 0 ? ` (${weightDeltaKg > 0 ? `+${weightDeltaKg}` : weightDeltaKg} kg)` : ""}`
                               : latestWeightKg != null
                                 ? `Last: ${latestWeightKg} kg`
                                 : "Enter today (kg)"}
