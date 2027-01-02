@@ -2463,29 +2463,8 @@ export default function CareWorkspace({
                                   )}
 
                                 {!dailyLog.locked && !dailyLog.future && !dailyLog.past && (
-                                  <div
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "space-between",
-                                      gap: "10px",
-                                      flexWrap: "wrap",
-                                      padding: "10px 12px",
-                                      borderRadius: "12px",
-                                      background: "#ffffff",
-                                      border: "1px solid #cde5da",
-                                    }}
-                                  >
-                                    <label
-                                      style={{
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        gap: "8px",
-                                        fontSize: "12.5px",
-                                        color: "#1e293b",
-                                        cursor: "pointer",
-                                      }}
-                                    >
+                                  <div className="care-review-bar">
+                                    <label className="care-review-check">
                                       <input
                                         type="checkbox"
                                         disabled={dailyLog.busy}
@@ -2496,30 +2475,24 @@ export default function CareWorkspace({
                                       />
                                       <span>
                                         Reviewed ({dailyLog.entries.length} /{" "}
-                                        {dailyLog.items.length || dayItems.length} meals ticked).
-                                        Submit sends to your coach.
+                                        {dailyLog.items.length || dayItems.length} meals){" "}
+                                        <span className="care-review-sub">
+                                          · Submit sends to your coach
+                                        </span>
                                       </span>
                                     </label>
-                                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                                    <div className="care-review-btns">
                                       <button
                                         type="button"
+                                        className="care-review-draft"
                                         disabled={dailyLog.busy}
                                         onClick={() => dailyLog.onSave(false)}
-                                        style={{
-                                          padding: "7px 14px",
-                                          borderRadius: "10px",
-                                          border: "1px solid #cbd5e1",
-                                          background: "#ffffff",
-                                          color: "#0f2a24",
-                                          fontSize: "12.5px",
-                                          fontWeight: 700,
-                                          cursor: "pointer",
-                                        }}
                                       >
                                         Save Draft
                                       </button>
                                       <button
                                         type="button"
+                                        className="care-review-submit"
                                         disabled={
                                           dailyLog.busy ||
                                           !dailyLog.confirmed ||
@@ -2527,31 +2500,6 @@ export default function CareWorkspace({
                                             (dailyLog.items.length || dayItems.length)
                                         }
                                         onClick={() => dailyLog.onSave(true)}
-                                        style={{
-                                          display: "inline-flex",
-                                          alignItems: "center",
-                                          gap: "5px",
-                                          padding: "7px 14px",
-                                          borderRadius: "10px",
-                                          border: "none",
-                                          background:
-                                            dailyLog.busy ||
-                                            !dailyLog.confirmed ||
-                                            dailyLog.entries.length <
-                                              (dailyLog.items.length || dayItems.length)
-                                              ? "#94a3b8"
-                                              : "#0d7261",
-                                          color: "#ffffff",
-                                          fontSize: "12.5px",
-                                          fontWeight: 700,
-                                          cursor:
-                                            dailyLog.busy ||
-                                            !dailyLog.confirmed ||
-                                            dailyLog.entries.length <
-                                              (dailyLog.items.length || dayItems.length)
-                                              ? "not-allowed"
-                                              : "pointer",
-                                        }}
                                       >
                                         <Check size={14} />
                                         <span>Submit Report</span>

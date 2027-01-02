@@ -202,7 +202,7 @@
   color: var(--care-ink);
   min-width: 0;
 }
-.care-workspace input,
+.care-workspace input:not([type="checkbox"]):not([type="radio"]),
 .care-workspace select,
 .care-workspace textarea {
   background: var(--care-surface);
@@ -215,6 +215,19 @@
   font-size: 14px;
   min-height: 44px;
   font-family: inherit;
+}
+.care-workspace input[type="checkbox"],
+.care-workspace input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  border-radius: 5px;
+  accent-color: #0d7261;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 .care-workspace input::placeholder,
 .care-workspace textarea::placeholder {
@@ -803,4 +816,84 @@
     padding: 6px 8px;
     font-size: 11px;
   }
+
+  .care-workspace .care-review-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .care-workspace .care-review-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .care-workspace .care-review-btns button {
+    width: 100%;
+  }
+}
+
+.care-workspace .care-review-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #cce7dc;
+  box-shadow: 0 4px 14px -8px rgba(13, 114, 97, 0.16);
+}
+
+.care-workspace .care-review-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f2a24;
+  cursor: pointer;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.care-workspace .care-review-sub {
+  color: #5b756e;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.care-workspace .care-review-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.care-workspace .care-review-btns button {
+  min-height: 36px;
+  padding: 7px 15px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.care-workspace .care-review-draft {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f2a24;
+}
+
+.care-workspace .care-review-submit {
+  border: none;
+  background: #0d7261;
+  color: #ffffff;
+}
+
+.care-workspace .care-review-submit:disabled {
+  background: #94a3b8;
+  opacity: 0.75;
 }
