@@ -1,11 +1,11 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const target =
-    "https://chatheal-backend-production.up.railway.app" +
+    "https://chatheal-backend-production-97a1f9cc.up.railway.app" +
     url.pathname +
     url.search;
   const headers = new Headers(context.request.headers);
-  headers.set("host", "chatheal-backend-production.up.railway.app");
+  headers.set("host", "chatheal-backend-production-97a1f9cc.up.railway.app");
   headers.delete("cf-connecting-ip");
   headers.delete("cf-ray");
   headers.delete("cf-visitor");

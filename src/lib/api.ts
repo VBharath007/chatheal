@@ -133,7 +133,7 @@ export function apiBase(): string {
   }
   return (
     process.env.NEXT_PUBLIC_API_URL ||
-    "https://chatheal-backend-production.up.railway.app/api"
+    "https://chatheal-backend-production-97a1f9cc.up.railway.app/api"
   );
 }
 
