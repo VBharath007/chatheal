@@ -821,7 +821,7 @@ export default function CareWorkspace({
               {[
                 ["daily", "Daily chart", CalendarDays],
                 ["wellness", "Daily check-in", Droplets],
-                ["documents", "Documents & weeks", FileText],
+                ["documents", "Test Result Documents & Weeks", FileText],
                 [
                   "setup",
                   admin ? "Client setup" : "Test checklist",
@@ -2675,230 +2675,212 @@ export default function CareWorkspace({
                 <>
                   <div className="care-section-head">
                     <div>
-                      <h4>Documents &amp; weekly history</h4>
+                      <h4>Test Result Documents &amp; Weeks</h4>
                       <p>
                         {admin
-                          ? "Reference notes and lab reports stay private. Share only the weekly plan you choose."
-                          : "Download weekly documents and upload lab reports for your coach."}
+                          ? "Manage client lab test results, reference notes, and weekly diet plans."
+                          : "Upload your lab test results for your coach and view or download your weekly diet charts."}
                       </p>
                     </div>
                     <FileText size={24} />
                   </div>
-                  <div className="care-grid">
-                    {admin && (
+                  <div className="care-doc-panel">
+                    <div className="care-doc-panel-head">
+                      <strong>Upload Test Result / Lab Report</strong>
+                      <span className="care-muted">PDF, Word, Excel, JPG or PNG · up to 4 MB</span>
+                    </div>
+                    <div className="care-grid">
+                      {admin && (
+                        <label>
+                          Document type
+                          <select
+                            value={kind}
+                            onChange={(e) => {
+                              setKind(e.target.value);
+                              setShare(false);
+                            }}
+                          >
+                            <option value="reference">
+                              Private reference (Word / notes)
+                            </option>
+                            <option value="lab">Test result / Lab report</option>
+                            <option value="weekly">Weekly plan document</option>
+                          </select>
+                        </label>
+                      )}
                       <label>
-                        Document type
-                        <select
-                          value={kind}
-                          onChange={(e) => {
-                            setKind(e.target.value);
-                            setShare(false);
-                          }}
-                        >
-                          <option value="reference">
-                            Private reference (Word / notes)
-                          </option>
-                          <option value="lab">Private lab report</option>
-                          <option value="weekly">Weekly plan document</option>
-                        </select>
-                      </label>
-                    )}
-                    <label>
-                      Document title
-                      <input
-                        value={fileTitle}
-                        maxLength={300}
-                        onChange={(e) => setFileTitle(e.target.value)}
-                        placeholder="e.g. Week 2 nourishment plan"
-                      />
-                    </label>
-                    {admin && kind === "weekly" && (
-                      <label>
-                        Week number
+                        Test result / document title
                         <input
-                          type="number"
-                          min={1}
-                          max={1000}
-                          value={fileWeek}
-                          onChange={(e) => setFileWeek(Number(e.target.value))}
+                          value={fileTitle}
+                          maxLength={300}
+                          onChange={(e) => setFileTitle(e.target.value)}
+                          placeholder="e.g. Blood Test / Thyroid Report / Week 2"
                         />
                       </label>
+                      {admin && kind === "weekly" && (
+                        <label>
+                          Week number
+                          <input
+                            type="number"
+                            min={1}
+                            max={1000}
+                            value={fileWeek}
+                            onChange={(e) => setFileWeek(Number(e.target.value))}
+                          />
+                        </label>
+                      )}
+                      <label>
+                        Choose file · up to 4 MB
+                        <input
+                          key={uploadKey}
+                          type="file"
+                          accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
+                          onChange={(e) => setFile(e.target.files?.[0] || null)}
+                        />
+                      </label>
+                    </div>
+                    {admin && kind === "weekly" && (
+                      <label className="care-check">
+                        <input
+                          type="checkbox"
+                          checked={share}
+                          onChange={(e) => setShare(e.target.checked)}
+                        />
+                        Make this weekly plan visible to this client
+                      </label>
                     )}
-                    <label>
-                      Choose document · up to 4 MB
-                      <input
-                        key={uploadKey}
-                        type="file"
-                        accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
-                        onChange={(e) => setFile(e.target.files?.[0] || null)}
-                      />
-                    </label>
-                  </div>
-                  {admin && kind === "weekly" && (
-                    <label className="care-check">
-                      <input
-                        type="checkbox"
-                        checked={share}
-                        onChange={(e) => setShare(e.target.checked)}
-                      />
-                      Make this weekly plan visible to this client
-                    </label>
-                  )}
-                  <div className="care-actions">
-                    <button
-                      type="button"
-                      className="care-primary"
-                      disabled={!file}
-                      onClick={() => void run(upload, "Document uploaded.")}
-                    >
-                      <Plus size={16} />
-                      Upload{" "}
-                      {admin && kind === "weekly" && share
-                        ? "& share plan"
-                        : "document"}
-                    </button>
-                    <span className="care-muted">
-                      PDF, Word, Excel, JPG or PNG
-                    </span>
-                  </div>
-                  <div className="care-documents">
-                    {data.files.map((f) => (
-                      <article key={f.id}>
-                        <FileText size={22} />
-                        <div>
-                          <strong>
-                            {f.week ? `W${f.week} · ` : ""}
-                            {f.title}
-                          </strong>
-                          <small>
-                            {f.name} · {f.created_at.slice(0, 10)} ·{" "}
-                            {f.shared
-                              ? "Shared with client"
-                              : admin
-                                ? "Private reference"
-                                : "Shared with your coach"}
-                          </small>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={`Download ${f.name}`}
-                          onClick={() =>
-                            void run(
-                              () => download("/care/files/" + f.id, f.name),
-                              "Document downloaded.",
-                            )
-                          }
-                        >
-                          <Download size={16} />
-                        </button>
-                      </article>
-                    ))}
-                  </div>
-                  {!data.files.length && (
-                    <p className="care-muted">No documents yet.</p>
-                  )}
-                  <h4>Published weekly plans</h4>
-                  {!profile.joined && (
-                    <p className="care-muted">
-                      {admin
-                        ? "Set a joining date in Client setup to show W1, W2 and later weeks."
-                        : "Your coach can set your joining date to show week numbers."}
-                    </p>
-                  )}
-                  <div className="care-history">
-                    {data.plans.map((p) => {
-                      const wNum =
-                        p.program_week ??
-                        (p.week && profile.joined ? weekAt(profile.joined, p.week) : null) ??
-                        1;
-                      const dlName = buildClientExcelName(
-                        p,
-                        activeClientName,
-                        wNum,
-                        profile.joined,
-                      );
-                      const qs = new URLSearchParams({ week: String(wNum) });
-                      if (admin && client) qs.set("user_id", client);
-                      return (
-                        <article
-                          key={p.id}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "12px",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <div>
-                            <strong>
-                              {`W${wNum} · `}
-                              {p.title}
-                            </strong>
-                            <small style={{ display: "block" }}>
-                              Week starting {p.week} · {dlName}
-                            </small>
-                          </div>
-                          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    <div className="care-actions">
+                      <button
+                        type="button"
+                        className="care-primary"
+                        disabled={!file}
+                        onClick={() => void run(upload, "Test result document uploaded.")}
+                      >
+                        <Plus size={16} />
+                        {admin && kind === "weekly" && share
+                          ? "Upload & share weekly plan"
+                          : "Upload test result / document"}
+                      </button>
+                    </div>
+
+                    {data.files.length > 0 ? (
+                      <div className="care-documents">
+                        {data.files.map((f) => (
+                          <article key={f.id}>
+                            <FileText size={20} />
+                            <div>
+                              <strong>
+                                {f.week ? `W${f.week} · ` : ""}
+                                {f.title}
+                              </strong>
+                              <small>
+                                {f.name} · {f.created_at.slice(0, 10)} ·{" "}
+                                {f.shared
+                                  ? "Shared with client"
+                                  : admin
+                                    ? "Private test report"
+                                    : "Sent to your coach"}
+                              </small>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => void openPlanChartModal(p)}
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "5px",
-                                padding: "6px 12px",
-                                borderRadius: "8px",
-                                background: "#0d7261",
-                                border: "none",
-                                color: "#ffffff",
-                                fontSize: "12px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                              }}
-                            >
-                              <Eye size={13} />
-                              <span>View Chart</span>
-                            </button>
-                            <button
-                              type="button"
+                              aria-label={`Download ${f.name}`}
                               onClick={() =>
                                 void run(
-                                  () =>
-                                    download(
-                                      `/plans/${encodeURIComponent(p.id)}/source.xlsx?${qs.toString()}`,
-                                      dlName,
-                                    ),
-                                  "Downloaded weekly diet Excel.",
+                                  () => download("/care/files/" + f.id, f.name),
+                                  "Document downloaded.",
                                 )
                               }
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "5px",
-                                padding: "6px 12px",
-                                borderRadius: "8px",
-                                background: "#ecfdf5",
-                                border: "1px solid #a7f3d0",
-                                color: "#065f46",
-                                fontSize: "12px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                              }}
                             >
-                              <Download size={13} />
-                              <span>Download Excel</span>
+                              <Download size={16} />
                             </button>
-                          </div>
-                        </article>
-                      );
-                    })}
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="care-muted" style={{ margin: 0 }}>
+                        No test result documents uploaded yet.
+                      </p>
+                    )}
                   </div>
-                  {!data.plans.length && (
-                    <p className="care-muted">
-                      No published weekly plans assigned yet.
-                    </p>
-                  )}
+
+                  <div className="care-doc-panel">
+                    <div className="care-doc-panel-head">
+                      <strong>Weekly Diet Plans (W1 →)</strong>
+                      <span className="care-muted">
+                        {data.plans.length} published week{data.plans.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    {!profile.joined && (
+                      <p className="care-muted" style={{ margin: 0 }}>
+                        {admin
+                          ? "Set a joining date in Client setup to auto-calculate W1, W2 and later weeks."
+                          : "Your coach can set your joining date to show week numbers."}
+                      </p>
+                    )}
+                    {data.plans.length > 0 ? (
+                      <div className="care-doc-weeks-list">
+                        {data.plans.map((p) => {
+                          const wNum =
+                            p.program_week ??
+                            (p.week && profile.joined ? weekAt(profile.joined, p.week) : null) ??
+                            1;
+                          const dlName = buildClientExcelName(
+                            p,
+                            activeClientName,
+                            wNum,
+                            profile.joined,
+                          );
+                          const qs = new URLSearchParams({ week: String(wNum) });
+                          if (admin && client) qs.set("user_id", client);
+                          return (
+                            <article key={p.id} className="care-doc-week-card">
+                              <div className="care-doc-week-info">
+                                <span className="care-badge">W{wNum}</span>
+                                <div>
+                                  <strong>{p.title}</strong>
+                                  <small>
+                                    Week starting {p.week} · {dlName}
+                                  </small>
+                                </div>
+                              </div>
+                              <div className="care-doc-week-actions">
+                                <button
+                                  type="button"
+                                  className="care-doc-view-btn"
+                                  onClick={() => void openPlanChartModal(p)}
+                                >
+                                  <Eye size={13} />
+                                  <span>View Chart</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="care-doc-excel-btn"
+                                  onClick={() =>
+                                    void run(
+                                      () =>
+                                        download(
+                                          `/plans/${encodeURIComponent(p.id)}/source.xlsx?${qs.toString()}`,
+                                          dlName,
+                                        ),
+                                      "Downloaded weekly diet Excel.",
+                                    )
+                                  }
+                                >
+                                  <Download size={13} />
+                                  <span>Download Excel</span>
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="care-muted" style={{ margin: 0 }}>
+                        No published weekly plans assigned yet.
+                      </p>
+                    )}
+                  </div>
                 </>
               )}
               {section === "setup" && (
