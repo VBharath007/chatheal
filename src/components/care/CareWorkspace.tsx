@@ -1169,24 +1169,62 @@ export default function CareWorkspace({
                           )}
                         </>
                       )}
-                      {data.chart && (
-                        <button
-                          type="button"
-                          disabled={dirty}
-                          onClick={() =>
-                            void run(
-                              () =>
-                                download(
-                                  "/care/chart.xlsx" + query,
-                                  `ChatHeal-chart-${date}.xlsx`,
-                                ),
-                              "Daily chart downloaded.",
-                            )
-                          }
-                        >
-                          <Download size={16} /> Download saved chart
-                        </button>
-                      )}
+                      {data.chart &&
+                        (!admin ? (
+                          <button
+                            type="button"
+                            className="care-primary"
+                            disabled={dirty || dailyLog?.busy}
+                            onClick={() => {
+                              if (dailyLog?.onDownloadReport) {
+                                dailyLog.onDownloadReport();
+                                return;
+                              }
+                              const safeClient =
+                                activeClientName
+                                  .trim()
+                                  .replace(/[\\/:*?"<>|]+/g, "")
+                                  .replace(/\s+/g, "-") || "Client";
+                              void run(
+                                () =>
+                                  download(
+                                    "/my-report.xlsx?date=" + date,
+                                    `${safeClient}-food-report-${date}.xlsx`,
+                                    {
+                                      clientName: activeClientName,
+                                      date,
+                                    },
+                                  ),
+                                "Food report downloaded.",
+                              );
+                            }}
+                          >
+                            <FileSpreadsheet size={16} />{" "}
+                            <span>Download My Food Report</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={dirty}
+                            onClick={() => {
+                              const safeClient =
+                                activeClientName
+                                  .trim()
+                                  .replace(/[\\/:*?"<>|]+/g, "")
+                                  .replace(/\s+/g, "-") || "Client";
+                              void run(
+                                () =>
+                                  download(
+                                    "/care/chart.xlsx" + query,
+                                    `${safeClient}-chart-${date}.xlsx`,
+                                  ),
+                                "Daily chart downloaded.",
+                              );
+                            }}
+                          >
+                            <Download size={16} /> Download saved chart
+                          </button>
+                        ))}
                     </>
                   ) : (
                     <div className="care-empty">
@@ -2304,30 +2342,6 @@ export default function CareWorkspace({
                                         : ""}
                                     </span>
                                   </button>
-
-                                  {dailyLog.locked && (
-                                    <button
-                                      type="button"
-                                      disabled={dailyLog.busy}
-                                      onClick={dailyLog.onDownloadReport}
-                                      style={{
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        gap: "6px",
-                                        padding: "8px 14px",
-                                        borderRadius: "10px",
-                                        background: "#0d7261",
-                                        border: "none",
-                                        color: "#ffffff",
-                                        fontSize: "12.5px",
-                                        fontWeight: 700,
-                                        cursor: "pointer",
-                                      }}
-                                    >
-                                      <FileSpreadsheet size={14} />
-                                      <span>Download My Food Report</span>
-                                    </button>
-                                  )}
                                 </div>
 
                                 {(showExtrasSection || dailyLog.extras.length > 0) &&
