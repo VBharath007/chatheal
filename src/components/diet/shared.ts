@@ -682,7 +682,7 @@ export async function request(
         path,
       {
         method,
-        signal: AbortSignal.timeout(3500),
+        signal: AbortSignal.timeout(25000),
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-Portal": "client" },
         body: body ? JSON.stringify(body) : undefined,
@@ -841,15 +841,28 @@ function buildXlsxBlob(rows: (string | number)[][]): Blob {
   );
 }
 
-function buildStandaloneXlsx(path: string): Blob {
+export type ReportDownloadContext = {
+  clientName?: string | null;
+  categoryName?: string | null;
+  planTitle?: string | null;
+  date?: string | null;
+  items?: Item[];
+  entries?: Array<Record<string, any>>;
+  extras?: Array<Record<string, any>>;
+  demo?: boolean;
+};
+
+function buildStandaloneXlsx(path: string, ctx?: ReportDownloadContext): Blob {
   const db = getDietDb();
   const url = new URL(path, "http://demo");
-  const qDate = url.searchParams.get("date") || today();
+  const qDate = ctx?.date || url.searchParams.get("date") || today();
   const plan = db.plans.find((pl: any) => pl.published) || db.plans[0] || null;
   const dayIdx = (new Date(qDate + "T00:00:00Z").getUTCDay() + 6) % 7;
-  const dayItems: any[] = plan
-    ? (plan.items || []).filter((i: any) => Number(i.day) === dayIdx)
-    : [];
+  const dayItems: any[] = Array.isArray(ctx?.items)
+    ? ctx.items
+    : plan
+      ? (plan.items || []).filter((i: any) => Number(i.day) === dayIdx)
+      : [];
 
   const rows: (string | number)[][] = [
     [
@@ -869,34 +882,74 @@ function buildStandaloneXlsx(path: string): Blob {
   ];
 
   const rep = (db.reports || []).find((r: any) => r.date === qDate);
-  const clientName = rep?.name || rep?.user_name || "Bharath";
-  const catName = rep?.category_name || plan?.category_name || "Gut Health & Hormone Balance";
+  const clientName =
+    String(
+      ctx?.clientName ||
+        (ctx?.demo || !ctx ? rep?.name || rep?.user_name : "") ||
+        "Client",
+    ).trim() || "Client";
+  const catName =
+    ctx?.categoryName ||
+    rep?.category_name ||
+    plan?.category_name ||
+    "Personalized Diet Plan";
+
+  const activeEntries = Array.isArray(ctx?.entries)
+    ? ctx.entries
+    : rep?.entries || [];
+  const activeExtras = Array.isArray(ctx?.extras)
+    ? ctx.extras
+    : rep?.extras || [];
 
   for (const item of dayItems) {
-    const entry = (rep?.entries || []).find(
+    const entry = activeEntries.find(
       (e: any) => e.id === item.id || e.item_id === item.id,
     );
-    const foodName = entry?.replacement_food || item.food;
-    const est = estimateMacros(foodName);
+    const sideFoods: string[] = Array.isArray(entry?.side_foods)
+      ? entry.side_foods
+          .filter((sf: any) => sf && String(sf.food || "").trim())
+          .map((sf: any) =>
+            sf.quantity != null && Number(sf.quantity) > 0
+              ? `${sf.quantity} ${sf.unit || "g"} ${sf.food}`.trim()
+              : String(sf.food).trim(),
+          )
+      : [];
+    const baseFood =
+      entry?.status === "changed" && entry?.replacement_food
+        ? String(entry.replacement_food).trim()
+        : item.food;
+    const foodName =
+      sideFoods.length > 0 ? [baseFood, ...sideFoods].filter(Boolean).join(" + ") : baseFood;
+    const est = ctx?.items
+      ? { calories: null, protein: null, fat: null, carbs: null, fiber: null }
+      : estimateMacros(foodName, entry?.quantity, entry?.unit || "g");
+    const portionText =
+      entry?.status === "skipped"
+        ? "Not eaten"
+        : entry?.quantity != null && Number(entry.quantity) > 0
+          ? `${entry.quantity} ${entry.unit || "g"}`
+          : item.planned || "";
     rows.push([
       clientName,
       qDate,
       catName,
       item.meal,
       foodName,
-      entry?.quantity ? `${entry.quantity} ${entry.unit || "g"}` : item.planned || "",
+      portionText,
       entry?.status || "planned",
-      entry?.calories ?? est.calories,
-      entry?.protein ?? est.protein,
-      entry?.fat ?? est.fat,
-      entry?.carbs ?? est.carbs,
-      entry?.fiber ?? est.fiber,
+      entry?.calories ?? est.calories ?? "",
+      entry?.protein ?? est.protein ?? "",
+      entry?.fat ?? est.fat ?? "",
+      entry?.carbs ?? est.carbs ?? "",
+      entry?.fiber ?? est.fiber ?? "",
     ]);
   }
 
-  for (const ex of rep?.extras || []) {
-    if (!ex.food) continue;
-    const est = estimateMacros(ex.food);
+  for (const ex of activeExtras) {
+    if (!ex?.food) continue;
+    const est = ctx?.items
+      ? { calories: null, protein: null, fat: null, carbs: null, fiber: null }
+      : estimateMacros(ex.food, ex.quantity, ex.unit || "g");
     rows.push([
       clientName,
       qDate,
@@ -905,38 +958,68 @@ function buildStandaloneXlsx(path: string): Blob {
       ex.food,
       ex.quantity ? `${ex.quantity} ${ex.unit || "g"}` : "Extra",
       "extra",
-      ex.calories ?? est.calories,
-      ex.protein ?? est.protein,
-      ex.fat ?? est.fat,
-      ex.carbs ?? est.carbs,
-      ex.fiber ?? est.fiber,
+      ex.calories ?? est.calories ?? "",
+      ex.protein ?? est.protein ?? "",
+      ex.fat ?? est.fat ?? "",
+      ex.carbs ?? est.carbs ?? "",
+      ex.fiber ?? est.fiber ?? "",
     ]);
   }
 
   return buildXlsxBlob(rows);
 }
 
-export async function download(path: string, name: string) {
+function parseDownloadFilename(header: string | null, fallbackName: string): string {
+  if (!header) return fallbackName;
+  const star = header.match(/filename\*=UTF-8''([^;]+)/i);
+  if (star?.[1]) {
+    try {
+      return decodeURIComponent(star[1].trim().replace(/^["']|["']$/g, ""));
+    } catch {}
+  }
+  const plain = header.match(/filename="?([^";]+)"?/i);
+  if (plain?.[1]) return plain[1].trim();
+  return fallbackName;
+}
+
+export async function download(
+  path: string,
+  name: string,
+  ctx?: ReportDownloadContext,
+) {
   try {
     const r = await fetch(
       apiBase() +
         "/diet" +
         path,
       {
-        signal: AbortSignal.timeout(3500),
+        signal: AbortSignal.timeout(25000),
         credentials: "include",
         headers: { "X-Portal": "client" },
       },
     );
-    if (!r.ok) throw new Error("Download failed");
+    if (!r.ok) {
+      const errBody = await r.json().catch(() => ({}));
+      throw new Error(errBody?.error || "Download failed");
+    }
+    const serverName = parseDownloadFilename(r.headers.get("content-disposition"), name);
     const url = URL.createObjectURL(await r.blob());
     const a = document.createElement("a");
     a.href = url;
-    a.download = name;
+    a.download = serverName;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch {
-    const blob = buildStandaloneXlsx(path);
+  } catch (err) {
+    const isDemoSession =
+      !!ctx?.demo ||
+      (typeof window !== "undefined" &&
+        sessionStorage.getItem("chatheal-client-mode") === "demo");
+    const canFallbackToLocalSheet =
+      isDemoSession || (path.startsWith("/my-report.xlsx") && !!ctx);
+    if (!canFallbackToLocalSheet) {
+      throw err;
+    }
+    const blob = buildStandaloneXlsx(path, ctx);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

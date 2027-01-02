@@ -826,13 +826,25 @@ export default function DietScreen() {
             },
             onSetConfirmed: setConfirmed,
             onSave: (submit) => void run(() => save(submit)),
-            onDownloadReport: () =>
+            onDownloadReport: () => {
+              const cleanClient = String(user?.name || "Client")
+                .trim()
+                .replace(/[\\/:*?"<>|]+/g, "")
+                .replace(/\s+/g, "-");
+              const filename = `${cleanClient || "Client"}-food-report-${date}.xlsx`;
               void run(() =>
-                download(
-                  "/my-report.xlsx?date=" + date,
-                  "My-food-report-" + date + ".xlsx",
-                ),
-              ),
+                download("/my-report.xlsx?date=" + date, filename, {
+                  clientName: user?.name || "Client",
+                  categoryName: data?.plan?.category_name || "",
+                  planTitle: data?.plan?.title || "",
+                  date,
+                  items,
+                  entries,
+                  extras,
+                  demo,
+                }),
+              );
+            },
             onCompressPhoto: compressMealImage,
             onError: setError,
           }}
