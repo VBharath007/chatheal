@@ -2181,7 +2181,7 @@ export default function CareWorkspace({
                                                       </button>
                                                     )}
 
-                                                    {(() => {
+                                                    {(admin || data?.chart?.published) && (() => {
                                                       const cal = preview?.calories ?? entry.calories;
                                                       const pro = preview?.protein ?? entry.protein;
                                                       const carb = preview?.carbs ?? entry.carbs;

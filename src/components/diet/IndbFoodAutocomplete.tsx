@@ -40,6 +40,7 @@ interface IndbFoodAutocompleteProps {
   unit?: string;
   demo?: boolean;
   disabled?: boolean;
+  showNutritionPreview?: boolean;
 }
 
 const NUTRIENT_ROWS: Array<{
@@ -133,6 +134,7 @@ export default function IndbFoodAutocomplete({
   unit = "g",
   demo = false,
   disabled = false,
+  showNutritionPreview = false,
 }: IndbFoodAutocompleteProps) {
   const inputId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -282,7 +284,7 @@ export default function IndbFoodAutocomplete({
         <label htmlFor={inputId} style={{ margin: 0 }}>
           {label}
         </label>
-        {activeDetailsItem && (
+        {showNutritionPreview && activeDetailsItem && (
           <button
             type="button"
             className="diet-indb-id-pill"
@@ -320,12 +322,14 @@ export default function IndbFoodAutocomplete({
               <Search size={12} />
               <span>
                 {loading
-                  ? "Searching INDB foods & recipes…"
+                  ? "Searching foods & juices…"
                   : options.length
-                    ? `${options.length} INDB match${options.length > 1 ? "es" : ""} · Click an item to view details`
+                    ? showNutritionPreview
+                      ? `${options.length} INDB match${options.length > 1 ? "es" : ""} · Click an item to view details`
+                      : `${options.length} match${options.length > 1 ? "es" : ""} · Click an item to select`
                     : value.trim()
-                      ? `No exact INDB item for "${value.trim()}" — you can still keep your typed name`
-                      : "Start typing a food name or ID (e.g. idli, dosa, D001)"}
+                      ? `No exact match for "${value.trim()}" — you can still keep your typed name`
+                      : "Start typing a food or juice name (e.g. idli, dosa, இளநீர்)"}
               </span>
               <button
                 type="button"
@@ -351,22 +355,21 @@ export default function IndbFoodAutocomplete({
                     // Prevent input blur before click finishes
                     ev.preventDefault();
                   }}
-                    onClick={() => {
+                  onClick={() => {
                     onChange(opt.name);
                     onSelectOption?.(opt);
                     setSelected(opt);
-                    setShowDetails(true);
+                    setShowDetails(showNutritionPreview);
                     setOpen(false);
                   }}
                 >
                   <div className="diet-autocomplete-opt-top">
                     <span className="diet-autocomplete-opt-name">{opt.name}</span>
                     <span className="diet-autocomplete-opt-code">
-                      {opt.code} ·{" "}
                       {opt.kind === "recipe"
                         ? "Recipe"
                         : opt.kind === "juice"
-                          ? "Juice (100ml)"
+                          ? "Juice"
                           : opt.category}
                     </span>
                   </div>
@@ -383,21 +386,23 @@ export default function IndbFoodAutocomplete({
                       {opt.searchAliases.slice(0, 4).join(" · ")}
                     </div>
                   )}
-                  <div className="diet-autocomplete-opt-macros">
-                    <span>
-                      Per {opt.referenceBasis === "per 100ml" || opt.kind === "juice" ? "100ml" : "100g"}:{" "}
-                      {kcal} kcal
-                    </span>
-                    <span>P: {pro}g</span>
-                    <span>C: {carb}g</span>
-                    <span>F: {fat}g</span>
-                    {opt.kind === "juice" && (
-                      <span>Fib: {fmtVal(opt.nutrientsPer100g?.fibre_g)}g</span>
-                    )}
-                    {opt.kind === "recipe" && opt.ingredients?.length ? (
-                      <span>· {opt.ingredients.length} ingredients</span>
-                    ) : null}
-                  </div>
+                  {showNutritionPreview && (
+                    <div className="diet-autocomplete-opt-macros">
+                      <span>
+                        Per {opt.referenceBasis === "per 100ml" || opt.kind === "juice" ? "100ml" : "100g"}:{" "}
+                        {kcal} kcal
+                      </span>
+                      <span>P: {pro}g</span>
+                      <span>C: {carb}g</span>
+                      <span>F: {fat}g</span>
+                      {opt.kind === "juice" && (
+                        <span>Fib: {fmtVal(opt.nutrientsPer100g?.fibre_g)}g</span>
+                      )}
+                      {opt.kind === "recipe" && opt.ingredients?.length ? (
+                        <span>· {opt.ingredients.length} ingredients</span>
+                      ) : null}
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -405,7 +410,7 @@ export default function IndbFoodAutocomplete({
         )}
       </div>
 
-      {activeDetailsItem && showDetails && (
+      {showNutritionPreview && activeDetailsItem && showDetails && (
         <div className="diet-indb-detail-card">
           <div className="diet-indb-detail-head">
             <div>
