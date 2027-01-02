@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { request, download, today, type Item } from "../diet/shared";
+import { usePortal } from "../portal-context";
 import IndbFoodAutocomplete from "../diet/IndbFoodAutocomplete";
 import "./care.css";
 
@@ -200,6 +201,27 @@ function weekAt(joined: string | null, date: string) {
     ? null
     : Math.floor((Date.parse(date) - Date.parse(joined)) / 604800000) + 1;
 }
+function buildClientExcelName(
+  p: WeeklyPlan,
+  clientName?: string | null,
+  weekNum?: number | null,
+  joined?: string | null,
+): string {
+  const w =
+    weekNum ??
+    p.program_week ??
+    (p.week && joined ? weekAt(joined, p.week) : null) ??
+    1;
+  const cleanClient = String(clientName || "")
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, "")
+    .replace(/\s+/g, " ");
+  if (cleanClient) {
+    return `${cleanClient} W${w}.xlsx`;
+  }
+  return `${p.title || "Weekly Diet Chart"} W${w}.xlsx`.replace(/(\.xlsx)+$/i, ".xlsx");
+}
+
 function NumberField({
   label,
   value,
@@ -275,7 +297,11 @@ export default function CareWorkspace({
   onDateChange?: (nextDate: string) => void;
   dailyLog?: DailyLogControl;
 }) {
+  const { user } = usePortal();
   const [client, setClient] = useState("");
+  const activeClientName = admin
+    ? (members.find((m) => m.id === client)?.name || "Client")
+    : (user?.name || "Client");
   const [date, setDate] = useState(selectedDate || today());
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const [showExtrasSection, setShowExtrasSection] = useState(false);
@@ -384,10 +410,11 @@ export default function CareWorkspace({
 
   async function openPlanChartModal(p: WeeklyPlan) {
     loadPlanTicks(p.id);
-    const filename = String(p.source_file_name || `${p.title}.xlsx`).replace(
-      /(\.xlsx)+$/i,
-      ".xlsx",
-    );
+    const wNum =
+      p.program_week ??
+      (p.week && profile?.joined ? weekAt(profile.joined, p.week) : null) ??
+      1;
+    const filename = buildClientExcelName(p, activeClientName, wNum, profile?.joined);
     const localRows = buildTransposedPlanRows(p);
     if (localRows.length) {
       setWeeklyPlanPreview({
@@ -418,7 +445,7 @@ export default function CareWorkspace({
       setWeeklyPlanPreview({
         title: p.title,
         week: p.week,
-        filename: prev.filename || filename,
+        filename,
         rows: displayRows,
         planId: p.id,
       });
@@ -1222,10 +1249,18 @@ export default function CareWorkspace({
                       new Set(dayItems.map((it) => it.meal)),
                     );
                     const dlName = (p: WeeklyPlan) =>
-                      String(p.source_file_name || `${p.title}.xlsx`).replace(
-                        /(\.xlsx)+$/i,
-                        ".xlsx",
+                      buildClientExcelName(
+                        p,
+                        activeClientName,
+                        dynamicWeekNumber,
+                        profile.joined,
                       );
+                    const excelEndpoint = (p: WeeklyPlan) => {
+                      const w = dynamicWeekNumber ?? p.program_week ?? 1;
+                      const qs = new URLSearchParams({ week: String(w) });
+                      if (admin && client) qs.set("user_id", client);
+                      return `/plans/${encodeURIComponent(p.id)}/source.xlsx?${qs.toString()}`;
+                    };
 
                     return (
                       <div className="care-weekly-chart-box">
@@ -1332,7 +1367,7 @@ export default function CareWorkspace({
                                     void run(
                                       () =>
                                         download(
-                                          `/plans/${encodeURIComponent(activePlan.id)}/source.xlsx`,
+                                          excelEndpoint(activePlan),
                                           dlName(activePlan),
                                         ),
                                       "Downloaded weekly diet Excel.",
@@ -2772,10 +2807,18 @@ export default function CareWorkspace({
                   )}
                   <div className="care-history">
                     {data.plans.map((p) => {
-                      const dlName = String(p.source_file_name || `${p.title}.xlsx`).replace(
-                        /(\.xlsx)+$/i,
-                        ".xlsx",
+                      const wNum =
+                        p.program_week ??
+                        (p.week && profile.joined ? weekAt(profile.joined, p.week) : null) ??
+                        1;
+                      const dlName = buildClientExcelName(
+                        p,
+                        activeClientName,
+                        wNum,
+                        profile.joined,
                       );
+                      const qs = new URLSearchParams({ week: String(wNum) });
+                      if (admin && client) qs.set("user_id", client);
                       return (
                         <article
                           key={p.id}
@@ -2789,16 +2832,11 @@ export default function CareWorkspace({
                         >
                           <div>
                             <strong>
-                              {p.program_week
-                                ? `W${p.program_week} · `
-                                : weekAt(profile.joined, p.week)
-                                  ? `W${weekAt(profile.joined, p.week)} · `
-                                  : ""}
+                              {`W${wNum} · `}
                               {p.title}
                             </strong>
                             <small style={{ display: "block" }}>
-                              Week starting {p.week}
-                              {p.source_file_name ? ` · ${dlName}` : ""}
+                              Week starting {p.week} · {dlName}
                             </small>
                           </div>
                           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -2828,7 +2866,7 @@ export default function CareWorkspace({
                                 void run(
                                   () =>
                                     download(
-                                      `/plans/${encodeURIComponent(p.id)}/source.xlsx`,
+                                      `/plans/${encodeURIComponent(p.id)}/source.xlsx?${qs.toString()}`,
                                       dlName,
                                     ),
                                   "Downloaded weekly diet Excel.",
