@@ -255,9 +255,15 @@
   cursor: pointer;
   white-space: normal;
 }
-.care-workspace button:hover:not(:disabled) {
+.care-workspace button:not([style*="background"]):not(.care-primary):not(.care-review-submit):not(.care-review-draft):not(.care-doc-view-btn):not(.care-doc-excel-btn):not(.care-meal-pill):hover:not(:disabled) {
   background: var(--care-soft);
   border-color: var(--care-accent);
+  color: var(--care-accent);
+  transform: none;
+}
+.care-workspace button[style*="background"]:hover:not(:disabled) {
+  transform: none;
+  filter: brightness(0.95);
 }
 .care-workspace button:disabled {
   opacity: 0.5;
@@ -602,6 +608,13 @@
   box-shadow: 0 1px 2px rgba(13, 114, 97, 0.05);
 }
 
+.care-workspace .care-meal-actions .care-meal-pill:not([style*="background"]):hover:not(:disabled) {
+  background: var(--care-soft);
+  border-color: var(--care-accent);
+  color: var(--care-accent);
+  transform: none;
+}
+
 .care-workspace .care-meal-log-box {
   padding: 10px 12px;
   border-radius: 12px;
@@ -881,21 +894,35 @@
   font-weight: 700;
 }
 
-.care-workspace .care-review-draft {
+.care-workspace button.care-review-draft {
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f2a24;
 }
 
-.care-workspace .care-review-submit {
+.care-workspace button.care-review-draft:hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #0f2a24;
+  transform: none;
+}
+
+.care-workspace button.care-review-submit {
   border: none;
   background: #0d7261;
   color: #ffffff;
 }
 
-.care-workspace .care-review-submit:disabled {
-  background: #94a3b8;
-  opacity: 0.75;
+.care-workspace button.care-review-submit:hover:not(:disabled) {
+  background: #09584a;
+  color: #ffffff;
+  transform: none;
+}
+
+.care-workspace button.care-review-submit:disabled {
+  background: #cbd5e1;
+  color: #475569;
+  opacity: 1;
 }
 
 .care-workspace .care-doc-panel {
@@ -975,16 +1002,30 @@
   font-weight: 700;
 }
 
-.care-workspace .care-doc-view-btn {
+.care-workspace button.care-doc-view-btn {
   background: #0d7261;
   border-color: #0d7261;
   color: #ffffff;
 }
 
-.care-workspace .care-doc-excel-btn {
+.care-workspace button.care-doc-view-btn:hover:not(:disabled) {
+  background: #09584a;
+  border-color: #09584a;
+  color: #ffffff;
+  transform: none;
+}
+
+.care-workspace button.care-doc-excel-btn {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #065f46;
+}
+
+.care-workspace button.care-doc-excel-btn:hover:not(:disabled) {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #065f46;
+  transform: none;
 }
 
 @media (max-width: 640px) {
