@@ -103,6 +103,10 @@ export type DailyLogControl = {
   onRemoveExtra: (index: number) => void;
   onSetConfirmed: (checked: boolean) => void;
   onSave: (submit: boolean) => void;
+  onUploadPhoto?: (
+    target: { entryId?: string; extraIndex?: number },
+    image: string | null,
+  ) => Promise<void>;
   onDownloadReport: () => void;
   onCompressPhoto: (file: File) => Promise<string>;
   onError: (msg: string) => void;
@@ -1538,6 +1542,36 @@ export default function CareWorkspace({
                                         dailyLog.future ||
                                         dailyLog.busy),
                                   );
+                                  const photoEditable = Boolean(
+                                    dailyLog &&
+                                      !dailyLog.future &&
+                                      !dailyLog.busy &&
+                                      (!dailyLog.past || dailyLog.locked),
+                                  );
+                                  const handlePhotoFile = async (
+                                    entryId: string,
+                                    file: File | null,
+                                  ) => {
+                                    if (!dailyLog) return;
+                                    try {
+                                      if (!file) {
+                                        if (dailyLog.locked && dailyLog.onUploadPhoto) {
+                                          await dailyLog.onUploadPhoto({ entryId }, null);
+                                        } else {
+                                          dailyLog.onEditEntry(entryId, { image: undefined });
+                                        }
+                                        return;
+                                      }
+                                      const compressed = await dailyLog.onCompressPhoto(file);
+                                      if (dailyLog.locked && dailyLog.onUploadPhoto) {
+                                        await dailyLog.onUploadPhoto({ entryId }, compressed);
+                                      } else {
+                                        dailyLog.onEditEntry(entryId, { image: compressed });
+                                      }
+                                    } catch (err) {
+                                      dailyLog.onError((err as Error).message);
+                                    }
+                                  };
                                   const allMealPlanned = Boolean(
                                     dailyLog &&
                                       mealFoods.length > 0 &&
@@ -1849,7 +1883,7 @@ export default function CareWorkspace({
                                                         <label
                                                           className="care-meal-photo-pill"
                                                           style={{
-                                                            cursor: readOnly
+                                                            cursor: !photoEditable
                                                               ? "not-allowed"
                                                               : "pointer",
                                                           }}
@@ -1859,23 +1893,13 @@ export default function CareWorkspace({
                                                           <input
                                                             type="file"
                                                             accept="image/*"
-                                                            disabled={readOnly}
+                                                            disabled={!photoEditable}
                                                             style={{ display: "none" }}
                                                             onChange={async (ev) => {
-                                                              const f = ev.target.files?.[0];
+                                                              const f = ev.target.files?.[0] || null;
                                                               ev.target.value = "";
                                                               if (!f) return;
-                                                              try {
-                                                                const compressed =
-                                                                  await dailyLog.onCompressPhoto(f);
-                                                                dailyLog.onEditEntry(mf.id, {
-                                                                  image: compressed,
-                                                                });
-                                                              } catch (err) {
-                                                                dailyLog.onError(
-                                                                  (err as Error).message,
-                                                                );
-                                                              }
+                                                              await handlePhotoFile(mf.id, f);
                                                             }}
                                                           />
                                                         </label>
@@ -1886,16 +1910,12 @@ export default function CareWorkspace({
                                                             alt="Meal photo"
                                                           />
                                                           <span>Photo added</span>
-                                                          {!readOnly && (
+                                                          {photoEditable && (
                                                             <button
                                                               type="button"
                                                               className="care-meal-thumb-rm"
                                                               aria-label="Remove photo"
-                                                              onClick={() =>
-                                                                dailyLog.onEditEntry(mf.id, {
-                                                                  image: undefined,
-                                                                })
-                                                              }
+                                                              onClick={() => void handlePhotoFile(mf.id, null)}
                                                             >
                                                               Remove
                                                             </button>
@@ -2012,7 +2032,7 @@ export default function CareWorkspace({
                                                         <label
                                                           className="care-meal-photo-pill"
                                                           style={{
-                                                            cursor: readOnly
+                                                            cursor: !photoEditable
                                                               ? "not-allowed"
                                                               : "pointer",
                                                           }}
@@ -2022,23 +2042,13 @@ export default function CareWorkspace({
                                                           <input
                                                             type="file"
                                                             accept="image/*"
-                                                            disabled={readOnly}
+                                                            disabled={!photoEditable}
                                                             style={{ display: "none" }}
                                                             onChange={async (ev) => {
-                                                              const f = ev.target.files?.[0];
+                                                              const f = ev.target.files?.[0] || null;
                                                               ev.target.value = "";
                                                               if (!f) return;
-                                                              try {
-                                                                const compressed =
-                                                                  await dailyLog.onCompressPhoto(f);
-                                                                dailyLog.onEditEntry(mf.id, {
-                                                                  image: compressed,
-                                                                });
-                                                              } catch (err) {
-                                                                dailyLog.onError(
-                                                                  (err as Error).message,
-                                                                );
-                                                              }
+                                                              await handlePhotoFile(mf.id, f);
                                                             }}
                                                           />
                                                         </label>
@@ -2049,16 +2059,12 @@ export default function CareWorkspace({
                                                             alt="Meal photo"
                                                           />
                                                           <span>Photo added</span>
-                                                          {!readOnly && (
+                                                          {photoEditable && (
                                                             <button
                                                               type="button"
                                                               className="care-meal-thumb-rm"
                                                               aria-label="Remove photo"
-                                                              onClick={() =>
-                                                                dailyLog.onEditEntry(mf.id, {
-                                                                  image: undefined,
-                                                                })
-                                                              }
+                                                              onClick={() => void handlePhotoFile(mf.id, null)}
                                                             >
                                                               Remove
                                                             </button>
@@ -2353,6 +2359,11 @@ export default function CareWorkspace({
                                           dailyLog.future ||
                                           dailyLog.past ||
                                           dailyLog.busy;
+                                        const extraPhotoEditable = Boolean(
+                                          !dailyLog.future &&
+                                            !dailyLog.busy &&
+                                            (!dailyLog.past || dailyLog.locked),
+                                        );
                                         return (
                                           <div
                                             key={idx}
@@ -2425,7 +2436,7 @@ export default function CareWorkspace({
                                                 <label
                                                   className="care-meal-photo-pill"
                                                   style={{
-                                                    cursor: ro ? "not-allowed" : "pointer",
+                                                    cursor: !extraPhotoEditable ? "not-allowed" : "pointer",
                                                   }}
                                                 >
                                                   <Camera size={13} />
@@ -2433,7 +2444,7 @@ export default function CareWorkspace({
                                                   <input
                                                     type="file"
                                                     accept="image/*"
-                                                    disabled={ro}
+                                                    disabled={!extraPhotoEditable}
                                                     style={{ display: "none" }}
                                                     onChange={async (ev) => {
                                                       const f = ev.target.files?.[0];
@@ -2442,9 +2453,16 @@ export default function CareWorkspace({
                                                       try {
                                                         const compressed =
                                                           await dailyLog.onCompressPhoto(f);
-                                                        dailyLog.onUpdateExtra(idx, {
-                                                          image: compressed,
-                                                        });
+                                                        if (dailyLog.locked && dailyLog.onUploadPhoto) {
+                                                          await dailyLog.onUploadPhoto(
+                                                            { extraIndex: idx },
+                                                            compressed,
+                                                          );
+                                                        } else {
+                                                          dailyLog.onUpdateExtra(idx, {
+                                                            image: compressed,
+                                                          });
+                                                        }
                                                       } catch (err) {
                                                         dailyLog.onError((err as Error).message);
                                                       }
@@ -2455,16 +2473,23 @@ export default function CareWorkspace({
                                                 <div className="care-meal-thumb-card">
                                                   <img src={ex.image} alt="Extra meal" />
                                                   <span>Photo added</span>
-                                                  {!ro && (
+                                                  {extraPhotoEditable && (
                                                     <button
                                                       type="button"
                                                       className="care-meal-thumb-rm"
                                                       aria-label="Remove photo"
-                                                      onClick={() =>
-                                                        dailyLog.onUpdateExtra(idx, {
-                                                          image: undefined,
-                                                        })
-                                                      }
+                                                      onClick={async () => {
+                                                        if (dailyLog.locked && dailyLog.onUploadPhoto) {
+                                                          await dailyLog.onUploadPhoto(
+                                                            { extraIndex: idx },
+                                                            null,
+                                                          );
+                                                        } else {
+                                                          dailyLog.onUpdateExtra(idx, {
+                                                            image: undefined,
+                                                          });
+                                                        }
+                                                      }}
                                                     >
                                                       Remove
                                                     </button>

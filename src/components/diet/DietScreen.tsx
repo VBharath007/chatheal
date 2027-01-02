@@ -826,6 +826,39 @@ export default function DietScreen() {
             },
             onSetConfirmed: setConfirmed,
             onSave: (submit) => void run(() => save(submit)),
+            onUploadPhoto: async (target, image) => {
+              if (!data?.plan?.id) return;
+              await run(async () => {
+                await request("/report/photo", "PUT", {
+                  date,
+                  plan_id: data.plan!.id,
+                  entry_id: target.entryId,
+                  extra_index: target.extraIndex,
+                  image,
+                });
+                if (target.entryId) {
+                  setEntries((old) =>
+                    old.map((e) =>
+                      e.id === target.entryId
+                        ? { ...e, image: image || undefined }
+                        : e,
+                    ),
+                  );
+                } else if (target.extraIndex !== undefined) {
+                  setExtras((old) =>
+                    old.map((x, idx) =>
+                      idx === target.extraIndex
+                        ? { ...x, image: image || undefined }
+                        : x,
+                    ),
+                  );
+                }
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("chatheal-diet-updated"));
+                }
+                setMessage(image ? "Meal photo uploaded and saved." : "Meal photo removed.");
+              });
+            },
             onDownloadReport: () => {
               const cleanClient = String(user?.name || "Client")
                 .trim()

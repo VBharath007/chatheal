@@ -408,6 +408,23 @@ function localDietRequest(path: string, method = "GET", body?: any): any {
     return { ok: true, report: rep };
   }
 
+  if (p === "/report/photo" && method === "PUT") {
+    const rep = db.reports.find((r: any) => r.date === (body?.date || qDate));
+    if (!rep) return { ok: false };
+    if (body?.entry_id) {
+      rep.entries = (rep.entries || []).map((e: any) =>
+        e.id === body.entry_id ? { ...e, image: body.image || undefined } : e,
+      );
+    } else if (body?.extra_index !== undefined && rep.extras?.[body.extra_index]) {
+      rep.extras[body.extra_index] = {
+        ...rep.extras[body.extra_index],
+        image: body.image || undefined,
+      };
+    }
+    saveDietDb(db);
+    return { ok: true, image: body?.image || null };
+  }
+
   if (p === "/analytics") {
     const plan = db.plans.find((pl: any) => pl.published) || db.plans[0] || null;
     const calcDay = (dStr: string) => {
